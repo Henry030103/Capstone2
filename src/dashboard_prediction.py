@@ -40,6 +40,20 @@ def render_model_information(metadata: dict) -> None:
         )
 
 
+def _save_to_history(result: dict) -> None:
+    """Record a current forecast once; a history problem never hides the forecast."""
+    from src import history
+    try:
+        saved = history.record_prediction(result, history.RECORDED)
+        note = ("Saved to Signal history" if saved["status"] == "saved"
+                else "Already recorded in Signal history")
+        st.caption(f"{note} · its outcome is added after the target session closes.")
+    except history.HistoryError as error:
+        st.caption(f"Not added to Signal history: {error}")
+    except Exception as error:  # noqa: BLE001 - history must never break the panel
+        st.caption(f"Signal history unavailable: {type(error).__name__}")
+
+
 def render_prediction(
     full_frame: pd.DataFrame, ticker: str, revision: str, monitoring_metadata: dict,
     *, unavailable_reason: str | None = None,
@@ -82,6 +96,8 @@ def render_prediction(
                 f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
                 f"({result['generation_timezone']}) · Model {result['model_version']}"
             )
+            if result["status"] == "available":
+                _save_to_history(result)
         from src.dashboard_explanations import render_explanation
         render_explanation(result)
 

@@ -1,0 +1,133 @@
+{
+  "started_at_utc": "2026-11-17T10:43:02.043968+00:00",
+  "status": "passed",
+  "database": "C:\\Final Year Project\\Capstone 2\\data\\history\\predictions.sqlite3",
+  "research_training_invoked": false,
+  "final_evaluation_invoked": false,
+  "browser_visual_verification": false,
+  "backfill": {
+    "AAPL": {
+      "saved": 219,
+      "already_saved": 0,
+      "research_end": "2025-12-31"
+    },
+    "MSFT": {
+      "saved": 219,
+      "already_saved": 0,
+      "research_end": "2025-12-31"
+    },
+    "AMZN": {
+      "saved": 219,
+      "already_saved": 0,
+      "research_end": "2025-12-31"
+    },
+    "GOOGL": {
+      "saved": 219,
+      "already_saved": 0,
+      "research_end": "2025-12-31"
+    },
+    "NVDA": {
+      "saved": 219,
+      "already_saved": 0,
+      "research_end": "2025-12-31"
+    }
+  },
+  "resolve": {
+    "AAPL": {
+      "resolved": 219,
+      "still_pending": 0
+    },
+    "MSFT": {
+      "resolved": 219,
+      "still_pending": 0
+    },
+    "AMZN": {
+      "resolved": 219,
+      "still_pending": 0
+    },
+    "GOOGL": {
+      "resolved": 219,
+      "still_pending": 0
+    },
+    "NVDA": {
+      "resolved": 219,
+      "still_pending": 0
+    }
+  },
+  "record": {
+    "AAPL": {
+      "status": "saved",
+      "prediction_id": 1096,
+      "kind": "recorded",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17"
+    },
+    "MSFT": {
+      "status": "saved",
+      "prediction_id": 1097,
+      "kind": "recorded",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17"
+    },
+    "AMZN": {
+      "status": "saved",
+      "prediction_id": 1098,
+      "kind": "recorded",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17"
+    },
+    "GOOGL": {
+      "status": "saved",
+      "prediction_id": 1099,
+      "kind": "recorded",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17"
+    },
+    "NVDA": {
+      "status": "saved",
+      "prediction_id": 1100,
+      "kind": "recorded",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17"
+    }
+  },
+  "summary": {
+    "recorded": {
+      "kind": "recorded",
+      "total": 5,
+      "pending": 5,
+      "correct": 0,
+      "incorrect": 0,
+      "unresolvable": 0,
+      "scored": 0,
+      "model": null,
+      "baseline": null
+    },
+    "retrospective": {
+      "kind": "retrospective",
+      "total": 1095,
+      "pending": 0,
+      "correct": 557,
+      "incorrect": 538,
+      "unresolvable": 0,
+      "scored": 1095,
+      "model": {
+        "accuracy": 0.508675799086758,
+        "macro_f1": 0.5086721111311275,
+        "balanced_accuracy": 0.5086790728087969
+      },
+      "baseline": {
+        "accuracy": 0.4958904109589041,
+        "macro_f1": 0.4958798999165972,
+        "balanced_accuracy": 0.49588148553432265
+      }
+    }
+  },
+  "protected_files": {
+    "before_count": 226,
+    "after_count": 226,
+    "unchanged": true,
+    "differences": []
+  },
+  "finished_at_utc": "2026-11-17T10:49:34.191708+00:00"
+}

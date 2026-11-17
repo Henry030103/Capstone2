@@ -2,7 +2,11 @@
 
 **Project title:** An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation
 
-## Current scope: Stage 6
+## Current scope: Stage 7
+
+Stage 7 adds **prediction history and outcome tracking**. Each current forecast is saved once to a local append-only SQLite database (`data/history/predictions.sqlite3`) before its target session opens. The outcome is attached only after that session closes, using the Stage 3 label rule. A new **Signal history** tab shows stored forecasts with filters and separate summaries next to the previous-direction baseline. **Recorded** forecasts (genuinely saved in advance) and **retrospective** forecasts (calculated afterwards, only after the research period) are never mixed. Commands: `python -m src.history record | resolve | backfill | summary` and `python -m src.verify_stage7`. See [Stage 7 methodology](docs/stage7-methodology.md) and [Stage 7 results](docs/stage7-results.md). The full suite recorded **468 passing tests**; the model and final evaluation are unchanged.
+
+### Previous scope: Stage 6
 
 Stage 6 adds a **prediction explanation** inside the existing Next-trading-day prediction panel. It uses SHAP (`LinearExplainer`) on the fixed Stage 4 Logistic Regression to show which grouped features pushed the Bullish/Bearish estimate, with original feature values, plain-language summaries, a training-only background reference and reconstruction checks (baseline plus contributions must match the model's score and probability). Explanations are in Bullish log-odds, are not probability percentage-point changes, and do not improve accuracy or show why a price moved. [Stage 6 methodology](docs/stage6-methodology.md) records the method; [Stage 6 results](docs/stage6-results.md) records verification.
 
@@ -30,7 +34,7 @@ The dashboard starts with AAPL (Apple), MSFT (Microsoft), AMZN (Amazon), GOOGL (
 
 The **Next-trading-day prediction** panel appears directly below the four historical market-summary cards and above all tabs/charts. It remains visible when changing tabs and uses the fixed saved model with the selected stock's latest completed monitoring row. It displays Bullish/Bearish direction, model-estimated probabilities, actual input/target dates, generation time in Asia/Kuala_Lumpur, model version and freshness. Invalid or insufficient history produces a visible **Prediction unavailable** reason in the labelled panel. Research evaluation metrics appear separately in the panel's **Model information** expander and are read from saved reports. Probabilities are not historical accuracy, guaranteed success or movement-size predictions.
 
-The initial intraday universe is AAPL, MSFT, AMZN, GOOGL and NVDA, independently configured in `config/intraday.py`. Intraday prices use provider-returned OHLC with automatic adjustment disabled, separately from the adjusted daily charts. The feed is labelled **Delay not verified**; recent bar timestamps do not establish real-time service. AI chat, database-backed prediction history, background collection outside an active user session and deployment remain **not implemented**. SHAP explanations were added in Stage 6; the project stops after Stage 6 until Stage 7 begins. Daily page interactions do not download daily history, retrain models or repeat final evaluation. Intraday requests occur only through its manual control or enabled active-view timer.
+The initial intraday universe is AAPL, MSFT, AMZN, GOOGL and NVDA, independently configured in `config/intraday.py`. Intraday prices use provider-returned OHLC with automatic adjustment disabled, separately from the adjusted daily charts. The feed is labelled **Delay not verified**; recent bar timestamps do not establish real-time service. AI chat, background collection outside an active user session and deployment remain **not implemented**. SHAP explanations were added in Stage 6 and prediction history in Stage 7. Daily page interactions do not download daily history, retrain models or repeat final evaluation. Intraday requests occur only through its manual control or enabled active-view timer.
 
 ## Environment used for this setup
 
@@ -81,6 +85,10 @@ Stage 4 adds scikit-learn **1.9.1**, SciPy **1.18.1**, joblib **1.6.0**, threadp
 | `src/explanations.py` | SHAP explanation of the saved Logistic Regression with training-only background and reconstruction checks. |
 | `src/dashboard_explanations.py` | Explanation display inside the daily prediction panel. |
 | `src/verify_stage6.py` | Read-only Stage 6 verification command and timestamped report. |
+| `src/history.py` | Stage 7 append-only prediction history, outcome resolution, summaries and commands. |
+| `src/dashboard_history.py` | Signal history tab. |
+| `src/verify_stage7.py` | Stage 7 real-data verification with protected-file check. |
+| `data/history/` | Local prediction history database (not in Git). |
 | `src/verify_data.py` | Read-only saved-data checks and verification report. |
 | `tests/` | Synthetic fixtures and application tests; never dashboard market data. |
 | `data/raw/` | Original frozen research downloads and manifests. |
