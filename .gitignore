@@ -64,3 +64,6 @@ stage6-backup-*/
 *.log
 Thumbs.db
 Desktop.ini
+
+# Local Claude app settings (preview launcher); not part of the project
+.claude/
