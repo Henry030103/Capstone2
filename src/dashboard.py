@@ -17,6 +17,7 @@ from src import collection, market_calendar, storage
 from src.dashboard_charts import market_figure, price_figure, volume_figure
 from src.dashboard_indicators import render_indicators
 from src.dashboard_intraday import render_intraday
+from src.dashboard_assistant import render_assistant
 from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
@@ -356,8 +357,9 @@ def render_monitoring(ticker: str) -> None:
     # Keep the forecast outside every tab: it belongs immediately after the
     # historical summary and must remain visible when another view is selected.
     render_prediction(frame, ticker, revision, metadata)
-    overview, intraday_view, technical, signal_history, history, details, about = st.tabs(
-        ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],
+    overview, intraday_view, technical, signal_history, assistant_view, history, details, about = st.tabs(
+        ["Overview", "Intraday", "Technical indicators", "Signal history", "Assistant", "History",
+         "Data quality", "About"],
         key="market_tabs", on_change="rerun",
     )
     with overview:
@@ -389,6 +391,9 @@ def render_monitoring(ticker: str) -> None:
     if signal_history.open:
         with signal_history:
             render_signal_history(ticker, frame, revision)
+    if assistant_view.open:
+        with assistant_view:
+            render_assistant(ticker, frame, metadata, revision)
     with history:
         _render_history(selected, selection_message)
     with details:
