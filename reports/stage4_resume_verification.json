@@ -1,0 +1,776 @@
+{
+  "blocking_failures": [],
+  "checks": {
+    "active_model_identity": {
+      "evidence": {
+        "manifest_sha256": "b27cd0cbf813e6c54194cd6fb38bb9b96fa8f3965e17dbb9295ef6c1f8c2e7fe",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "path": "stage4_daily-v1_68147cd646af7d04"
+      },
+      "passed": true
+    },
+    "all_17_artifact_hashes": {
+      "evidence": {
+        "checked": 17,
+        "failures": [],
+        "inventory_matches": true,
+        "sha256": {
+          "experiment_plan.json": "2e21c17bccee55c0d0b2df5aef2747ecbe068f320a93ac19abd1d01443d58be7",
+          "final_evaluation.json": "0673e293a2889ff42bf5c4ffaaf0892aee97948b26a11784f7cc475a3570b506",
+          "final_test_predictions.parquet": "f7c41ff6be784590faedf37f582d53f973c57a603ca33b167c4fef50048e46fd",
+          "input_checksums.json": "32f250ba1275e3b0a6b1db0bad198bc77d6fba62dfee661e0206c1c614710918",
+          "metadata.json": "0a823888abb46f3cd10236d840787eeb111cfc8c253b79d544b9111d86c8ab56",
+          "pipeline.joblib": "9167798009bc6f9c5589cfcef1bba4cd36aa18f3068f4d18843bc939440cbe96",
+          "refit_report.json": "30c802e158c3f592498106c975944d3962f4696808d30554868414215158614b",
+          "refit_rows.parquet": "6a00940ab5f4ca7ebbf1244850f9e1da5409b34b67fa0fb8905dcf20539e5326",
+          "selection_lock.json": "7b4b307ed9eec7c2d950e2a0a7c63aae427937ce12b0f59ce305c008d0cb9f49",
+          "selection_record.json": "234039e1d85b4bc1db172b032a9f047adeb6269f617d7b87caf1a2ff3afedde6",
+          "tuning_LogisticRegression.json": "8e40bad3d8bdaa27c418ba9778866512c223977bbb568278516132f84cded1ec",
+          "tuning_RandomForest.json": "1b2c9a6ae30cb3fd2b43f4252897037c7dfc9ab5aa0daac176f0aa5c8c1d088a",
+          "validation_predictions_LogisticRegression_full.parquet": "966c05677cb897051adc3a48c4ea03cd8a5b25bca0be2888d9b8364d4a975b00",
+          "validation_predictions_LogisticRegression_reduced.parquet": "f8fd06036ff054902166849ba2cd4beff910aedcdeede08143a65c47f4deca12",
+          "validation_predictions_RandomForest_full.parquet": "23465ea17773c476475aea42ef5e6fd1e9aee417657ee9fb256768af09da248f",
+          "validation_predictions_RandomForest_reduced.parquet": "66da9a1238aadf8e47e75ce5f60d9c6966d8bec0cf27f7bebda63cc00ab85eee",
+          "validation_report.json": "7aa34339800ecd1d4ad1049492db6647531e44ab9538cc6300de70c809fec671"
+        }
+      },
+      "passed": true
+    },
+    "artifact_manifest_hash": {
+      "evidence": {
+        "sha256": "b27cd0cbf813e6c54194cd6fb38bb9b96fa8f3965e17dbb9295ef6c1f8c2e7fe",
+        "status": "complete"
+      },
+      "passed": true
+    },
+    "artifact_manifest_identity": {
+      "evidence": null,
+      "passed": true
+    },
+    "current_five_stock_inference_and_application": {
+      "evidence": {
+        "application_report": "reports/stage4_resume_application_verification.json",
+        "artifact_files_checked": 17,
+        "current_data_files_checked": 123,
+        "original_reports_unchanged": true,
+        "per_stock": {
+          "AAPL": {
+            "direction": "Bearish",
+            "generated_at_local": "2026-10-30T16:26:13.668857+08:00",
+            "input_date": "2026-10-29",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.517790471970434,
+            "status": "available",
+            "target_date": "2026-10-30"
+          },
+          "AMZN": {
+            "direction": "Bullish",
+            "generated_at_local": "2026-10-30T16:26:19.403483+08:00",
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.503928743606348,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "GOOGL": {
+            "direction": "Bullish",
+            "generated_at_local": "2026-10-30T16:26:21.924462+08:00",
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5360412676852698,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "MSFT": {
+            "direction": "Bearish",
+            "generated_at_local": "2026-10-30T16:26:16.812287+08:00",
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5075714628874674,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "NVDA": {
+            "direction": "Bullish",
+            "generated_at_local": "2026-10-30T16:26:24.450467+08:00",
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5342210641402028,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          }
+        },
+        "predictions_report": "reports/stage4_resume_monitoring_predictions.json",
+        "refresh_calls": [],
+        "training_calls": [],
+        "verified_at_end_utc": "2026-10-30T08:26:27.266456+00:00",
+        "verified_at_start_utc": "2026-10-30T08:26:07.398884+00:00"
+      },
+      "passed": true
+    },
+    "current_monitoring_generations_hashes": {
+      "evidence": {
+        "failures": [],
+        "note": "Metadata/checksum inspection; separately authorized current inference/AppTest verification writes its own resume reports.",
+        "per_stock": {
+          "AAPL": {
+            "current_generation": "monitoring_20261030T063656020438Z_2d84a085",
+            "current_pointer_sha256": "19653c5c4b90ee1d032da6b2d662280d1392fb4e66774b47f9d0a51ac6620134",
+            "generation_files_checked": 5,
+            "generation_hashes_passed": true,
+            "initial_saved_inference_generated_at_utc": "2026-10-30T06:12:34.533346+00:00",
+            "initial_saved_inference_input_date": "2026-10-28",
+            "initial_saved_inference_target_date": "2026-10-29",
+            "latest_available_session": "2026-10-29",
+            "latest_expected_session_at_collection": "2026-10-29",
+            "matches_initial_saved_inference_monitoring_revision": false,
+            "metadata_sha256": "4d0786301b74c798901f57b62821f34d4c72ba5a94be4273ad2600fb3140653f",
+            "preserved_previous_generation": "monitoring_20261029T163441265081Z_0ee053f5",
+            "quality_status": "usable",
+            "retrieved_at_utc": "2026-10-30T06:37:04.446846+00:00",
+            "row_count": 2722
+          },
+          "AMZN": {
+            "current_generation": "monitoring_20261029T131123239229Z_4ac85551",
+            "current_pointer_sha256": "07267239857769aae6ebfded5107436b708d2dd7c4f1e62982d2c8cf093b8f47",
+            "generation_files_checked": 5,
+            "generation_hashes_passed": true,
+            "initial_saved_inference_generated_at_utc": "2026-10-30T06:12:50.858374+00:00",
+            "initial_saved_inference_input_date": "2026-10-28",
+            "initial_saved_inference_target_date": "2026-10-29",
+            "latest_available_session": "2026-10-28",
+            "latest_expected_session_at_collection": "2026-10-28",
+            "matches_initial_saved_inference_monitoring_revision": true,
+            "metadata_sha256": "687bfbfeff1b00f7b3b5fceafbec7058673e565ff6d0e014970664f764e8087b",
+            "preserved_previous_generation": null,
+            "quality_status": "usable",
+            "retrieved_at_utc": "2026-10-29T13:11:23.844120+00:00",
+            "row_count": 2721
+          },
+          "GOOGL": {
+            "current_generation": "monitoring_20261029T164025721866Z_a2a962aa",
+            "current_pointer_sha256": "d1fc3150824515b72f13cf8d026306a26a984aa901f39d3def6b4d701df6b041",
+            "generation_files_checked": 5,
+            "generation_hashes_passed": true,
+            "initial_saved_inference_generated_at_utc": "2026-10-30T06:12:59.635690+00:00",
+            "initial_saved_inference_input_date": "2026-10-28",
+            "initial_saved_inference_target_date": "2026-10-29",
+            "latest_available_session": "2026-10-28",
+            "latest_expected_session_at_collection": "2026-10-28",
+            "matches_initial_saved_inference_monitoring_revision": true,
+            "metadata_sha256": "50194ebbeb39a7fc6c4c19652492e2e01ca734fd0ee0596c1b0673c2d245e1b1",
+            "preserved_previous_generation": "monitoring_20261029T131124057994Z_321a57b2",
+            "quality_status": "usable",
+            "retrieved_at_utc": "2026-10-29T16:40:26.419336+00:00",
+            "row_count": 2721
+          },
+          "MSFT": {
+            "current_generation": "monitoring_20261029T182407593276Z_fe764778",
+            "current_pointer_sha256": "86404a20847e3eaf5bdb2db3bd04ab966cb677048df4026164c6ab806bc6256d",
+            "generation_files_checked": 5,
+            "generation_hashes_passed": true,
+            "initial_saved_inference_generated_at_utc": "2026-10-30T06:12:42.369523+00:00",
+            "initial_saved_inference_input_date": "2026-10-28",
+            "initial_saved_inference_target_date": "2026-10-29",
+            "latest_available_session": "2026-10-28",
+            "latest_expected_session_at_collection": "2026-10-28",
+            "matches_initial_saved_inference_monitoring_revision": true,
+            "metadata_sha256": "94fcddfffd00cc9db12ad599d0939f45b09f7e3320a334a9f5c33c3505870032",
+            "preserved_previous_generation": "monitoring_20261029T131122290616Z_24ee0e35",
+            "quality_status": "usable",
+            "retrieved_at_utc": "2026-10-29T18:24:15.675691+00:00",
+            "row_count": 2721
+          },
+          "NVDA": {
+            "current_generation": "monitoring_20261029T131124884524Z_0b76a990",
+            "current_pointer_sha256": "fe6553b61da8528802f9e99f3acc6569668535044e856e24d949e9a22ae540dd",
+            "generation_files_checked": 5,
+            "generation_hashes_passed": true,
+            "initial_saved_inference_generated_at_utc": "2026-10-30T06:13:07.902354+00:00",
+            "initial_saved_inference_input_date": "2026-10-28",
+            "initial_saved_inference_target_date": "2026-10-29",
+            "latest_available_session": "2026-10-28",
+            "latest_expected_session_at_collection": "2026-10-28",
+            "matches_initial_saved_inference_monitoring_revision": true,
+            "metadata_sha256": "98b9d24e55981209bf0060bf5d3b3263653f900f2d519e7571d86c0b2583e067",
+            "preserved_previous_generation": null,
+            "quality_status": "usable",
+            "retrieved_at_utc": "2026-10-29T13:11:25.502012+00:00",
+            "row_count": 2721
+          }
+        }
+      },
+      "passed": true
+    },
+    "exact_refit_rows_recorded": {
+      "evidence": {
+        "coverage": {
+          "feature_end": "2024-07-11",
+          "feature_start": "2016-03-30",
+          "per_stock_counts": {
+            "AAPL": 2079,
+            "AMZN": 2080,
+            "GOOGL": 2082,
+            "MSFT": 2071,
+            "NVDA": 2081
+          },
+          "sample_count": 10393,
+          "target_end": "2024-07-12",
+          "target_start": "2016-03-31"
+        },
+        "reload_labels_exact": true,
+        "reload_probability_absolute_tolerance": 1e-14,
+        "rows": {
+          "count": 10393,
+          "sorted_row_ids_sha256": "5fb682ddba8f8b035e3a70a4610c15739dfb1112c67f5f401ee61181d93a34c4"
+        }
+      },
+      "passed": true
+    },
+    "existing_streamlit_http_health": {
+      "evidence": {
+        "http": {
+          "/": {
+            "sample": "<!--\n Copyright (c) Streamlit Inc. (2018-2022) Snowflake Inc. (2022-2026)\n\n Licensed under the Apach",
+            "status": 200
+          },
+          "/_stcore/health": {
+            "sample": "ok",
+            "status": 200
+          }
+        },
+        "process_id_recorded": 31816,
+        "url": "http://127.0.0.1:8501"
+      },
+      "passed": true
+    },
+    "existing_streamlit_process_identity": {
+      "evidence": {
+        "command_line": "\"C:\\Final Year Project\\Capstone 2\\.venv\\Scripts\\python.exe\" -m streamlit run app.py",
+        "process_id": 31816,
+        "process_name": "python",
+        "verification": "Get-Process plus elevated read-only Win32_Process query; existing process retained."
+      },
+      "passed": true
+    },
+    "final_guard_hashes": {
+      "evidence": {
+        "evaluated_at_utc": "2026-10-30T06:11:55.727010+00:00",
+        "evaluation_sha256": "0673e293a2889ff42bf5c4ffaaf0892aee97948b26a11784f7cc475a3570b506",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "policy": "Final evaluation consumed. Read saved reports; do not reset or rerun.",
+        "selection_sha256": "234039e1d85b4bc1db172b032a9f047adeb6269f617d7b87caf1a2ff3afedde6",
+        "status": "complete"
+      },
+      "passed": true
+    },
+    "locked_experiment_source_unchanged": {
+      "evidence": {
+        "checked": 3,
+        "failures": []
+      },
+      "passed": true
+    },
+    "metadata_selection_final_guard_identity": {
+      "evidence": null,
+      "passed": true
+    },
+    "original_95_immutable_inputs_unchanged": {
+      "evidence": {
+        "changed_mutable_state_files": [
+          "data/monitoring/AAPL/active.json",
+          "data/monitoring/AAPL/refresh-state.json"
+        ],
+        "interpretation": "All original research, Stage 3 and immutable monitoring generation files retain audited hashes. AAPL active pointer/refresh state changed after the initial app/inference checks to an integrity-checked new version. Old generation retained through previous pointer. No actor attribution; no refresh performed during verification.",
+        "unchanged": 95
+      },
+      "passed": true
+    },
+    "original_97_protected_inputs_unchanged": {
+      "evidence": {
+        "audit_sha256": "fbe2b7218eff1f4a38635b04b6d354239b295ec5b737a94070ee6f5be8b5885a",
+        "checked": 97,
+        "failures": [
+          {
+            "actual": "19653c5c4b90ee1d032da6b2d662280d1392fb4e66774b47f9d0a51ac6620134",
+            "expected": "adf6399382215c181e4d17069c0f11d38b55082c7a4c82ce69b2873948ebcec5",
+            "file": "data/monitoring/AAPL/active.json"
+          },
+          {
+            "actual": "e159a81f579eea6e6d03409d0b764aa2c39170ff504fa76dbe67467b04205472",
+            "expected": "773158186f43de13ebac8274f7f1ca9735b1b08ebcd51c68c74eb05e11f76bf6",
+            "file": "data/monitoring/AAPL/refresh-state.json"
+          }
+        ]
+      },
+      "passed": false
+    },
+    "recorded_software_versions_match_environment": {
+      "evidence": {
+        "joblib": "1.6.0",
+        "numpy": "2.5.4",
+        "pandas": "3.1.0",
+        "pandas_market_calendars": "5.5.0",
+        "pyarrow": "26.0.0",
+        "python": "3.13.17",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.18.1",
+        "threadpoolctl": "3.7.0"
+      },
+      "passed": true
+    },
+    "saved_final_metric_values": {
+      "evidence": {
+        "baselines": {
+          "majority": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                849
+              ],
+              [
+                0,
+                989
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.34984082065794125,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 849
+              },
+              "Bullish": {
+                "f1": 0.6996816413158825,
+                "precision": 0.5380848748639826,
+                "recall": 1.0,
+                "support": 989
+              }
+            },
+            "sample_count": 1838
+          },
+          "previous_direction": {
+            "balanced_accuracy": 0.48483435576976897,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                376,
+                473
+              ],
+              [
+                468,
+                521
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.4848241952639968,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.44418192557590075,
+                "precision": 0.44549763033175355,
+                "recall": 0.44287396937573614,
+                "support": 849
+              },
+              "Bullish": {
+                "f1": 0.5254664649520928,
+                "precision": 0.5241448692152918,
+                "recall": 0.5267947421638018,
+                "support": 989
+              }
+            },
+            "sample_count": 1838
+          }
+        },
+        "per_stock": {
+          "AAPL": {
+            "balanced_accuracy": 0.5146256668464904,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                118,
+                48
+              ],
+              [
+                137,
+                64
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "inference_seconds": 0.01068529998883605,
+            "macro_f1": 0.4847578790799329,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5605700712589073,
+                "precision": 0.4627450980392157,
+                "recall": 0.7108433734939759,
+                "support": 166
+              },
+              "Bullish": {
+                "f1": 0.40894568690095845,
+                "precision": 0.5714285714285714,
+                "recall": 0.31840796019900497,
+                "support": 201
+              }
+            },
+            "sample_count": 367
+          },
+          "AMZN": {
+            "balanced_accuracy": 0.4883651993478583,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                98,
+                75
+              ],
+              [
+                115,
+                80
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "inference_seconds": 0.010583699913695455,
+            "macro_f1": 0.48245743893412285,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5077720207253886,
+                "precision": 0.460093896713615,
+                "recall": 0.5664739884393064,
+                "support": 173
+              },
+              "Bullish": {
+                "f1": 0.45714285714285713,
+                "precision": 0.5161290322580645,
+                "recall": 0.41025641025641024,
+                "support": 195
+              }
+            },
+            "sample_count": 368
+          },
+          "GOOGL": {
+            "balanced_accuracy": 0.47032934131736526,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                112,
+                55
+              ],
+              [
+                146,
+                54
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "inference_seconds": 0.01084260013885796,
+            "macro_f1": 0.438286693318104,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5270588235294118,
+                "precision": 0.43410852713178294,
+                "recall": 0.6706586826347305,
+                "support": 167
+              },
+              "Bullish": {
+                "f1": 0.34951456310679613,
+                "precision": 0.4954128440366973,
+                "recall": 0.27,
+                "support": 200
+              }
+            },
+            "sample_count": 367
+          },
+          "MSFT": {
+            "balanced_accuracy": 0.49887106357694594,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                58,
+                112
+              ],
+              [
+                68,
+                130
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "inference_seconds": 0.014627400087192655,
+            "macro_f1": 0.4914004914004914,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.3918918918918919,
+                "precision": 0.4603174603174603,
+                "recall": 0.3411764705882353,
+                "support": 170
+              },
+              "Bullish": {
+                "f1": 0.5909090909090909,
+                "precision": 0.5371900826446281,
+                "recall": 0.6565656565656566,
+                "support": 198
+              }
+            },
+            "sample_count": 368
+          },
+          "NVDA": {
+            "balanced_accuracy": 0.5485549132947977,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                86,
+                87
+              ],
+              [
+                78,
+                117
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "inference_seconds": 0.020103000104427338,
+            "macro_f1": 0.5484259610450458,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5103857566765578,
+                "precision": 0.524390243902439,
+                "recall": 0.49710982658959535,
+                "support": 173
+              },
+              "Bullish": {
+                "f1": 0.5864661654135338,
+                "precision": 0.5735294117647058,
+                "recall": 0.6,
+                "support": 195
+              }
+            },
+            "sample_count": 368
+          }
+        },
+        "selected_model": {
+          "balanced_accuracy": 0.5029488091027212,
+          "class_order": [
+            "Bearish (0)",
+            "Bullish (1)"
+          ],
+          "confusion_matrix": [
+            [
+              472,
+              377
+            ],
+            [
+              544,
+              445
+            ]
+          ],
+          "confusion_matrix_axes": "rows=true, columns=predicted",
+          "macro_f1": 0.4988037062751757,
+          "per_class": {
+            "Bearish": {
+              "f1": 0.5061662198391421,
+              "precision": 0.4645669291338583,
+              "recall": 0.5559481743227326,
+              "support": 849
+            },
+            "Bullish": {
+              "f1": 0.4914411927112093,
+              "precision": 0.5413625304136253,
+              "recall": 0.4499494438827098,
+              "support": 989
+            }
+          },
+          "sample_count": 1838
+        }
+      },
+      "passed": true
+    },
+    "saved_five_stock_application_verification": {
+      "evidence": {
+        "per_stock": {
+          "AAPL": {
+            "direction": "Bearish",
+            "exceptions": [],
+            "flags": {
+              "all_original_tabs_preserved": true,
+              "four_summary_cards_preserved": true,
+              "matching_history_ticker": true,
+              "model_information_and_saved_metrics_present": true,
+              "prediction_matches_saved_pipeline": true,
+              "price_volume_chart_preserved": true
+            },
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5070917066222872,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "AMZN": {
+            "direction": "Bullish",
+            "exceptions": [],
+            "flags": {
+              "all_original_tabs_preserved": true,
+              "four_summary_cards_preserved": true,
+              "matching_history_ticker": true,
+              "model_information_and_saved_metrics_present": true,
+              "prediction_matches_saved_pipeline": true,
+              "price_volume_chart_preserved": true
+            },
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.503928743606348,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "GOOGL": {
+            "direction": "Bullish",
+            "exceptions": [],
+            "flags": {
+              "all_original_tabs_preserved": true,
+              "four_summary_cards_preserved": true,
+              "matching_history_ticker": true,
+              "model_information_and_saved_metrics_present": true,
+              "prediction_matches_saved_pipeline": true,
+              "price_volume_chart_preserved": true
+            },
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5360412676852698,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "MSFT": {
+            "direction": "Bearish",
+            "exceptions": [],
+            "flags": {
+              "all_original_tabs_preserved": true,
+              "four_summary_cards_preserved": true,
+              "matching_history_ticker": true,
+              "model_information_and_saved_metrics_present": true,
+              "prediction_matches_saved_pipeline": true,
+              "price_volume_chart_preserved": true
+            },
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5075714628874674,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          },
+          "NVDA": {
+            "direction": "Bullish",
+            "exceptions": [],
+            "flags": {
+              "all_original_tabs_preserved": true,
+              "four_summary_cards_preserved": true,
+              "matching_history_ticker": true,
+              "model_information_and_saved_metrics_present": true,
+              "prediction_matches_saved_pipeline": true,
+              "price_volume_chart_preserved": true
+            },
+            "input_date": "2026-10-28",
+            "model_version": "stage4_daily-v1_68147cd646af7d04",
+            "probability": 0.5342210641402028,
+            "status": "historical",
+            "target_date": "2026-10-29"
+          }
+        },
+        "refresh_calls": [],
+        "report_sha256": "7bf30361b0dc63877b96f263582c4e173309443cf411f7a3db09fe918c13ace8"
+      },
+      "passed": true
+    },
+    "saved_metrics_match_metadata": {
+      "evidence": null,
+      "passed": true
+    },
+    "saved_regression_suite": {
+      "evidence": {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 329
+        },
+        "report_sha256": "e6113b9ff1b990f7fc2eeb3d9eb770b0cd138fb397bc7ac43ac16cabee07cd9c"
+      },
+      "passed": true
+    },
+    "selected_pipeline_metadata": {
+      "evidence": {
+        "class_mapping": {
+          "Bearish": 0,
+          "Bullish": 1
+        },
+        "features": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd"
+        ],
+        "input_columns": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd",
+          "Ticker"
+        ],
+        "model_type": "LogisticRegression",
+        "parameters": {
+          "C": 0.01,
+          "class_weight": "balanced"
+        },
+        "threshold": 0.5
+      },
+      "passed": true
+    },
+    "selection_lock_hashes": {
+      "evidence": {
+        "plan_sha256": "2e21c17bccee55c0d0b2df5aef2747ecbe068f320a93ac19abd1d01443d58be7",
+        "selection_sha256": "234039e1d85b4bc1db172b032a9f047adeb6269f617d7b87caf1a2ff3afedde6"
+      },
+      "passed": true
+    }
+  },
+  "failures": [
+    "original_97_protected_inputs_unchanged"
+  ],
+  "manual_visual_verification": "Still manual; saved application verification and current HTTP health do not establish browser layout correctness.",
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "purpose": "Read-only resumed model/input integrity verification, plus separately authorized current-monitoring inference and AppTest linked in new resume reports. No training, tuning, final-test evaluation, refresh, collection, model-artifact/dataset mutation or regression-suite rerun.",
+  "status": "passed_with_documented_subsequent_monitoring_revision",
+  "verified_at_utc": "2026-10-30T08:27:11.116953+00:00",
+  "warnings": [
+    "Exact 97-file byte-preservation check records two changed mutable AAPL state files. The other 95 original files, including all frozen research, Stage 3 and old monitoring generation files, remain unchanged.",
+    "Initial saved application/inference reports describe their recorded generations. AAPL acquired a newer active monitoring generation at 2026-10-30T06:37:04Z afterward. Separate resume reports verify current five-stock inference without changing original reports."
+  ]
+}

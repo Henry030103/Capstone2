@@ -1,0 +1,56 @@
+{
+  "browser_visual_verification": "not performed: browser access host unavailable",
+  "immediate_repeat_refresh_blocked_by_cooldown": true,
+  "new_monitoring_version": "monitoring_20261029T132224617791Z_c1825c1f",
+  "real_saved_data_stock_selection": {
+    "AAPL": {
+      "date_filter_and_price_match": true,
+      "first_date": "2016-01-04",
+      "last_date": "2026-10-28",
+      "rows_available": 2721,
+      "status": "passed",
+      "two_plotly_charts": true
+    },
+    "AMZN": {
+      "date_filter_and_price_match": true,
+      "first_date": "2016-01-04",
+      "last_date": "2026-10-28",
+      "rows_available": 2721,
+      "status": "passed",
+      "two_plotly_charts": true
+    },
+    "GOOGL": {
+      "date_filter_and_price_match": true,
+      "first_date": "2016-01-04",
+      "last_date": "2026-10-28",
+      "rows_available": 2721,
+      "status": "passed",
+      "two_plotly_charts": true
+    },
+    "MSFT": {
+      "date_filter_and_price_match": true,
+      "first_date": "2016-01-04",
+      "last_date": "2026-10-28",
+      "rows_available": 2721,
+      "status": "passed",
+      "two_plotly_charts": true
+    },
+    "NVDA": {
+      "date_filter_and_price_match": true,
+      "first_date": "2016-01-04",
+      "last_date": "2026-10-28",
+      "rows_available": 2721,
+      "status": "passed",
+      "two_plotly_charts": true
+    }
+  },
+  "real_selected_refresh": [
+    "Stage 2 provides historical daily monitoring only. Technical indicators, predictions, models, SHAP, the AI assistant, and database storage are not connected yet.",
+    "AAPL: no newer market session was available. Full adjusted history and retrieval metadata were refreshed; latest valid session remains 2026-10-28."
+  ],
+  "recoverable_previous_monitoring_version": "monitoring_20261029T131121273041Z_89071fd6",
+  "research_files_unchanged_after_refresh": true,
+  "research_reuse_without_download": "passed",
+  "status": "passed",
+  "verified_at_utc": "2026-10-29T13:22:27.852539+00:00"
+}

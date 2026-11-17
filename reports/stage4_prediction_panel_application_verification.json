@@ -1,0 +1,167 @@
+{
+  "artifact_hashes_after": {
+    "checked": 17,
+    "failures": [],
+    "unchanged": true
+  },
+  "artifact_hashes_before": {
+    "checked": 17,
+    "failures": [],
+    "unchanged": true
+  },
+  "current_data_inventory_unchanged": true,
+  "manual_checks": [
+    "Open http://127.0.0.1:8501 and verify prediction panel spacing and readable dates at desktop and narrow widths.",
+    "Select each stock and inspect direction, probability, actual input/target dates, freshness warning and model version.",
+    "Expand Model information and confirm saved evaluation evidence is separate from the current probability.",
+    "Inspect chart hover/zoom, Technical indicators, History, and refresh feedback when an update is intentionally requested."
+  ],
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "note": "Prediction panel verified directly after summary cards and before tabs/charts for all five stocks and after a tab switch. No training, final-test evaluation, collection or refresh was run.",
+  "original_reports_after": {
+    "checked": 2,
+    "failures": [],
+    "unchanged": true
+  },
+  "per_stock": {
+    "AAPL": {
+      "all_original_tabs_preserved": true,
+      "company": "Apple",
+      "direction": "Bearish",
+      "direction_probability": 0.517790471970434,
+      "exceptions": [],
+      "four_summary_cards_preserved": true,
+      "history_preview_rows": 100,
+      "input_date": "2026-10-29",
+      "matching_history_ticker": true,
+      "model_information_and_saved_metrics_present": true,
+      "model_version": "stage4_daily-v1_68147cd646af7d04",
+      "position": {
+        "prediction_index": 5,
+        "root_level_above_tabs": true,
+        "summary_index": 3,
+        "tabs_index": 6
+      },
+      "prediction_matches_saved_pipeline": true,
+      "price_volume_chart_preserved": true,
+      "status": "available",
+      "target_date": "2026-10-30"
+    },
+    "AMZN": {
+      "all_original_tabs_preserved": true,
+      "company": "Amazon",
+      "direction": "Bullish",
+      "direction_probability": 0.503928743606348,
+      "exceptions": [],
+      "four_summary_cards_preserved": true,
+      "history_preview_rows": 100,
+      "input_date": "2026-10-28",
+      "matching_history_ticker": true,
+      "model_information_and_saved_metrics_present": true,
+      "model_version": "stage4_daily-v1_68147cd646af7d04",
+      "position": {
+        "prediction_index": 6,
+        "root_level_above_tabs": true,
+        "summary_index": 4,
+        "tabs_index": 7
+      },
+      "prediction_matches_saved_pipeline": true,
+      "price_volume_chart_preserved": true,
+      "status": "historical",
+      "target_date": "2026-10-29"
+    },
+    "GOOGL": {
+      "all_original_tabs_preserved": true,
+      "company": "Alphabet",
+      "direction": "Bullish",
+      "direction_probability": 0.5360412676852698,
+      "exceptions": [],
+      "four_summary_cards_preserved": true,
+      "history_preview_rows": 100,
+      "input_date": "2026-10-28",
+      "matching_history_ticker": true,
+      "model_information_and_saved_metrics_present": true,
+      "model_version": "stage4_daily-v1_68147cd646af7d04",
+      "position": {
+        "prediction_index": 6,
+        "root_level_above_tabs": true,
+        "summary_index": 4,
+        "tabs_index": 7
+      },
+      "prediction_matches_saved_pipeline": true,
+      "price_volume_chart_preserved": true,
+      "status": "historical",
+      "target_date": "2026-10-29"
+    },
+    "MSFT": {
+      "all_original_tabs_preserved": true,
+      "company": "Microsoft",
+      "direction": "Bearish",
+      "direction_probability": 0.5075714628874674,
+      "exceptions": [],
+      "four_summary_cards_preserved": true,
+      "history_preview_rows": 100,
+      "input_date": "2026-10-28",
+      "matching_history_ticker": true,
+      "model_information_and_saved_metrics_present": true,
+      "model_version": "stage4_daily-v1_68147cd646af7d04",
+      "position": {
+        "prediction_index": 6,
+        "root_level_above_tabs": true,
+        "summary_index": 4,
+        "tabs_index": 7
+      },
+      "prediction_matches_saved_pipeline": true,
+      "price_volume_chart_preserved": true,
+      "status": "historical",
+      "target_date": "2026-10-29"
+    },
+    "NVDA": {
+      "all_original_tabs_preserved": true,
+      "company": "NVIDIA",
+      "direction": "Bullish",
+      "direction_probability": 0.5342210641402028,
+      "exceptions": [],
+      "four_summary_cards_preserved": true,
+      "history_preview_rows": 100,
+      "input_date": "2026-10-28",
+      "matching_history_ticker": true,
+      "model_information_and_saved_metrics_present": true,
+      "model_version": "stage4_daily-v1_68147cd646af7d04",
+      "position": {
+        "prediction_index": 6,
+        "root_level_above_tabs": true,
+        "summary_index": 4,
+        "tabs_index": 7
+      },
+      "prediction_matches_saved_pipeline": true,
+      "price_volume_chart_preserved": true,
+      "status": "historical",
+      "target_date": "2026-10-29"
+    }
+  },
+  "protected_inputs_after": {
+    "checked": 123,
+    "failures": [],
+    "unchanged": true
+  },
+  "protected_inputs_before": {
+    "checked": 123,
+    "failures": [],
+    "unchanged": true
+  },
+  "refresh_calls": [],
+  "status": "passed",
+  "technical_tab": {
+    "chart_count": 2,
+    "chart_trace_count": 5,
+    "exceptions": [],
+    "shared_indicators_rendered": true,
+    "ticker": "AAPL"
+  },
+  "training_calls": [],
+  "verification": "Real saved monitoring data via Streamlit AppTest; no browser visual verification",
+  "verified_at_end_utc": "2026-10-30T08:55:14.573616+00:00",
+  "verified_at_utc": "2026-10-30T08:54:08.201306+00:00",
+  "visual_verification": "Manual: browser host unavailable; no additional browser attempts made"
+}

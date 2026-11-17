@@ -1,0 +1,89 @@
+"""Daily explanation UI; never invoked by the intraday fragment."""
+import json
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from src import explanations as ex
+
+
+@st.cache_resource(max_entries=2, show_spinner=False)
+def _context(reference_json):
+    return ex.build_context(json.loads(reference_json))
+
+
+@st.cache_data(max_entries=64, show_spinner=False)
+def _explanation(reference_json, snapshot_json):
+    return ex.explain_prediction(_context(reference_json), json.loads(snapshot_json))
+
+
+def format_value(item):
+    feature, value = item["feature"], item["value"]
+    if feature in ("Ticker", "Other"):
+        return str(value)
+    if feature == "rsi14":
+        return f"{value:.2f} points"
+    if feature == "macd":
+        return f"${value:.4f}"
+    return f"{value:.3%}"
+
+
+def render_explanation(result):
+    with st.expander("Why this prediction?", expanded=False):
+        if result.get("status") == "unavailable":
+            st.info("An explanation is unavailable because no valid daily prediction is available.")
+            return
+        try:
+            reference_json = ex.canonical(ex.source_reference())
+            # The cache includes the exact input, both revisions and forecast dates.
+            snapshot = {key: result[key] for key in (
+                "ticker", "input_date", "target_date", "model_version", "model_revision",
+                "monitoring_revision", "explanation_input", "probabilities",
+            )}
+            snapshot["status"] = "available"  # Freshness is displayed separately below.
+            output = _explanation(reference_json, ex.canonical(snapshot))
+            st.caption(f"{result['ticker']} · Input {result['input_date']} → Target {result['target_date']} "
+                       f"· {result['model_version']}")
+            if result.get("status") == "historical" or result.get("is_stale"):
+                st.warning("This explains the historical/outdated prediction shown above.")
+            st.write("Green contributions push the model toward **Bullish**; red contributions "
+                     "push it toward **Bearish**, relative to the training-background baseline.")
+            shown = ex.top_features(output["features"])
+            figure = go.Figure(go.Bar(
+                x=[item["contribution"] for item in shown],
+                y=[item["name"] for item in shown], orientation="h",
+                marker_color=["#46d9b0" if item["contribution"] >= 0 else "#ff7777" for item in shown],
+                customdata=[format_value(item) for item in shown],
+                hovertemplate="%{y}<br>Input: %{customdata}<br>Contribution: %{x:.6f} log-odds<extra></extra>",
+            ))
+            figure.update_layout(template="plotly_dark", height=380,
+                                 margin=dict(l=10, r=10, t=15, b=50),
+                                 xaxis_title="Contribution to Bullish log-odds",
+                                 yaxis=dict(autorange="reversed"), showlegend=False)
+            figure.add_vline(x=0, line_color="#9aa6b5", line_width=1)
+            st.plotly_chart(figure, use_container_width=True, key=f"shap_{result['ticker']}")
+            st.caption("Contributions use log-odds, not percentages. Positive contributions do not "
+                       "necessarily make the final prediction Bullish; the baseline and all contributions count.")
+            strongest = sorted(output["features"], key=lambda f: -abs(f["contribution"]))
+            for sign, direction in ((1, "Bullish"), (-1, "Bearish")):
+                items = [f for f in strongest if sign * f["contribution"] > 0]
+                if items:
+                    item = items[0]
+                    st.write(f"Strongest push toward {direction}: **{item['name']}** "
+                             f"(input {format_value(item)}).")
+            st.caption(f"Baseline {output['base_value']:.6f} + contributions "
+                       f"{output['score'] - output['base_value']:+.6f} = "
+                       f"{output['score']:.6f} Bullish log-odds. "
+                       f"Corresponding model P(Bullish): {output['bullish_probability']:.2%}.")
+            st.dataframe(pd.DataFrame([{
+                "Feature": f["name"], "Input value": format_value(f),
+                "Contribution (log-odds)": f["contribution"],
+            } for f in output["features"]]), hide_index=True, use_container_width=True)
+            st.caption("These are explanations of the model, not causes of market movements. "
+                       "The method uses independent feature masking; correlated indicators can receive "
+                       "different credit under other SHAP assumptions. It does not improve the model's "
+                       "near-chance research performance or guarantee correctness.")
+        except Exception as error:
+            # Explanation-only failures must not remove the existing daily prediction.
+            st.warning(f"Explanation unavailable: {type(error).__name__}: {error}")

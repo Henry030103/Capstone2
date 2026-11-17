@@ -1,0 +1,317 @@
+{
+  "audited_at_utc": "2026-10-30T04:30:47.843794+00:00",
+  "blocking_errors": [],
+  "checksum_and_schema_checks": {
+    "eligible_labelled.parquet": {
+      "columns_verified": true,
+      "rows": 12241
+    },
+    "excluded_rows.parquet": {
+      "columns_verified": true,
+      "rows": 369
+    },
+    "features_full.parquet": {
+      "columns_verified": true,
+      "rows": 12570
+    },
+    "folds/fold_1/train.parquet": {
+      "columns_verified": true,
+      "rows": 2135
+    },
+    "folds/fold_1/validation.parquet": {
+      "columns_verified": true,
+      "rows": 2141
+    },
+    "folds/fold_2/train.parquet": {
+      "columns_verified": true,
+      "rows": 4281
+    },
+    "folds/fold_2/validation.parquet": {
+      "columns_verified": true,
+      "rows": 2136
+    },
+    "folds/fold_3/train.parquet": {
+      "columns_verified": true,
+      "rows": 6422
+    },
+    "folds/fold_3/validation.parquet": {
+      "columns_verified": true,
+      "rows": 2136
+    },
+    "inference_eligible.parquet": {
+      "columns_verified": true,
+      "rows": 12275
+    },
+    "labels_full.parquet": {
+      "columns_verified": true,
+      "rows": 12570
+    },
+    "model_ready.parquet": {
+      "columns_verified": true,
+      "rows": 12231
+    },
+    "partitions/test.parquet": {
+      "columns_verified": true,
+      "rows": 1838
+    },
+    "partitions/train.parquet": {
+      "columns_verified": true,
+      "rows": 8563
+    },
+    "partitions/validation.parquet": {
+      "columns_verified": true,
+      "rows": 1830
+    }
+  },
+  "configuration_matches_stage3_manifest": true,
+  "constant_features_training_only": [],
+  "folds": [
+    {
+      "fold": 1,
+      "train": {
+        "boundary_exclusions": 5,
+        "feature_end": "2017-12-07",
+        "feature_start": "2016-03-30",
+        "rows": 2135,
+        "target_end": "2017-12-08"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "feature_end": "2019-08-26",
+        "feature_start": "2017-12-11",
+        "rows": 2141,
+        "target_end": "2019-08-27"
+      }
+    },
+    {
+      "fold": 2,
+      "train": {
+        "boundary_exclusions": 5,
+        "feature_end": "2019-08-26",
+        "feature_start": "2016-03-30",
+        "rows": 4281,
+        "target_end": "2019-08-27"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "feature_end": "2021-05-10",
+        "feature_start": "2019-08-28",
+        "rows": 2136,
+        "target_end": "2021-05-11"
+      }
+    },
+    {
+      "fold": 3,
+      "train": {
+        "boundary_exclusions": 5,
+        "feature_end": "2021-05-10",
+        "feature_start": "2016-03-30",
+        "rows": 6422,
+        "target_end": "2021-05-11"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "feature_end": "2023-01-23",
+        "feature_start": "2021-05-12",
+        "rows": 2136,
+        "target_end": "2023-01-24"
+      }
+    }
+  ],
+  "high_spearman_pairs_training_only": [
+    {
+      "left": "sma20_distance",
+      "right": "bb_position",
+      "spearman": 0.9242371377323956
+    },
+    {
+      "left": "rsi14",
+      "right": "bb_position",
+      "spearman": 0.9003856737949529
+    }
+  ],
+  "labels_checked": "training only: Bearish=0, Bullish=1; equal closes absent",
+  "partition_and_fold_boundary_reconstruction": "exact; metadata-only reconstruction; saved exclusions unchanged",
+  "partitions": {
+    "test": {
+      "boundary_exclusions": 0,
+      "feature_end": "2025-12-30",
+      "feature_start": "2024-07-15",
+      "reconstructed_from_metadata_only": true,
+      "rows": 1838,
+      "rows_per_stock": {
+        "AAPL": 367,
+        "AMZN": 368,
+        "GOOGL": 367,
+        "MSFT": 368,
+        "NVDA": 368
+      },
+      "target_end": "2025-12-31",
+      "target_start": "2024-07-16"
+    },
+    "train": {
+      "boundary_exclusions": 5,
+      "feature_end": "2023-01-23",
+      "feature_start": "2016-03-30",
+      "reconstructed_from_metadata_only": true,
+      "rows": 8563,
+      "rows_per_stock": {
+        "AAPL": 1713,
+        "AMZN": 1716,
+        "GOOGL": 1715,
+        "MSFT": 1704,
+        "NVDA": 1715
+      },
+      "target_end": "2023-01-24",
+      "target_start": "2016-03-31"
+    },
+    "validation": {
+      "boundary_exclusions": 5,
+      "feature_end": "2024-07-11",
+      "feature_start": "2023-01-25",
+      "reconstructed_from_metadata_only": true,
+      "rows": 1830,
+      "rows_per_stock": {
+        "AAPL": 366,
+        "AMZN": 364,
+        "GOOGL": 367,
+        "MSFT": 367,
+        "NVDA": 366
+      },
+      "target_end": "2024-07-12",
+      "target_start": "2023-01-26"
+    }
+  },
+  "proposal_feature_selection": {
+    "comparison": "original and possible reduced feature sets on separate main validation using identical preprocessing and same model settings",
+    "constant": "remove features constant across training rows",
+    "default": "retain all ten if no feature meets removal conditions or validation declines",
+    "preference_order": [
+      "easier to explain",
+      "less required history or fewer unexpected missing values"
+    ],
+    "removal_condition": "clear evidence of duplication and no decline in validation Macro F1",
+    "source": "Proposal PDF pages 41-42,47,50-52",
+    "threshold_absolute_spearman": 0.9
+  },
+  "protected_file_sha256": {
+    "data/monitoring/AAPL/active.json": "adf6399382215c181e4d17069c0f11d38b55082c7a4c82ce69b2873948ebcec5",
+    "data/monitoring/AAPL/refresh-state.json": "773158186f43de13ebac8274f7f1ca9735b1b08ebcd51c68c74eb05e11f76bf6",
+    "data/monitoring/AAPL/versions/monitoring_20261029T131121273041Z_89071fd6/clean.parquet": "3c96215cc38e0c2234aa8f760fcc8e1ef890a37ef0c51ad40b5a6241adf877e8",
+    "data/monitoring/AAPL/versions/monitoring_20261029T131121273041Z_89071fd6/metadata.json": "bb4f87510c90b245b1df1eb9d200fde5896cb062adec33f9ec156a9badf6ed86",
+    "data/monitoring/AAPL/versions/monitoring_20261029T131121273041Z_89071fd6/quality.json": "54c1701f1af5f192f9e1254b3e73e8dff1f4c6b4efe03805f4a2060156b6d31e",
+    "data/monitoring/AAPL/versions/monitoring_20261029T131121273041Z_89071fd6/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/AAPL/versions/monitoring_20261029T131121273041Z_89071fd6/raw.parquet": "5cd788b7309d11e49aa7304d255c345b34cdc9a7dd275f24c2fc8f11d85e19e5",
+    "data/monitoring/AAPL/versions/monitoring_20261029T132224617791Z_c1825c1f/clean.parquet": "e2dfbfaa6331f298c40d0c97774fb31011340aad65dc0630cd53a9b5a354dd6b",
+    "data/monitoring/AAPL/versions/monitoring_20261029T132224617791Z_c1825c1f/metadata.json": "2e4c0eab017ea0c28d777253c45cdccb9fcdaacafafb1679513b02af5bccfb13",
+    "data/monitoring/AAPL/versions/monitoring_20261029T132224617791Z_c1825c1f/quality.json": "54c1701f1af5f192f9e1254b3e73e8dff1f4c6b4efe03805f4a2060156b6d31e",
+    "data/monitoring/AAPL/versions/monitoring_20261029T132224617791Z_c1825c1f/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/AAPL/versions/monitoring_20261029T132224617791Z_c1825c1f/raw.parquet": "5cc8f9432bf9de831ca1c3f8b29c93aec7e9f615b37d9e33f49dab230509e8bf",
+    "data/monitoring/AAPL/versions/monitoring_20261029T163441265081Z_0ee053f5/clean.parquet": "0fea6d4da40ebdf0bb50dc0cc0a4da8829616be8970d2e6db73e7bfe11aedec8",
+    "data/monitoring/AAPL/versions/monitoring_20261029T163441265081Z_0ee053f5/metadata.json": "e9f3021c5df92c519a7dbc61ef6273a389cc030e41670edd23c7f78ff7ad1884",
+    "data/monitoring/AAPL/versions/monitoring_20261029T163441265081Z_0ee053f5/quality.json": "54c1701f1af5f192f9e1254b3e73e8dff1f4c6b4efe03805f4a2060156b6d31e",
+    "data/monitoring/AAPL/versions/monitoring_20261029T163441265081Z_0ee053f5/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/AAPL/versions/monitoring_20261029T163441265081Z_0ee053f5/raw.parquet": "b23de7deb958334b432e4db4572fbf6f1b944f089bd32a65894846b6f15f6830",
+    "data/monitoring/AMZN/active.json": "07267239857769aae6ebfded5107436b708d2dd7c4f1e62982d2c8cf093b8f47",
+    "data/monitoring/AMZN/refresh-state.json": "0167fd3581fc0b5d159cdf2fac1d3168141b39ad564079694d523d0172ca2f4a",
+    "data/monitoring/AMZN/versions/monitoring_20261029T131123239229Z_4ac85551/clean.parquet": "4837dd6c6c226e23bfa6b50ac730041f7ba5cdb3fc628cac9f8e655ba0639171",
+    "data/monitoring/AMZN/versions/monitoring_20261029T131123239229Z_4ac85551/metadata.json": "687bfbfeff1b00f7b3b5fceafbec7058673e565ff6d0e014970664f764e8087b",
+    "data/monitoring/AMZN/versions/monitoring_20261029T131123239229Z_4ac85551/quality.json": "273a639e103abb0a237c48648f93c5202cf9b7f2d0bc46f93187f231ae09f197",
+    "data/monitoring/AMZN/versions/monitoring_20261029T131123239229Z_4ac85551/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/AMZN/versions/monitoring_20261029T131123239229Z_4ac85551/raw.parquet": "ca322247ea9879b2d91d063542c89791366ed2a89087c68016d6f84b9f4a6776",
+    "data/monitoring/GOOGL/active.json": "d1fc3150824515b72f13cf8d026306a26a984aa901f39d3def6b4d701df6b041",
+    "data/monitoring/GOOGL/refresh-state.json": "f6047debcceebe8cb008badf00193498a213471466d70d46f11e1ab08e57e459",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T131124057994Z_321a57b2/clean.parquet": "400843dceb877ffa8e84332c07fe595bf79ef2f8a185a11275303eec4e881017",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T131124057994Z_321a57b2/metadata.json": "943037f5dc6b62a45c00582cf597757f490c11ea59f28412c9edb4b8008ccf0b",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T131124057994Z_321a57b2/quality.json": "9fae9e525dc5eda827e46d2672f7d2df383f878148226ea8892ec6d44069b401",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T131124057994Z_321a57b2/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T131124057994Z_321a57b2/raw.parquet": "a0db773aea098c329f57b8b90baecc5a2702e30899241eaa69d495287bf84cdd",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T164025721866Z_a2a962aa/clean.parquet": "3e670ce91bca9c144cda478c77af143af88a92dc7a24b5a8f326ba8f29db16e1",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T164025721866Z_a2a962aa/metadata.json": "50194ebbeb39a7fc6c4c19652492e2e01ca734fd0ee0596c1b0673c2d245e1b1",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T164025721866Z_a2a962aa/quality.json": "9fae9e525dc5eda827e46d2672f7d2df383f878148226ea8892ec6d44069b401",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T164025721866Z_a2a962aa/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/GOOGL/versions/monitoring_20261029T164025721866Z_a2a962aa/raw.parquet": "2428e50253533429ba1528409d3a46888ad5d95a52d7de871bfece4a26fd0d34",
+    "data/monitoring/MSFT/active.json": "86404a20847e3eaf5bdb2db3bd04ab966cb677048df4026164c6ab806bc6256d",
+    "data/monitoring/MSFT/refresh-state.json": "d02b969ad46e6c88c69fcd0728040d138b1db1428130c40b12b3c94d93f08da4",
+    "data/monitoring/MSFT/versions/monitoring_20261029T131122290616Z_24ee0e35/clean.parquet": "5522516cf4d4408080dcaa45b5036d5e65e3c5cc84634f905fc8e0548d5b6412",
+    "data/monitoring/MSFT/versions/monitoring_20261029T131122290616Z_24ee0e35/metadata.json": "1bccc45ac2a593c439e5bd9e887b5931e2ea1bab4b41b7276cf8bc5e0db12059",
+    "data/monitoring/MSFT/versions/monitoring_20261029T131122290616Z_24ee0e35/quality.json": "cdfa2c1d7a1ff91423fc88a34f8daae4ff6c04b348dd2d29a70809c3425d5d6f",
+    "data/monitoring/MSFT/versions/monitoring_20261029T131122290616Z_24ee0e35/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/MSFT/versions/monitoring_20261029T131122290616Z_24ee0e35/raw.parquet": "8882db994ce7d603c07860af66f99050c8232ff68434e243166c31355ad75cd3",
+    "data/monitoring/MSFT/versions/monitoring_20261029T182407593276Z_fe764778/clean.parquet": "754db3643434028e3b49a7f0d490be630f7ad4d394e6beb1726a42114b7f438f",
+    "data/monitoring/MSFT/versions/monitoring_20261029T182407593276Z_fe764778/metadata.json": "94fcddfffd00cc9db12ad599d0939f45b09f7e3320a334a9f5c33c3505870032",
+    "data/monitoring/MSFT/versions/monitoring_20261029T182407593276Z_fe764778/quality.json": "cdfa2c1d7a1ff91423fc88a34f8daae4ff6c04b348dd2d29a70809c3425d5d6f",
+    "data/monitoring/MSFT/versions/monitoring_20261029T182407593276Z_fe764778/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/MSFT/versions/monitoring_20261029T182407593276Z_fe764778/raw.parquet": "dcd1fe6c3324fc6bbfdbc84280f01727d122267e64e7cc06979ae7e8ee098da1",
+    "data/monitoring/NVDA/active.json": "fe6553b61da8528802f9e99f3acc6569668535044e856e24d949e9a22ae540dd",
+    "data/monitoring/NVDA/refresh-state.json": "042e88c1b6323b6b710c211d4f80d95d50837a8cbd0a60b4fe87b8da6a432a41",
+    "data/monitoring/NVDA/versions/monitoring_20261029T131124884524Z_0b76a990/clean.parquet": "c6a1b01448a8da262bf5a9029902dbe0fbf78e08ee85296cd5b8aab0f47e2d5b",
+    "data/monitoring/NVDA/versions/monitoring_20261029T131124884524Z_0b76a990/metadata.json": "98b9d24e55981209bf0060bf5d3b3263653f900f2d519e7571d86c0b2583e067",
+    "data/monitoring/NVDA/versions/monitoring_20261029T131124884524Z_0b76a990/quality.json": "c743972143863f4a82c537d818d173033497c344b372358674ea4c2b5a0259c8",
+    "data/monitoring/NVDA/versions/monitoring_20261029T131124884524Z_0b76a990/quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/monitoring/NVDA/versions/monitoring_20261029T131124884524Z_0b76a990/raw.parquet": "b6d5524700ac3053e8a7bc018fe219579ca33b8abdab9cfeca14fb3c8a36dde4",
+    "data/processed/research_20261029T131113911416Z_274351db/AAPL.parquet": "7c346d1792d0ae037c37c0e673859d81a4572ef320ac381712c77570a1b44f65",
+    "data/processed/research_20261029T131113911416Z_274351db/AAPL.quality.json": "04ae0bed57d40932b93c481315d67d32d1f3d3969038956061c662845e6e55ec",
+    "data/processed/research_20261029T131113911416Z_274351db/AAPL.quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/processed/research_20261029T131113911416Z_274351db/AMZN.parquet": "19baa0dbb29632b3c44b97ae8ff595cfc17351fbd5ef20dbb85f34d5a74c9556",
+    "data/processed/research_20261029T131113911416Z_274351db/AMZN.quality.json": "c4a5063ba4413bef698771c3f1f5ed8202eb3e1f4e656d4ed06b7b616a103386",
+    "data/processed/research_20261029T131113911416Z_274351db/AMZN.quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/processed/research_20261029T131113911416Z_274351db/GOOGL.parquet": "c4524ac15813c9990c42897171af6edfe2073fbf89cd7a77138f1e92ddb78234",
+    "data/processed/research_20261029T131113911416Z_274351db/GOOGL.quality.json": "f039260da4e498fe837b48232e8182020a972ed294e6d4909d318ca181a3e3e6",
+    "data/processed/research_20261029T131113911416Z_274351db/GOOGL.quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/processed/research_20261029T131113911416Z_274351db/MSFT.parquet": "8f91dbf318cf40cb047d0e3a40dece6a84a00e0e1868753188043f5fde92e73a",
+    "data/processed/research_20261029T131113911416Z_274351db/MSFT.quality.json": "065ea614c5ba358ce97d8a82b21e23348679101dc16eeb8f02af07523dcf5ae4",
+    "data/processed/research_20261029T131113911416Z_274351db/MSFT.quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/processed/research_20261029T131113911416Z_274351db/NVDA.parquet": "528dce6931c88159307842a3d045c83f084bbf84e6445d440e15f39a7b5d308d",
+    "data/processed/research_20261029T131113911416Z_274351db/NVDA.quality.json": "5f652c71ce61bc4efcaba022a8e53b11ccc302d573d2ddfab5a4854d82e1b127",
+    "data/processed/research_20261029T131113911416Z_274351db/NVDA.quarantine.parquet": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495",
+    "data/raw/research_20261029T131113911416Z_274351db/AAPL.parquet": "8f5c227a60a2ef722468e9a69b94017b53719bc4e2facb3b05991f486ba55892",
+    "data/raw/research_20261029T131113911416Z_274351db/AMZN.parquet": "d4f595c7017a31bef4e43ae81bf6318c573d4d98faa97e2e619f4fa0bd016d5b",
+    "data/raw/research_20261029T131113911416Z_274351db/GOOGL.parquet": "c8be16547ddf0dcdacb7742e6b43a3c6db74e39311628ed53043e661065a4139",
+    "data/raw/research_20261029T131113911416Z_274351db/MSFT.parquet": "7e265daa6d6721394b5b3ba3c48f6898aec935662ab606d3aca3577ba5f35f9e",
+    "data/raw/research_20261029T131113911416Z_274351db/NVDA.parquet": "747596f3b51db7af5fd1aec5b6fdf96e54dd029ae4fab06aea158dba1c0edc0d",
+    "data/raw/research_20261029T131113911416Z_274351db/manifest.json": "30095791b280d6cb6c592066fffd8b1af58a9bfe6d82becca3203cfd99ab2d89",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/class_distribution_audit.json": "4a998abb1d54a9174ddc87130376a1ec1782161056d1dd274e70e593f0dd1717",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/eligible_labelled.parquet": "9d2db571d7f00fdc354da93e6f121adddd7661f5884e87ae6ed722498d6abe75",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/excluded_rows.parquet": "f9a099306b03e883f120139a9624c7856f2c0e2784eb496d0b5551d4dbd69fd2",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/feature_definitions.json": "93384dba35fa7aef86a4b806bcd164c44c5765c1b5191e089f1ac08f8ba91b65",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/features_full.parquet": "2f25e3815e71de0d9595a7dad04032ea8bf038a0901ca8bf0d6fdf6560008227",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/fold_manifest.json": "7cb2d5fb8512d624be0047a86714667e7b963c07e6c2c0bd960adb1d739773e0",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_1/train.parquet": "9dedd20ae9a41c481ddba4f596b6113cf9871e55fc02ebf6210750a7207f15bf",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_1/validation.parquet": "6ae5c5e76844416980d0120812e103f6548a40cd19fac5bf7224ab3b72251269",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_2/train.parquet": "131825af0f2abdb22bb3a080b8693ded68fa067a71115f5f40d808c678ecd16e",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_2/validation.parquet": "00dda52ec0d6ef094efa177ff0b1dfc8bf58c356f9f3d3c6a461e47d78e1eb36",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_3/train.parquet": "4e9380d3e6e88e9da5e45371cff2372ba9dc11cecc674f29411bbea9bdef9729",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/folds/fold_3/validation.parquet": "65de0c6de8159f7d654277f93fd4c60dde16197b327a72501fd36687080f6eb9",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/inference_eligible.parquet": "d851a2a3db98662964da1b6b2cfd91638dfb8ddac74506deac14e7874030914c",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/labels_full.parquet": "b4d0de3c9b04ad7d89c4434ca2100b869b70bb967d3fab131b0bf0b4939f70ab",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/manifest.json": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/model_ready.parquet": "6c263045a74b889d8340860d5428b6a98febff44c247335401deaa2c689e5804",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/partitions/test.parquet": "cede81736b0e2c1541afe68bf38e8ee152cafb8ec5210e7e14fcd812933201ca",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/partitions/train.parquet": "690eb48b244f8900c84ca504c13b1d6c548446638e6b1491ae86439b997427f2",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/partitions/validation.parquet": "9d9f20c165e5cf0094189616c41279713083a0a81f1b538edccac25643a92d5e",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/preparation_report.json": "cb6faefe0d5fd627dd509231e7056b1812825bd757a3cfcc12b7112dd87c6865",
+    "data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/split_manifest.json": "e60ee6e798d9235568eb6d926db439a0c9b548019a6334071ce31689ac08e31e"
+  },
+  "research_manifest_sha256": "30095791b280d6cb6c592066fffd8b1af58a9bfe6d82becca3203cfd99ab2d89",
+  "research_snapshot": "research_20261029T131113911416Z_274351db",
+  "source_code_matches_stage3_manifest": true,
+  "stage3_manifest_sha256": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+  "stage3_run": "stage3_daily-ten-v1_56df41c9f9659bac",
+  "status": "passed",
+  "strict_next_exchange_session_targets": true,
+  "test_access": "hashes, parquet schema, and RowId/Ticker/Date/TargetDate only; no test outcomes read or scored",
+  "unexpected_missing_values_training_only": {
+    "bb_position": 0,
+    "macd": 0,
+    "momentum_5d": 0,
+    "price_range": 0,
+    "return_1d": 0,
+    "rsi14": 0,
+    "sma20_distance": 0,
+    "sma5_distance": 0,
+    "volatility_10d": 0,
+    "volume_change": 0
+  },
+  "unique_ticker_date_keys": true
+}

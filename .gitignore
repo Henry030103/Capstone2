@@ -1,0 +1,66 @@
+# Project-local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local credentials and secrets (a sample without real values may be tracked)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.toml
+*.pem
+*.key
+
+# Research and operational datasets are generated locally
+/data/**
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.npy
+*.npz
+
+# Local databases, including SQLite sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.duckdb
+*.duckdb.wal
+
+# Saved models and other generated binary artifacts
+/models/**
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.keras
+*.h5
+*.hdf5
+*.pb
+*.bin
+
+# Track the small evaluated Stage 4 model folder as a private backup
+# (it is also needed for deployment); must stay after the patterns above.
+!/models/
+!/models/**
+
+# Machine-local tooling and runtime output
+.remember/
+.logs/
+# Local pre-install backups created by the Stage 6 installer
+stage6-backup-*/
+*.log
+Thumbs.db
+Desktop.ini

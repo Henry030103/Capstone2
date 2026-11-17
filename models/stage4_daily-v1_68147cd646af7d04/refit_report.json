@@ -1,0 +1,32 @@
+{
+  "coverage": {
+    "feature_end": "2024-07-11",
+    "feature_start": "2016-03-30",
+    "per_stock_counts": {
+      "AAPL": 2079,
+      "AMZN": 2080,
+      "GOOGL": 2082,
+      "MSFT": 2071,
+      "NVDA": 2081
+    },
+    "sample_count": 10393,
+    "target_end": "2024-07-12",
+    "target_start": "2016-03-31"
+  },
+  "exclusions": "Exact saved train+validation union; neither five-row boundary exclusion was restored.",
+  "fit": {
+    "effective_class_weights": {
+      "0": 1.0887282631468678,
+      "1": 0.924644128113879
+    },
+    "fit_seconds": 0.36991390003822744,
+    "rows": 10393,
+    "warnings": []
+  },
+  "reload_labels_exact": true,
+  "reload_probability_absolute_tolerance": 1e-14,
+  "rows": {
+    "count": 10393,
+    "sorted_row_ids_sha256": "5fb682ddba8f8b035e3a70a4610c15739dfb1112c67f5f401ee61181d93a34c4"
+  }
+}

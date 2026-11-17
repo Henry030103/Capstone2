@@ -1,0 +1,546 @@
+{
+  "baselines": {
+    "majority": "Global majority of relevant training labels only; count tie -> Bullish (1). Refit majority on saved train+validation for final evaluation.",
+    "previous_direction": "Feature-date return_1d >= 0 -> Bullish (1), otherwise Bearish (0); exact zero -> Bullish. No future information."
+  },
+  "class_mapping": {
+    "Bearish": 0,
+    "Bullish": 1
+  },
+  "cpu_jobs": 2,
+  "declared_at_utc": "2026-10-30T05:58:36.418643+00:00",
+  "feature_configuration": {
+    "definitions": {
+      "bb_position": {
+        "formula": "(Close - (SMA20 - 2*std20)) / (4*std20)",
+        "unit": "unclipped decimal ratio"
+      },
+      "macd": {
+        "formula": "EMA12(Close) - EMA26(Close)",
+        "unit": "USD"
+      },
+      "momentum_5d": {
+        "formula": "Close[t] / Close[t-5] - 1",
+        "unit": "decimal return"
+      },
+      "price_range": {
+        "formula": "(High[t] - Low[t]) / Close[t]",
+        "unit": "decimal ratio"
+      },
+      "return_1d": {
+        "formula": "Close[t] / Close[t-1] - 1",
+        "unit": "decimal return"
+      },
+      "rsi14": {
+        "formula": "100 - 100 / (1 + Wilder average gain / Wilder average loss)",
+        "unit": "index points"
+      },
+      "sma20_distance": {
+        "formula": "(Close[t] - SMA20[t]) / SMA20[t]",
+        "unit": "decimal ratio"
+      },
+      "sma5_distance": {
+        "formula": "(Close[t] - SMA5[t]) / SMA5[t]",
+        "unit": "decimal ratio"
+      },
+      "volatility_10d": {
+        "formula": "population standard deviation of 10 one-session returns",
+        "unit": "decimal return"
+      },
+      "volume_change": {
+        "formula": "Volume[t] / Volume[t-1] - 1",
+        "unit": "decimal change"
+      }
+    },
+    "ema": {
+      "adjust": false,
+      "alpha": "2/(span+1)",
+      "min_periods": "span",
+      "seed": "first close in each consecutive valid segment"
+    },
+    "feature_columns": [
+      "return_1d",
+      "price_range",
+      "volume_change",
+      "sma5_distance",
+      "sma20_distance",
+      "momentum_5d",
+      "volatility_10d",
+      "rsi14",
+      "macd",
+      "bb_position"
+    ],
+    "feature_version": "daily-ten-v1",
+    "folds": {
+      "count": 3,
+      "scheme": "four consecutive training-date blocks; remainder dates assigned to earliest blocks"
+    },
+    "future_inference_history": "use full stored past history, or explicitly validated carried recursive state; 60 observations is a minimum, not a replacement for EMA/RSI state",
+    "minimum_history_sessions": 60,
+    "missing_session_policy": "restart all rolling/EMA/RSI state after any missing expected exchange session or invalid input row; require 60 new consecutive valid observations",
+    "rolling_min_periods": "equal to the full window length",
+    "rsi": {
+      "both_zero": 50,
+      "period": 14,
+      "seed": "arithmetic averages of first 14 gains/losses from 15 closes",
+      "smoothing": "(13*previous_average + current_gain_or_loss)/14",
+      "zero_gain_only": 0,
+      "zero_loss_only": 100
+    },
+    "split": {
+      "basis": "eligible unique feature dates before examining label outcomes",
+      "test": "remaining dates",
+      "train": "floor(70*N/100)",
+      "validation": "floor(15*N/100)"
+    },
+    "standard_deviation_ddof": 0,
+    "undefined_calculations": "NaN with audit reasons; no price filling, imputation, clipping, or arbitrary zeros"
+  },
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "preprocessing": {
+    "numeric": "training median then StandardScaler",
+    "remainder": "drop",
+    "ticker": "OneHotEncoder(handle_unknown=ignore), training fitted"
+  },
+  "redundancy": {
+    "candidate_sets": {
+      "full": [
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "reduced": [
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd"
+      ]
+    },
+    "comparison_rule": "Identical tuned settings and preprocessing; drop only if reduced validation Macro F1 >= full. No feature selection is fitted from main validation or test. Fold tuning uses all ten; no full-training correlation decision enters a fold.",
+    "constants": [],
+    "flagged_pairs": [
+      {
+        "first": "sma20_distance",
+        "second": "bb_position",
+        "spearman": 0.9242371377323956
+      },
+      {
+        "first": "rsi14",
+        "second": "bb_position",
+        "spearman": 0.9003856737949529
+      }
+    ],
+    "missing_counts": {
+      "bb_position": 0,
+      "macd": 0,
+      "momentum_5d": 0,
+      "price_range": 0,
+      "return_1d": 0,
+      "rsi14": 0,
+      "sma20_distance": 0,
+      "sma5_distance": 0,
+      "volatility_10d": 0,
+      "volume_change": 0
+    },
+    "removal_reason": "Consider only bb_position when flagged against SMA20 distance or RSI14: SMA20 relative distance is simpler to explain; Bollinger position additionally divides by band width. Both need 20 closes. No history/missingness tie-break advantage is claimed.",
+    "scope": "main training partition only; not a fold selector",
+    "spearman_matrix": {
+      "bb_position": {
+        "bb_position": 1.0,
+        "macd": 0.5516159603460491,
+        "momentum_5d": 0.760088175784831,
+        "price_range": -0.2967479905480447,
+        "return_1d": 0.39102886577322443,
+        "rsi14": 0.9003856737949529,
+        "sma20_distance": 0.9242371377323956,
+        "sma5_distance": 0.6782037361315795,
+        "volatility_10d": -0.2513807458580834,
+        "volume_change": -0.0022707353212644936
+      },
+      "macd": {
+        "bb_position": 0.5516159603460491,
+        "macd": 1.0,
+        "momentum_5d": 0.24111394479120943,
+        "price_range": -0.32299822297916747,
+        "return_1d": 0.03036188211797953,
+        "rsi14": 0.7116667505673758,
+        "sma20_distance": 0.5748316267767729,
+        "sma5_distance": 0.13290782642210897,
+        "volatility_10d": -0.37408944981816794,
+        "volume_change": 0.007327790124779006
+      },
+      "momentum_5d": {
+        "bb_position": 0.760088175784831,
+        "macd": 0.24111394479120943,
+        "momentum_5d": 1.0,
+        "price_range": -0.16035545975669083,
+        "return_1d": 0.39325328358509043,
+        "rsi14": 0.6407291490800995,
+        "sma20_distance": 0.7207673723219055,
+        "sma5_distance": 0.7797902681722907,
+        "volatility_10d": -0.035714591686618224,
+        "volume_change": -0.01826537745426056
+      },
+      "price_range": {
+        "bb_position": -0.2967479905480447,
+        "macd": -0.32299822297916747,
+        "momentum_5d": -0.16035545975669083,
+        "price_range": 1.0,
+        "return_1d": -0.0629749844450119,
+        "rsi14": -0.3737449884864556,
+        "sma20_distance": -0.2188627058621006,
+        "sma5_distance": -0.13887054997106618,
+        "volatility_10d": 0.6888324324251772,
+        "volume_change": 0.23975391714522243
+      },
+      "return_1d": {
+        "bb_position": 0.39102886577322443,
+        "macd": 0.03036188211797953,
+        "momentum_5d": 0.39325328358509043,
+        "price_range": -0.0629749844450119,
+        "return_1d": 1.0,
+        "rsi14": 0.304846455629588,
+        "sma20_distance": 0.32568441480598626,
+        "sma5_distance": 0.6769961708244028,
+        "volatility_10d": 0.009617493017608456,
+        "volume_change": -0.04455101578348493
+      },
+      "rsi14": {
+        "bb_position": 0.9003856737949529,
+        "macd": 0.7116667505673758,
+        "momentum_5d": 0.6407291490800995,
+        "price_range": -0.3737449884864556,
+        "return_1d": 0.304846455629588,
+        "rsi14": 1.0,
+        "sma20_distance": 0.8904945496639787,
+        "sma5_distance": 0.5461649588490534,
+        "volatility_10d": -0.3647700541313217,
+        "volume_change": -0.005940291838661253
+      },
+      "sma20_distance": {
+        "bb_position": 0.9242371377323956,
+        "macd": 0.5748316267767729,
+        "momentum_5d": 0.7207673723219055,
+        "price_range": -0.2188627058621006,
+        "return_1d": 0.32568441480598626,
+        "rsi14": 0.8904945496639787,
+        "sma20_distance": 1.0,
+        "sma5_distance": 0.6073106505674657,
+        "volatility_10d": -0.1537180974007387,
+        "volume_change": -0.013633829306674032
+      },
+      "sma5_distance": {
+        "bb_position": 0.6782037361315795,
+        "macd": 0.13290782642210897,
+        "momentum_5d": 0.7797902681722907,
+        "price_range": -0.13887054997106618,
+        "return_1d": 0.6769961708244028,
+        "rsi14": 0.5461649588490534,
+        "sma20_distance": 0.6073106505674657,
+        "sma5_distance": 1.0,
+        "volatility_10d": 0.0031331964427645125,
+        "volume_change": -0.03694260237820035
+      },
+      "volatility_10d": {
+        "bb_position": -0.2513807458580834,
+        "macd": -0.37408944981816794,
+        "momentum_5d": -0.035714591686618224,
+        "price_range": 0.6888324324251772,
+        "return_1d": 0.009617493017608456,
+        "rsi14": -0.3647700541313217,
+        "sma20_distance": -0.1537180974007387,
+        "sma5_distance": 0.0031331964427645125,
+        "volatility_10d": 1.0,
+        "volume_change": -0.03968980582320719
+      },
+      "volume_change": {
+        "bb_position": -0.0022707353212644936,
+        "macd": 0.007327790124779006,
+        "momentum_5d": -0.01826537745426056,
+        "price_range": 0.23975391714522243,
+        "return_1d": -0.04455101578348493,
+        "rsi14": -0.005940291838661253,
+        "sma20_distance": -0.013633829306674032,
+        "sma5_distance": -0.03694260237820035,
+        "volatility_10d": -0.03968980582320719,
+        "volume_change": 1.0
+      }
+    }
+  },
+  "research_snapshot": "research_20261029T131113911416Z_274351db",
+  "search_settings": {
+    "LogisticRegression": [
+      {
+        "C": 0.01,
+        "class_weight": null
+      },
+      {
+        "C": 0.01,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 0.1,
+        "class_weight": null
+      },
+      {
+        "C": 0.1,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 1.0,
+        "class_weight": null
+      },
+      {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 10.0,
+        "class_weight": null
+      },
+      {
+        "C": 10.0,
+        "class_weight": "balanced"
+      }
+    ],
+    "RandomForest": [
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 3,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 3,
+        "max_features": 1.0,
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 6,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": 1.0,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": null,
+        "max_features": 1.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": 0.5,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": 0.5,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      }
+    ]
+  },
+  "search_spaces": {
+    "LogisticRegression": {
+      "C": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "RandomForest": {
+      "class_weight": [
+        null,
+        "balanced"
+      ],
+      "max_depth": [
+        3,
+        6,
+        12,
+        null
+      ],
+      "max_features": [
+        "sqrt",
+        0.5,
+        1.0
+      ],
+      "min_samples_leaf": [
+        5,
+        20,
+        50
+      ],
+      "min_samples_split": [
+        2,
+        10
+      ],
+      "n_estimators": [
+        100,
+        200
+      ]
+    }
+  },
+  "seed": 42,
+  "selection_rule": "Higher main validation Macro F1; review balanced accuracy, both class recalls and fold stability. Prefer Logistic Regression if difference <=0.01. Reduced features require no decline versus same full-set settings.",
+  "software_versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "pandas_market_calendars": "5.5.0",
+    "pyarrow": "26.0.0",
+    "python": "3.13.17",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.7.0"
+  },
+  "source_code_sha256": {
+    "config/modeling.py": "eaa35e3ff0e7bac146ea8538757ad4839bd5eb227e8715eb1f4f12659f661f67",
+    "src/modeling.py": "9a2b4f16e78e4c76de3d89e3916868d096ef740571e0a12d768fd07a472af4a5",
+    "src/train_models.py": "dcebf3982709ac8940cdde11729ae2cd6b31dc2ad90a71ef3fdd89956df243b9"
+  },
+  "stage3_id": "stage3_daily-ten-v1_56df41c9f9659bac",
+  "stage3_manifest_sha256": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+  "threshold": 0.5
+}

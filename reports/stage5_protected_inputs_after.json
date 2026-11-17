@@ -1,0 +1,10 @@
+{
+  "checked": 164,
+  "failures": [
+    "data/monitoring/AAPL/active.json",
+    "data/monitoring/AAPL/refresh-state.json"
+  ],
+  "scope": "research,Stage3,completed daily monitoring,model pipelines,selectionlocks,evaluation and guard; excludes separate intraday cache",
+  "unchanged": false,
+  "verified_at_utc": "2026-10-31T04:34:01.260616+00:00"
+}

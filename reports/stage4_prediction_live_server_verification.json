@@ -1,0 +1,472 @@
+{
+  "verified_at_utc": "2026-10-30T08:55:38.512897+00:00",
+  "url": "http://127.0.0.1:8501",
+  "transport": "Live running server WebSocket binary protobuf session",
+  "visual_browser_verification": false,
+  "training_or_final_evaluation_invoked": false,
+  "refresh_requested": false,
+  "per_stock": {
+    "AAPL": {
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "script_finished": 0,
+      "runtime_seconds": 3.0077287000603974,
+      "panel_root_path": [
+        0,
+        5
+      ],
+      "tabs_path": [
+        0,
+        6
+      ],
+      "summary_metric_paths": [
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          2,
+          0
+        ],
+        [
+          0,
+          3,
+          3,
+          0
+        ]
+      ],
+      "chart_paths": [
+        [
+          0,
+          6,
+          0,
+          0,
+          2
+        ]
+      ],
+      "panel_text": [
+        "Next-trading-day prediction",
+        "Up to date - completed daily data \u00b7 Latest completed session 2026-10-29",
+        "PREDICTED DIRECTION",
+        "### Bearish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 51.8%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+        "Bearish 51.8% \u00b7 Bullish 48.2%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-10-30 16:55:28 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+      ],
+      "panel_is_main_root": true,
+      "after_four_summary_cards_before_tabs_and_charts": true,
+      "model_information_present": true,
+      "exceptions": []
+    },
+    "MSFT": {
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "script_finished": 0,
+      "runtime_seconds": 9.064543999964371,
+      "panel_root_path": [
+        0,
+        6
+      ],
+      "tabs_path": [
+        0,
+        7
+      ],
+      "summary_metric_paths": [
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ],
+        [
+          0,
+          4,
+          3,
+          0
+        ]
+      ],
+      "chart_paths": [
+        [
+          0,
+          7,
+          0,
+          0,
+          2
+        ]
+      ],
+      "panel_text": [
+        "Next-trading-day prediction",
+        "**Historical / outdated prediction** \u00b7 Input 2026-10-28 \u2192 target 2026-10-29. The target session has already completed. Refresh market data to check for a current forecast.",
+        "PREDICTED DIRECTION",
+        "### Bearish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 50.8%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-10-28** \u00b7 Target trading date: **2026-10-29**",
+        "Bearish 50.8% \u00b7 Bullish 49.2%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-10-30 16:55:50 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+      ],
+      "panel_is_main_root": true,
+      "after_four_summary_cards_before_tabs_and_charts": true,
+      "model_information_present": true,
+      "exceptions": []
+    },
+    "AMZN": {
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "script_finished": 0,
+      "runtime_seconds": 6.718730200082064,
+      "panel_root_path": [
+        0,
+        6
+      ],
+      "tabs_path": [
+        0,
+        7
+      ],
+      "summary_metric_paths": [
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ],
+        [
+          0,
+          4,
+          3,
+          0
+        ]
+      ],
+      "chart_paths": [
+        [
+          0,
+          7,
+          0,
+          0,
+          2
+        ]
+      ],
+      "panel_text": [
+        "Next-trading-day prediction",
+        "**Historical / outdated prediction** \u00b7 Input 2026-10-28 \u2192 target 2026-10-29. The target session has already completed. Refresh market data to check for a current forecast.",
+        "PREDICTED DIRECTION",
+        "### Bullish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 50.4%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-10-28** \u00b7 Target trading date: **2026-10-29**",
+        "Bearish 49.6% \u00b7 Bullish 50.4%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-10-30 16:55:57 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+      ],
+      "panel_is_main_root": true,
+      "after_four_summary_cards_before_tabs_and_charts": true,
+      "model_information_present": true,
+      "exceptions": []
+    },
+    "GOOGL": {
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "script_finished": 0,
+      "runtime_seconds": 7.917789899976924,
+      "panel_root_path": [
+        0,
+        6
+      ],
+      "tabs_path": [
+        0,
+        7
+      ],
+      "summary_metric_paths": [
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ],
+        [
+          0,
+          4,
+          3,
+          0
+        ]
+      ],
+      "chart_paths": [
+        [
+          0,
+          7,
+          0,
+          0,
+          2
+        ]
+      ],
+      "panel_text": [
+        "Next-trading-day prediction",
+        "**Historical / outdated prediction** \u00b7 Input 2026-10-28 \u2192 target 2026-10-29. The target session has already completed. Refresh market data to check for a current forecast.",
+        "PREDICTED DIRECTION",
+        "### Bullish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 53.6%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-10-28** \u00b7 Target trading date: **2026-10-29**",
+        "Bearish 46.4% \u00b7 Bullish 53.6%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-10-30 16:56:04 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+      ],
+      "panel_is_main_root": true,
+      "after_four_summary_cards_before_tabs_and_charts": true,
+      "model_information_present": true,
+      "exceptions": []
+    },
+    "NVDA": {
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "script_finished": 0,
+      "runtime_seconds": 8.860766200115904,
+      "panel_root_path": [
+        0,
+        6
+      ],
+      "tabs_path": [
+        0,
+        7
+      ],
+      "summary_metric_paths": [
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ],
+        [
+          0,
+          4,
+          3,
+          0
+        ]
+      ],
+      "chart_paths": [
+        [
+          0,
+          7,
+          0,
+          0,
+          2
+        ]
+      ],
+      "panel_text": [
+        "Next-trading-day prediction",
+        "**Historical / outdated prediction** \u00b7 Input 2026-10-28 \u2192 target 2026-10-29. The target session has already completed. Refresh market data to check for a current forecast.",
+        "PREDICTED DIRECTION",
+        "### Bullish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 53.4%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-10-28** \u00b7 Target trading date: **2026-10-29**",
+        "Bearish 46.6% \u00b7 Bullish 53.4%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-10-30 16:56:13 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+      ],
+      "panel_is_main_root": true,
+      "after_four_summary_cards_before_tabs_and_charts": true,
+      "model_information_present": true,
+      "exceptions": []
+    }
+  },
+  "initial_live_session": {
+    "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+    "script_finished": 0,
+    "runtime_seconds": 3.0077287000603974,
+    "headings": [
+      {
+        "path": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Apple \u00b7 AAPL"
+      },
+      {
+        "path": [
+          0,
+          5,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Next-trading-day prediction"
+      },
+      {
+        "path": [
+          0,
+          6,
+          2,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Historical data"
+      },
+      {
+        "path": [
+          0,
+          6,
+          3,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Data quality"
+      },
+      {
+        "path": [
+          0,
+          6,
+          4,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "About the project"
+      }
+    ],
+    "alerts": [
+      {
+        "path": [
+          0,
+          6,
+          4,
+          4
+        ],
+        "delta_type": "new_element",
+        "type": "alert",
+        "text": "Stage 4 adds leakage-safe trained models and next-session direction predictions. Decision support cannot guarantee market outcomes. Intraday monitoring, SHAP, database-backed history, and AI assistance remain future work."
+      }
+    ],
+    "exceptions": [],
+    "types": [
+      "alert",
+      "button",
+      "column",
+      "dataframe",
+      "expandable",
+      "flex_container",
+      "heading",
+      "html",
+      "json",
+      "markdown",
+      "metric",
+      "plotly_chart",
+      "radio",
+      "selectbox",
+      "tab",
+      "tab_container"
+    ]
+  },
+  "protected_data_and_models": {
+    "files_before": 144,
+    "files_after": 144,
+    "unchanged": true,
+    "changed": [],
+    "added": []
+  },
+  "status": "passed",
+  "finished_at_utc": "2026-10-30T08:56:14.298380+00:00"
+}

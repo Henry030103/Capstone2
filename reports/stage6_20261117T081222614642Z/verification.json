@@ -1,0 +1,503 @@
+{
+  "started_at_utc": "2026-11-17T08:12:22.615033+00:00",
+  "status": "passed",
+  "per_stock": {
+    "AAPL": {
+      "status": "passed",
+      "prediction_status": "available",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17",
+      "monitoring_revision": "c0b8708f35eb63f50775dca87edfc205a26560714c27e168166bd6c9bd014485",
+      "explanation": {
+        "base_value": 0.00232801981363947,
+        "score": -0.038664265414977673,
+        "reconstructed_score": -0.03866426541497766,
+        "absolute_error": 1.3877787807814457e-17,
+        "bullish_probability": 0.4903351376369604,
+        "features": [
+          {
+            "feature": "return_1d",
+            "name": "One-day return",
+            "value": -0.009795914171825126,
+            "contribution": 0.02898119813483175
+          },
+          {
+            "feature": "price_range",
+            "name": "Daily price range / close",
+            "value": 0.01649755469232203,
+            "contribution": 0.010172357083319341
+          },
+          {
+            "feature": "volume_change",
+            "name": "Daily volume change",
+            "value": 0.1478483542564486,
+            "contribution": 0.0026465492406589253
+          },
+          {
+            "feature": "sma5_distance",
+            "name": "Distance from 5-day average",
+            "value": -0.0020567486447661434,
+            "contribution": 0.0016249918304196886
+          },
+          {
+            "feature": "sma20_distance",
+            "name": "Distance from 20-day average",
+            "value": 0.01836007573972106,
+            "contribution": 0.0001747427938677796
+          },
+          {
+            "feature": "momentum_5d",
+            "name": "Five-day momentum",
+            "value": 0.006724037104562264,
+            "contribution": 0.0009344747030368874
+          },
+          {
+            "feature": "volatility_10d",
+            "name": "Ten-return volatility",
+            "value": 0.020963117873965816,
+            "contribution": -0.0028071994953879475
+          },
+          {
+            "feature": "rsi14",
+            "name": "Wilder RSI (14)",
+            "value": 57.22840863150575,
+            "contribution": 0.00035777427025658083
+          },
+          {
+            "feature": "macd",
+            "name": "MACD (USD)",
+            "value": 4.2072172023127905,
+            "contribution": -0.05823141819765668
+          },
+          {
+            "feature": "Ticker",
+            "name": "Stock identity (all ticker columns)",
+            "value": "AAPL",
+            "contribution": -0.02484575559196345
+          }
+        ],
+        "transformed_contributions": {
+          "numeric__return_1d": 0.02898119813483175,
+          "numeric__price_range": 0.010172357083319341,
+          "numeric__volume_change": 0.0026465492406589253,
+          "numeric__sma5_distance": 0.0016249918304196886,
+          "numeric__sma20_distance": 0.0001747427938677796,
+          "numeric__momentum_5d": 0.0009344747030368874,
+          "numeric__volatility_10d": -0.0028071994953879475,
+          "numeric__rsi14": 0.00035777427025658083,
+          "numeric__macd": -0.05823141819765668,
+          "ticker__Ticker_AAPL": -0.021036839662456057,
+          "ticker__Ticker_AMZN": 0.0024559500053572643,
+          "ticker__Ticker_GOOGL": 0.004744172633034334,
+          "ticker__Ticker_MSFT": -0.0019432440257085,
+          "ticker__Ticker_NVDA": -0.009065794542190492
+        },
+        "ticker": "AAPL",
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "background_fingerprint": "de93faa77a166f66de42ed4a7b6bc3570a5e2f7cd339e0719ae013135b99f402"
+      }
+    },
+    "MSFT": {
+      "status": "passed",
+      "prediction_status": "available",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17",
+      "monitoring_revision": "cd644109f55a7ab936681c912022d6b86718a73a244e117cc6816db7c656ff40",
+      "explanation": {
+        "base_value": 0.00232801981363947,
+        "score": 0.06058733945051934,
+        "reconstructed_score": 0.06058733945051933,
+        "absolute_error": 1.3877787807814457e-17,
+        "bullish_probability": 0.5151422031136307,
+        "features": [
+          {
+            "feature": "return_1d",
+            "name": "One-day return",
+            "value": -0.011243060612239009,
+            "contribution": 0.03215831361408047
+          },
+          {
+            "feature": "price_range",
+            "name": "Daily price range / close",
+            "value": 0.021486911123082715,
+            "contribution": 0.002080070175467299
+          },
+          {
+            "feature": "volume_change",
+            "name": "Daily volume change",
+            "value": 0.1531012783895651,
+            "contribution": 0.0029532323334536285
+          },
+          {
+            "feature": "sma5_distance",
+            "name": "Distance from 5-day average",
+            "value": -0.01115243905380364,
+            "contribution": 0.0039708106155346146
+          },
+          {
+            "feature": "sma20_distance",
+            "name": "Distance from 20-day average",
+            "value": -0.0200895120023259,
+            "contribution": -0.0014553853205416147
+          },
+          {
+            "feature": "momentum_5d",
+            "name": "Five-day momentum",
+            "value": -0.049873441444459155,
+            "contribution": 0.028284256700918872
+          },
+          {
+            "feature": "volatility_10d",
+            "name": "Ten-return volatility",
+            "value": 0.029010207802124016,
+            "contribution": -0.00830929609710314
+          },
+          {
+            "feature": "rsi14",
+            "name": "Wilder RSI (14)",
+            "value": 46.37412270223493,
+            "contribution": -0.003931247066156972
+          },
+          {
+            "feature": "macd",
+            "name": "MACD (USD)",
+            "value": 1.009908135937053,
+            "contribution": -0.009280042759476729
+          },
+          {
+            "feature": "Ticker",
+            "name": "Stock identity (all ticker columns)",
+            "value": "MSFT",
+            "contribution": 0.011788607440703428
+          }
+        ],
+        "transformed_contributions": {
+          "numeric__return_1d": 0.03215831361408047,
+          "numeric__price_range": 0.002080070175467299,
+          "numeric__volume_change": 0.0029532323334536285,
+          "numeric__sma5_distance": 0.0039708106155346146,
+          "numeric__sma20_distance": -0.0014553853205416147,
+          "numeric__momentum_5d": 0.028284256700918872,
+          "numeric__volatility_10d": -0.00830929609710314,
+          "numeric__rsi14": -0.003931247066156972,
+          "numeric__macd": -0.009280042759476729,
+          "ticker__Ticker_AAPL": 0.005233555233098824,
+          "ticker__Ticker_AMZN": 0.0024559500053572643,
+          "ticker__Ticker_GOOGL": 0.004744172633034334,
+          "ticker__Ticker_MSFT": 0.0084207241114035,
+          "ticker__Ticker_NVDA": -0.009065794542190492
+        },
+        "ticker": "MSFT",
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "background_fingerprint": "de93faa77a166f66de42ed4a7b6bc3570a5e2f7cd339e0719ae013135b99f402"
+      }
+    },
+    "AMZN": {
+      "status": "passed",
+      "prediction_status": "available",
+      "input_date": "2026-11-16",
+      "target_date": "2026-11-17",
+      "monitoring_revision": "10ef2f09e35e000b7e7d7b7dc3e1cec4c24ca537d5a3b2934e2af5db6ecf5bbe",
+      "explanation": {
+        "base_value": 0.00232801981363947,
+        "score": 0.0775997009466222,
+        "reconstructed_score": 0.07759970094662225,
+        "absolute_error": 4.163336342344337e-17,
+        "bullish_probability": 0.5193901960291483,
+        "features": [
+          {
+            "feature": "return_1d",
+            "name": "One-day return",
+            "value": -0.033413348607762794,
+            "contribution": 0.08083173269794025
+          },
+          {
+            "feature": "price_range",
+            "name": "Daily price range / close",
+            "value": 0.024209585846568866,
+            "contribution": -0.0023358630866603617
+          },
+          {
+            "feature": "volume_change",
+            "name": "Daily volume change",
+            "value": 0.5366743181854663,
+            "contribution": 0.025347495638277102
+          },
+          {
+            "feature": "sma5_distance",
+            "name": "Distance from 5-day average",
+            "value": -0.03020567105326367,
+            "contribution": 0.00888472341725846
+          },
+          {
+            "feature": "sma20_distance",
+            "name": "Distance from 20-day average",
+            "value": 0.0025301477624299082,
+            "contribution": -0.0004963908166660731
+          },
+          {
+            "feature": "momentum_5d",
+            "name": "Five-day momentum",
+            "value": -0.03439101235405739,
+            "contribution": 0.020802632584865813
+          },
+          {
+            "feature": "volatility_10d",
+            "name": "Ten-return volatility",
+            "value": 0.02631514083425115,
+            "contribution": -0.0064665779297019615
+          },
+          {
+            "feature": "rsi14",
+            "name": "Wilder RSI (14)",
+            "value": 49.62981973493535,
+            "contribution": -0.0026447733055483375
+          },
+          {
+            "feature": "macd",
+            "name": "MACD (USD)",
+            "value": 2.9140577595919694,
+            "contribution": -0.03843291512275394
+          },
+          {
+            "feature": "Ticker",
+            "name": "Stock identity (all ticker columns)",
+            "value": "AMZN",
+            "contribution": -0.010218382944028194
+          }
+        ],
+        "transformed_contributions": {
+          "numeric__return_1d": 0.08083173269794025,
+          "numeric__price_range": -0.0023358630866603617,
+          "numeric__volume_change": 0.025347495638277102,
+          "numeric__sma5_distance": 0.00888472341725846,
+          "numeric__sma20_distance": -0.0004963908166660731,
+          "numeric__momentum_5d": 0.020802632584865813,
+          "numeric__volatility_10d": -0.0064665779297019615,
+          "numeric__rsi14": -0.0026447733055483375,
+          "numeric__macd": -0.03843291512275394,
+          "ticker__Ticker_AAPL": 0.005233555233098824,
+          "ticker__Ticker_AMZN": -0.009187072242262359,
+          "ticker__Ticker_GOOGL": 0.004744172633034334,
+          "ticker__Ticker_MSFT": -0.0019432440257085,
+          "ticker__Ticker_NVDA": -0.009065794542190492
+        },
+        "ticker": "AMZN",
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "background_fingerprint": "de93faa77a166f66de42ed4a7b6bc3570a5e2f7cd339e0719ae013135b99f402"
+      }
+    },
+    "GOOGL": {
+      "status": "passed",
+      "prediction_status": "historical",
+      "input_date": "2026-10-29",
+      "target_date": "2026-10-30",
+      "monitoring_revision": "3ccad7f8b7cf4a26c93f38f9e8e17aa5776e5d82e4e8982b981bf73b484e5125",
+      "explanation": {
+        "base_value": 0.00232801981363947,
+        "score": 0.5270401464129144,
+        "reconstructed_score": 0.5270401464129146,
+        "absolute_error": 2.220446049250313e-16,
+        "bullish_probability": 0.6287925089395299,
+        "features": [
+          {
+            "feature": "return_1d",
+            "name": "One-day return",
+            "value": -0.12641203321887406,
+            "contribution": 0.28500426988998034
+          },
+          {
+            "feature": "price_range",
+            "name": "Daily price range / close",
+            "value": 0.028081181787859934,
+            "contribution": -0.008615243119532896
+          },
+          {
+            "feature": "volume_change",
+            "name": "Daily volume change",
+            "value": 1.200930136747532,
+            "contribution": 0.06412894834557685
+          },
+          {
+            "feature": "sma5_distance",
+            "name": "Distance from 5-day average",
+            "value": -0.0939794115553116,
+            "contribution": 0.02533225315267075
+          },
+          {
+            "feature": "sma20_distance",
+            "name": "Distance from 20-day average",
+            "value": -0.15802774347913717,
+            "contribution": -0.007303484152986732
+          },
+          {
+            "feature": "momentum_5d",
+            "name": "Five-day momentum",
+            "value": -0.12460672920972349,
+            "contribution": 0.06439786424607868
+          },
+          {
+            "feature": "volatility_10d",
+            "name": "Ten-return volatility",
+            "value": 0.03844852025811293,
+            "contribution": -0.014762623617193188
+          },
+          {
+            "feature": "rsi14",
+            "name": "Wilder RSI (14)",
+            "value": 22.322470585399884,
+            "contribution": -0.013435147163989728
+          },
+          {
+            "feature": "macd",
+            "name": "MACD (USD)",
+            "value": -9.40854187150444,
+            "contribution": 0.15022829603752216
+          },
+          {
+            "feature": "Ticker",
+            "name": "Stock identity (all ticker columns)",
+            "value": "GOOGL",
+            "contribution": -0.02026300701885124
+          }
+        ],
+        "transformed_contributions": {
+          "numeric__return_1d": 0.28500426988998034,
+          "numeric__price_range": -0.008615243119532896,
+          "numeric__volume_change": 0.06412894834557685,
+          "numeric__sma5_distance": 0.02533225315267075,
+          "numeric__sma20_distance": -0.007303484152986732,
+          "numeric__momentum_5d": 0.06439786424607868,
+          "numeric__volatility_10d": -0.014762623617193188,
+          "numeric__rsi14": -0.013435147163989728,
+          "numeric__macd": 0.15022829603752216,
+          "ticker__Ticker_AAPL": 0.005233555233098824,
+          "ticker__Ticker_AMZN": 0.0024559500053572643,
+          "ticker__Ticker_GOOGL": -0.016943473689408333,
+          "ticker__Ticker_MSFT": -0.0019432440257085,
+          "ticker__Ticker_NVDA": -0.009065794542190492
+        },
+        "ticker": "GOOGL",
+        "input_date": "2026-10-29",
+        "target_date": "2026-10-30",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "background_fingerprint": "de93faa77a166f66de42ed4a7b6bc3570a5e2f7cd339e0719ae013135b99f402"
+      }
+    },
+    "NVDA": {
+      "status": "passed",
+      "prediction_status": "historical",
+      "input_date": "2026-10-29",
+      "target_date": "2026-10-30",
+      "monitoring_revision": "72fac1eb6a4ec76d09375b7503cfcc1ecf024981d8fe07cb5f1cf30960e6e53c",
+      "explanation": {
+        "base_value": 0.00232801981363947,
+        "score": 0.11683488012963653,
+        "reconstructed_score": 0.11683488012963653,
+        "absolute_error": 0.0,
+        "bullish_probability": 0.5291755394580394,
+        "features": [
+          {
+            "feature": "return_1d",
+            "name": "One-day return",
+            "value": -0.00798589089845625,
+            "contribution": 0.02500741027271599
+          },
+          {
+            "feature": "price_range",
+            "name": "Daily price range / close",
+            "value": 0.015211082768395353,
+            "contribution": 0.01225889871484673
+          },
+          {
+            "feature": "volume_change",
+            "name": "Daily volume change",
+            "value": -0.18073915782186856,
+            "contribution": -0.016537477009137293
+          },
+          {
+            "feature": "sma5_distance",
+            "name": "Distance from 5-day average",
+            "value": -0.00525168938366434,
+            "contribution": 0.0024489811776373066
+          },
+          {
+            "feature": "sma20_distance",
+            "name": "Distance from 20-day average",
+            "value": -0.04156105327061748,
+            "contribution": -0.0023657036135741175
+          },
+          {
+            "feature": "momentum_5d",
+            "name": "Five-day momentum",
+            "value": 0.006832839651135236,
+            "contribution": 0.0008818976977378298
+          },
+          {
+            "feature": "volatility_10d",
+            "name": "Ten-return volatility",
+            "value": 0.019617112593045223,
+            "contribution": -0.0018868853012928243
+          },
+          {
+            "feature": "rsi14",
+            "name": "Wilder RSI (14)",
+            "value": 42.28469133146249,
+            "contribution": -0.005547167129193325
+          },
+          {
+            "feature": "macd",
+            "name": "MACD (USD)",
+            "value": -2.825622494905133,
+            "contribution": 0.04944261933456393
+          },
+          {
+            "feature": "Ticker",
+            "name": "Stock identity (all ticker columns)",
+            "value": "NVDA",
+            "contribution": 0.05080428617169284
+          }
+        ],
+        "transformed_contributions": {
+          "numeric__return_1d": 0.02500741027271599,
+          "numeric__price_range": 0.01225889871484673,
+          "numeric__volume_change": -0.016537477009137293,
+          "numeric__sma5_distance": 0.0024489811776373066,
+          "numeric__sma20_distance": -0.0023657036135741175,
+          "numeric__momentum_5d": 0.0008818976977378298,
+          "numeric__volatility_10d": -0.0018868853012928243,
+          "numeric__rsi14": -0.005547167129193325,
+          "numeric__macd": 0.04944261933456393,
+          "ticker__Ticker_AAPL": 0.005233555233098824,
+          "ticker__Ticker_AMZN": 0.0024559500053572643,
+          "ticker__Ticker_GOOGL": 0.004744172633034334,
+          "ticker__Ticker_MSFT": -0.0019432440257085,
+          "ticker__Ticker_NVDA": 0.040313852325910914
+        },
+        "ticker": "NVDA",
+        "input_date": "2026-10-29",
+        "target_date": "2026-10-30",
+        "model_version": "stage4_daily-v1_68147cd646af7d04",
+        "background_fingerprint": "de93faa77a166f66de42ed4a7b6bc3570a5e2f7cd339e0719ae013135b99f402"
+      }
+    }
+  },
+  "research_training_invoked": false,
+  "final_evaluation_invoked": false,
+  "browser_visual_verification": false,
+  "intraday_running_server_isolation": "Not verified by this command",
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "protected_files": {
+    "before_count": 216,
+    "after_count": 216,
+    "unchanged": true,
+    "differences": []
+  },
+  "finished_at_utc": "2026-11-17T08:12:39.220237+00:00"
+}

@@ -1,0 +1,8 @@
+{
+  "evaluated_at_utc": "2026-10-30T06:11:55.727010+00:00",
+  "evaluation_sha256": "0673e293a2889ff42bf5c4ffaaf0892aee97948b26a11784f7cc475a3570b506",
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "policy": "Final evaluation consumed. Read saved reports; do not reset or rerun.",
+  "selection_sha256": "234039e1d85b4bc1db172b032a9f047adeb6269f617d7b87caf1a2ff3afedde6",
+  "status": "complete"
+}

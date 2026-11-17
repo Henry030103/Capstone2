@@ -1,0 +1,1576 @@
+{
+  "url": "http://127.0.0.1:8501",
+  "transport": "Live Streamlit WebSocket protobuf API",
+  "visual_browser_verification": false,
+  "research_training_or_final_evaluation_invoked": false,
+  "historical_report_preserved": "reports/stage5_live_server_verification.json",
+  "cached_all_five": {
+    "status": "passed",
+    "started_at_utc": "2026-11-09T11:38:23.314510+00:00",
+    "calendar_at_start": {
+      "is_open": false,
+      "status": "closed",
+      "session_date": "2026-11-06",
+      "market_open_utc": "2026-11-06T14:30:00+00:00",
+      "market_close_utc": "2026-11-06T21:00:00+00:00",
+      "next_open_utc": "2026-11-09T14:30:00+00:00",
+      "latest_completed_session": "2026-11-06",
+      "exchange_timezone": "America/New_York",
+      "regular_session_scope": "regular only"
+    },
+    "current_protected_before": {
+      "checked": 184
+    },
+    "original_164_baseline_differences": [
+      "data/monitoring/AAPL/active.json",
+      "data/monitoring/AAPL/refresh-state.json",
+      "data/monitoring/MSFT/active.json",
+      "data/monitoring/MSFT/refresh-state.json"
+    ],
+    "server_session": {
+      "auto_rerun": [],
+      "stop_auto_rerun": [],
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "fragment_ids_this_run": [],
+      "script_finished": 0,
+      "runtime_seconds": 2.8021329999901354
+    },
+    "per_stock": {
+      "AAPL": {
+        "daily_prediction": {
+          "root_path": [
+            0,
+            5
+          ],
+          "text": [
+            "Next-trading-day prediction",
+            "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+            "PREDICTED DIRECTION",
+            "### Bearish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 51.4%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+            "Bearish 51.4% \u00b7 Bullish 48.6%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:13 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+          ]
+        },
+        "intraday": {
+          "text": [
+            "DAILY WATCHLIST",
+            "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+            "---",
+            "**Saved daily history**",
+            "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+            "AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "The fixed research universe is separate from this expandable dashboard list.",
+            "Open the sidebar from the top-left button whenever it is collapsed.",
+            "MARKET DESK / DAILY STOCK MONITOR",
+            "Apple \u00b7 AAPL",
+            "Last successful retrieval: 2026-11-09 09:05:23 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+            "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+            "Next-trading-day prediction",
+            "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+            "PREDICTED DIRECTION",
+            "### Bearish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 51.4%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+            "Bearish 51.4% \u00b7 Bullish 48.6%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:13 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+            "2025-11-06 \u2013 2026-11-06 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+            "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+            "Saved coverage: 2016-01-04 \u2013 2026-11-06 \u00b7 2,728 daily rows \u00b7 No automatic polling or intraday quotes",
+            "Intraday \u00b7 Apple (AAPL)",
+            "Intraday updates do not update the daily prediction model\u2019s inputs.",
+            "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+            "Auto-refresh paused \u00b7 Manual requests only.",
+            "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+            "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+            "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+            "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:32:53 EDT (-0400)",
+            "Next eligible refresh: 2026-11-09 06:38:26 EST (-0500) \u00b7 Provider request this cycle: no",
+            "The latest available session is older than the most recent expected regular session.",
+            "LATEST AVAILABLE INTRADAY BAR CLOSE",
+            "### $344.8000",
+            "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+            "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+            "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+            "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+            "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+            "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+            "Change from the previous regular session's final five-minute bar close (2026-10-29): **-4.1400 USD (-1.19%)**",
+            "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+            "Historical data",
+            "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+            "Formatting affects the display only. Original saved precision is preserved.",
+            "Data quality",
+            "Data-quality assessment: usable.",
+            "Monitoring version: monitoring_20261109T090515011467Z_59b00e15",
+            "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+            "About the project",
+            "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+            "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+            "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+            "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+            "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+          ],
+          "chart": {
+            "path": [
+              0,
+              6,
+              1,
+              7,
+              9
+            ],
+            "delta_type": "new_element",
+            "type": "plotly_chart",
+            "chart_title": "AAPL \u00b7 Intraday price and volume",
+            "trace_names": [
+              "AAPL intraday bar close",
+              "Reported volume"
+            ],
+            "volume_axis": {
+              "anchor": "x2",
+              "domain": [
+                0.0,
+                0.2483
+              ],
+              "title": {
+                "text": "Shares"
+              },
+              "gridcolor": "#28354a",
+              "type": "linear",
+              "rangemode": "tozero",
+              "autorange": true,
+              "fixedrange": false
+            },
+            "ui_revision": "intraday-volume-zero-v2:AAPL:Line:America/New_York:2026-10-30",
+            "volume_values": {
+              "count": 78,
+              "minimum": 249488.0,
+              "maximum": 5044561.0
+            }
+          }
+        },
+        "auto_default_off": true,
+        "provider_request": false,
+        "summary": {
+          "auto_rerun": [],
+          "stop_auto_rerun": [],
+          "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+          "fragment_ids_this_run": [],
+          "script_finished": 0,
+          "runtime_seconds": 1.6804542997851968
+        }
+      },
+      "MSFT": {
+        "daily_prediction": {
+          "root_path": [
+            0,
+            5
+          ],
+          "text": [
+            "Next-trading-day prediction",
+            "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+            "PREDICTED DIRECTION",
+            "### Bearish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 51.6%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+            "Bearish 51.6% \u00b7 Bullish 48.4%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:35 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+          ]
+        },
+        "intraday": {
+          "text": [
+            "DAILY WATCHLIST",
+            "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+            "---",
+            "**Saved daily history**",
+            "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+            "AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "The fixed research universe is separate from this expandable dashboard list.",
+            "Open the sidebar from the top-left button whenever it is collapsed.",
+            "MARKET DESK / DAILY STOCK MONITOR",
+            "Microsoft \u00b7 MSFT",
+            "Last successful retrieval: 2026-11-09 09:05:44 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+            "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+            "Next-trading-day prediction",
+            "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+            "PREDICTED DIRECTION",
+            "### Bearish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 51.6%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+            "Bearish 51.6% \u00b7 Bullish 48.4%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:35 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+            "2025-11-06 \u2013 2026-11-06 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+            "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+            "Saved coverage: 2016-01-04 \u2013 2026-11-06 \u00b7 2,728 daily rows \u00b7 No automatic polling or intraday quotes",
+            "Intraday \u00b7 Microsoft (MSFT)",
+            "Intraday updates do not update the daily prediction model\u2019s inputs.",
+            "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+            "Auto-refresh paused \u00b7 Manual requests only.",
+            "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+            "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+            "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+            "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:33:08 EDT (-0400)",
+            "Next eligible refresh: 2026-11-09 06:38:35 EST (-0500) \u00b7 Provider request this cycle: no",
+            "The latest available session is older than the most recent expected regular session.",
+            "LATEST AVAILABLE INTRADAY BAR CLOSE",
+            "### $521.9000",
+            "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+            "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+            "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+            "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+            "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+            "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+            "Change from the previous regular session's final five-minute bar close (2026-10-29): **-8.5300 USD (-1.61%)**",
+            "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+            "Historical data",
+            "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+            "Formatting affects the display only. Original saved precision is preserved.",
+            "Data quality",
+            "Data-quality assessment: usable.",
+            "Monitoring version: monitoring_20261109T090542222360Z_666ee74b",
+            "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+            "About the project",
+            "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+            "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+            "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+            "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+            "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+          ],
+          "chart": {
+            "path": [
+              0,
+              6,
+              1,
+              7,
+              9
+            ],
+            "delta_type": "new_element",
+            "type": "plotly_chart",
+            "chart_title": "MSFT \u00b7 Intraday price and volume",
+            "trace_names": [
+              "MSFT intraday bar close",
+              "Reported volume"
+            ],
+            "volume_axis": {
+              "anchor": "x2",
+              "domain": [
+                0.0,
+                0.2483
+              ],
+              "title": {
+                "text": "Shares"
+              },
+              "gridcolor": "#28354a",
+              "type": "linear",
+              "rangemode": "tozero",
+              "autorange": true,
+              "fixedrange": false
+            },
+            "ui_revision": "intraday-volume-zero-v2:MSFT:Line:America/New_York:2026-10-30",
+            "volume_values": {
+              "count": 78,
+              "minimum": 110084.0,
+              "maximum": 2719593.0
+            }
+          }
+        },
+        "auto_default_off": true,
+        "provider_request": false,
+        "summary": {
+          "auto_rerun": [],
+          "stop_auto_rerun": [],
+          "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+          "fragment_ids_this_run": [],
+          "script_finished": 0,
+          "runtime_seconds": 8.256573799997568
+        }
+      },
+      "AMZN": {
+        "daily_prediction": {
+          "root_path": [
+            0,
+            6
+          ],
+          "text": [
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 54.6%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 45.4% \u00b7 Bullish 54.6%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:45 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+          ]
+        },
+        "intraday": {
+          "text": [
+            "DAILY WATCHLIST",
+            "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+            "---",
+            "**Saved daily history**",
+            "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+            "AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "The fixed research universe is separate from this expandable dashboard list.",
+            "Open the sidebar from the top-left button whenever it is collapsed.",
+            "MARKET DESK / DAILY STOCK MONITOR",
+            "Amazon \u00b7 AMZN",
+            "Last successful retrieval: 2026-10-30 16:37:26 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+            "Saved history ends on 2026-10-29, while completed sessions are expected through 2026-11-06. Refresh to check for newer provider data. Existing data is retained.",
+            "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 54.6%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 45.4% \u00b7 Bullish 54.6%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:45 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+            "2025-10-29 \u2013 2026-10-29 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+            "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+            "Saved coverage: 2016-01-04 \u2013 2026-10-29 \u00b7 2,722 daily rows \u00b7 No automatic polling or intraday quotes",
+            "Intraday \u00b7 Amazon (AMZN)",
+            "Intraday updates do not update the daily prediction model\u2019s inputs.",
+            "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+            "Auto-refresh paused \u00b7 Manual requests only.",
+            "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+            "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+            "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+            "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:33:23 EDT (-0400)",
+            "Next eligible refresh: 2026-11-09 06:38:46 EST (-0500) \u00b7 Provider request this cycle: no",
+            "The latest available session is older than the most recent expected regular session.",
+            "LATEST AVAILABLE INTRADAY BAR CLOSE",
+            "### $240.4700",
+            "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+            "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+            "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+            "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+            "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+            "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+            "Change from the previous regular session's final five-minute bar close (2026-10-29): **-3.7600 USD (-1.54%)**",
+            "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+            "Historical data",
+            "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+            "Formatting affects the display only. Original saved precision is preserved.",
+            "Data quality",
+            "Data-quality assessment: usable.",
+            "Monitoring version: monitoring_20261030T163725815851Z_a6f06017",
+            "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+            "About the project",
+            "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+            "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+            "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+            "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+            "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+          ],
+          "chart": {
+            "path": [
+              0,
+              7,
+              1,
+              7,
+              9
+            ],
+            "delta_type": "new_element",
+            "type": "plotly_chart",
+            "chart_title": "AMZN \u00b7 Intraday price and volume",
+            "trace_names": [
+              "AMZN intraday bar close",
+              "Reported volume"
+            ],
+            "volume_axis": {
+              "anchor": "x2",
+              "domain": [
+                0.0,
+                0.2483
+              ],
+              "title": {
+                "text": "Shares"
+              },
+              "gridcolor": "#28354a",
+              "type": "linear",
+              "rangemode": "tozero",
+              "autorange": true,
+              "fixedrange": false
+            },
+            "ui_revision": "intraday-volume-zero-v2:AMZN:Line:America/New_York:2026-10-30",
+            "volume_values": {
+              "count": 78,
+              "minimum": 406454.0,
+              "maximum": 12428271.0
+            }
+          }
+        },
+        "auto_default_off": true,
+        "provider_request": false,
+        "summary": {
+          "auto_rerun": [],
+          "stop_auto_rerun": [],
+          "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+          "fragment_ids_this_run": [],
+          "script_finished": 0,
+          "runtime_seconds": 10.185583600308746
+        }
+      },
+      "GOOGL": {
+        "daily_prediction": {
+          "root_path": [
+            0,
+            6
+          ],
+          "text": [
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 62.9%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 37.1% \u00b7 Bullish 62.9%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:54 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+          ]
+        },
+        "intraday": {
+          "text": [
+            "DAILY WATCHLIST",
+            "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+            "---",
+            "**Saved daily history**",
+            "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+            "AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "The fixed research universe is separate from this expandable dashboard list.",
+            "Open the sidebar from the top-left button whenever it is collapsed.",
+            "MARKET DESK / DAILY STOCK MONITOR",
+            "Alphabet \u00b7 GOOGL",
+            "Last successful retrieval: 2026-10-30 16:37:37 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+            "Saved history ends on 2026-10-29, while completed sessions are expected through 2026-11-06. Refresh to check for newer provider data. Existing data is retained.",
+            "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 62.9%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 37.1% \u00b7 Bullish 62.9%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:38:54 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+            "2025-10-29 \u2013 2026-10-29 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+            "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+            "Saved coverage: 2016-01-04 \u2013 2026-10-29 \u00b7 2,722 daily rows \u00b7 No automatic polling or intraday quotes",
+            "Intraday \u00b7 Alphabet (GOOGL)",
+            "Intraday updates do not update the daily prediction model\u2019s inputs.",
+            "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+            "Auto-refresh paused \u00b7 Manual requests only.",
+            "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+            "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+            "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+            "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:33:38 EDT (-0400)",
+            "Next eligible refresh: 2026-11-09 06:38:54 EST (-0500) \u00b7 Provider request this cycle: no",
+            "The latest available session is older than the most recent expected regular session.",
+            "LATEST AVAILABLE INTRADAY BAR CLOSE",
+            "### $279.7600",
+            "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+            "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+            "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+            "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+            "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+            "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+            "Change from the previous regular session's final five-minute bar close (2026-10-29): **-3.9900 USD (-1.41%)**",
+            "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+            "Historical data",
+            "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+            "Formatting affects the display only. Original saved precision is preserved.",
+            "Data quality",
+            "Data-quality assessment: usable.",
+            "Monitoring version: monitoring_20261030T163736506331Z_363e00b4",
+            "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+            "About the project",
+            "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+            "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+            "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+            "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+            "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+          ],
+          "chart": {
+            "path": [
+              0,
+              7,
+              1,
+              7,
+              9
+            ],
+            "delta_type": "new_element",
+            "type": "plotly_chart",
+            "chart_title": "GOOGL \u00b7 Intraday price and volume",
+            "trace_names": [
+              "GOOGL intraday bar close",
+              "Reported volume"
+            ],
+            "volume_axis": {
+              "anchor": "x2",
+              "domain": [
+                0.0,
+                0.2483
+              ],
+              "title": {
+                "text": "Shares"
+              },
+              "gridcolor": "#28354a",
+              "type": "linear",
+              "rangemode": "tozero",
+              "autorange": true,
+              "fixedrange": false
+            },
+            "ui_revision": "intraday-volume-zero-v2:GOOGL:Line:America/New_York:2026-10-30",
+            "volume_values": {
+              "count": 78,
+              "minimum": 257614.0,
+              "maximum": 7666101.0
+            }
+          }
+        },
+        "auto_default_off": true,
+        "provider_request": false,
+        "summary": {
+          "auto_rerun": [],
+          "stop_auto_rerun": [],
+          "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+          "fragment_ids_this_run": [],
+          "script_finished": 0,
+          "runtime_seconds": 8.717769199982285
+        }
+      },
+      "NVDA": {
+        "daily_prediction": {
+          "root_path": [
+            0,
+            6
+          ],
+          "text": [
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 52.9%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 47.1% \u00b7 Bullish 52.9%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:39:04 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees."
+          ]
+        },
+        "intraday": {
+          "text": [
+            "DAILY WATCHLIST",
+            "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+            "---",
+            "**Saved daily history**",
+            "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+            "AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "The fixed research universe is separate from this expandable dashboard list.",
+            "Open the sidebar from the top-left button whenever it is collapsed.",
+            "MARKET DESK / DAILY STOCK MONITOR",
+            "NVIDIA \u00b7 NVDA",
+            "Last successful retrieval: 2026-10-30 08:57:11 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+            "Saved history ends on 2026-10-29, while completed sessions are expected through 2026-11-06. Refresh to check for newer provider data. Existing data is retained.",
+            "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+            "Next-trading-day prediction",
+            "**Historical / outdated prediction** \u00b7 Input 2026-10-29 \u2192 target 2026-10-30. The target session has already completed. Refresh market data to check for a current forecast.",
+            "PREDICTED DIRECTION",
+            "### Bullish",
+            "MODEL-ESTIMATED PROBABILITY",
+            "### 52.9%",
+            "EXCHANGE TRADING DATES",
+            "Input trading date: **2026-10-29** \u00b7 Target trading date: **2026-10-30**",
+            "Bearish 47.1% \u00b7 Bullish 52.9%",
+            "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+            "Generated: 2026-11-09 19:39:04 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+            "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+            "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+            "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+            "Training feature dates: 2016-03-30 to 2024-07-11",
+            "Final test feature dates: 2024-07-15 to 2025-12-30",
+            "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+            "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+            "2025-10-29 \u2013 2026-10-29 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+            "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+            "Saved coverage: 2016-01-04 \u2013 2026-10-29 \u00b7 2,722 daily rows \u00b7 No automatic polling or intraday quotes",
+            "Intraday \u00b7 NVIDIA (NVDA)",
+            "Intraday updates do not update the daily prediction model\u2019s inputs.",
+            "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+            "Auto-refresh paused \u00b7 Manual requests only.",
+            "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+            "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+            "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+            "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:33:54 EDT (-0400)",
+            "Next eligible refresh: 2026-11-09 06:39:04 EST (-0500) \u00b7 Provider request this cycle: no",
+            "The latest available session is older than the most recent expected regular session.",
+            "LATEST AVAILABLE INTRADAY BAR CLOSE",
+            "### $204.8100",
+            "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+            "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+            "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+            "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+            "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+            "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+            "Change from the previous regular session's final five-minute bar close (2026-10-29): **-8.9100 USD (-4.17%)**",
+            "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+            "Historical data",
+            "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+            "Formatting affects the display only. Original saved precision is preserved.",
+            "Data quality",
+            "Data-quality assessment: usable.",
+            "Monitoring version: monitoring_20261030T085709769065Z_6fe6403e",
+            "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+            "About the project",
+            "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+            "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+            "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+            "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+            "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+          ],
+          "chart": {
+            "path": [
+              0,
+              7,
+              1,
+              7,
+              9
+            ],
+            "delta_type": "new_element",
+            "type": "plotly_chart",
+            "chart_title": "NVDA \u00b7 Intraday price and volume",
+            "trace_names": [
+              "NVDA intraday bar close",
+              "Reported volume"
+            ],
+            "volume_axis": {
+              "anchor": "x2",
+              "domain": [
+                0.0,
+                0.2483
+              ],
+              "title": {
+                "text": "Shares"
+              },
+              "gridcolor": "#28354a",
+              "type": "linear",
+              "rangemode": "tozero",
+              "autorange": true,
+              "fixedrange": false
+            },
+            "ui_revision": "intraday-volume-zero-v2:NVDA:Line:America/New_York:2026-10-30",
+            "volume_values": {
+              "count": 78,
+              "minimum": 664643.0,
+              "maximum": 11814464.0
+            }
+          }
+        },
+        "auto_default_off": true,
+        "provider_request": false,
+        "summary": {
+          "auto_rerun": [],
+          "stop_auto_rerun": [],
+          "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+          "fragment_ids_this_run": [],
+          "script_finished": 0,
+          "runtime_seconds": 9.656297900248319
+        }
+      }
+    },
+    "finished_at_utc": "2026-11-09T11:39:04.876035+00:00",
+    "calendar_at_end": {
+      "is_open": false,
+      "status": "closed",
+      "session_date": "2026-11-06",
+      "market_open_utc": "2026-11-06T14:30:00+00:00",
+      "market_close_utc": "2026-11-06T21:00:00+00:00",
+      "next_open_utc": "2026-11-09T14:30:00+00:00",
+      "latest_completed_session": "2026-11-06",
+      "exchange_timezone": "America/New_York",
+      "regular_session_scope": "regular only"
+    },
+    "current_protected_after": {
+      "checked": 184,
+      "unchanged": true,
+      "changed": [],
+      "added": []
+    }
+  },
+  "status": "passed",
+  "auto_and_navigation": {
+    "status": "passed",
+    "started_at_utc": "2026-11-09T11:39:37.119757+00:00",
+    "calendar_at_start": {
+      "is_open": false,
+      "status": "closed",
+      "session_date": "2026-11-06",
+      "market_open_utc": "2026-11-06T14:30:00+00:00",
+      "market_close_utc": "2026-11-06T21:00:00+00:00",
+      "next_open_utc": "2026-11-09T14:30:00+00:00",
+      "latest_completed_session": "2026-11-06",
+      "exchange_timezone": "America/New_York",
+      "regular_session_scope": "regular only"
+    },
+    "current_protected_before": {
+      "checked": 184
+    },
+    "original_164_baseline_differences": [
+      "data/monitoring/AAPL/active.json",
+      "data/monitoring/AAPL/refresh-state.json",
+      "data/monitoring/MSFT/active.json",
+      "data/monitoring/MSFT/refresh-state.json"
+    ],
+    "server_session": {
+      "auto_rerun": [],
+      "stop_auto_rerun": [],
+      "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+      "fragment_ids_this_run": [],
+      "script_finished": 0,
+      "runtime_seconds": 2.9631546000018716
+    },
+    "cache_before_auto": {
+      "retrieved_at_utc": "2026-10-31T04:32:53.649886+00:00",
+      "rows": 390,
+      "latest_timestamp": "2026-10-30T19:55:00+00:00",
+      "session_dates": [
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30"
+      ]
+    },
+    "request_state_before_auto": {
+      "data/intraday/provider-state.json": "8f421f76f50e5754f4537b7759cabe0ee131963b6953d8ec536e7a046cbe1128",
+      "data/intraday/AAPL/state.json": "719bce3722f9a803afbd5751fe4da452e93786141c0501c1a0ae0dab5d9e8bca",
+      "data/intraday/AAPL/current.json": "6ea271782777c9bc0231d4de0aecf14ae55849c5168cf72213ac193ad15148cf"
+    },
+    "enabled": {
+      "summary": {
+        "auto_rerun": [
+          {
+            "interval": 120.0,
+            "fragment_id": "fc0215c75856f20aaa6fd925e4cde1ce"
+          }
+        ],
+        "stop_auto_rerun": [],
+        "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+        "fragment_ids_this_run": [],
+        "script_finished": 0,
+        "runtime_seconds": 6.36242979997769
+      },
+      "intraday": {
+        "text": [
+          "DAILY WATCHLIST",
+          "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+          "---",
+          "**Saved daily history**",
+          "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+          "AAPL, MSFT, AMZN, GOOGL, NVDA",
+          "The fixed research universe is separate from this expandable dashboard list.",
+          "Open the sidebar from the top-left button whenever it is collapsed.",
+          "MARKET DESK / DAILY STOCK MONITOR",
+          "Apple \u00b7 AAPL",
+          "Last successful retrieval: 2026-11-09 09:05:23 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+          "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+          "Next-trading-day prediction",
+          "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+          "PREDICTED DIRECTION",
+          "### Bearish",
+          "MODEL-ESTIMATED PROBABILITY",
+          "### 51.4%",
+          "EXCHANGE TRADING DATES",
+          "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+          "Bearish 51.4% \u00b7 Bullish 48.6%",
+          "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+          "Generated: 2026-11-09 19:38:13 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+          "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+          "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+          "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+          "Training feature dates: 2016-03-30 to 2024-07-11",
+          "Final test feature dates: 2024-07-15 to 2025-12-30",
+          "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+          "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+          "2025-11-06 \u2013 2026-11-06 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+          "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+          "Saved coverage: 2016-01-04 \u2013 2026-11-06 \u00b7 2,728 daily rows \u00b7 No automatic polling or intraday quotes",
+          "Intraday \u00b7 Apple (AAPL)",
+          "Intraday updates do not update the daily prediction model\u2019s inputs.",
+          "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+          "Auto-refresh enabled for this stock while Intraday is active.",
+          "Intraday bars retrieved and validated. This does not update completed daily model inputs.",
+          "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+          "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+          "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+          "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-11-09 06:39:42 EST (-0500)",
+          "Next eligible refresh: 2026-11-09 09:30:00 EST (-0500) \u00b7 Provider request this cycle: yes",
+          "Regular market closed. Showing the most recent available completed historical session.",
+          "LATEST AVAILABLE INTRADAY BAR CLOSE",
+          "### $342.3650",
+          "Bar beginning: **2026-11-06 15:55:00 EST (-0500)**",
+          "Bar end: 2026-11-06 16:00:00 EST (-0500) \u00b7 Completed interval",
+          "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+          "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+          "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+          "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+          "Change from the previous regular session's final five-minute bar close (2026-11-05): **-1.9450 USD (-0.56%)**",
+          "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+          "Historical data",
+          "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+          "Formatting affects the display only. Original saved precision is preserved.",
+          "Data quality",
+          "Data-quality assessment: usable.",
+          "Monitoring version: monitoring_20261109T090515011467Z_59b00e15",
+          "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+          "About the project",
+          "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+          "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+          "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+          "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+          "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+        ],
+        "chart": {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            10
+          ],
+          "delta_type": "new_element",
+          "type": "plotly_chart",
+          "chart_title": "AAPL \u00b7 Intraday price and volume",
+          "trace_names": [
+            "AAPL intraday bar close",
+            "Reported volume"
+          ],
+          "volume_axis": {
+            "anchor": "x2",
+            "domain": [
+              0.0,
+              0.2483
+            ],
+            "title": {
+              "text": "Shares"
+            },
+            "gridcolor": "#28354a",
+            "type": "linear",
+            "rangemode": "tozero",
+            "autorange": true,
+            "fixedrange": false
+          },
+          "ui_revision": "intraday-volume-zero-v2:AAPL:Line:America/New_York:2026-11-06",
+          "volume_values": {
+            "count": 78,
+            "minimum": 16124.0,
+            "maximum": 3580076.0
+          }
+        }
+      },
+      "provider_requested": true,
+      "provider_failure_visible": false,
+      "cache_after": {
+        "retrieved_at_utc": "2026-11-09T11:39:42.217058+00:00",
+        "rows": 390,
+        "latest_timestamp": "2026-11-06T20:55:00+00:00",
+        "session_dates": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ]
+      },
+      "request_state_after": {
+        "data/intraday/provider-state.json": "8750404ba6c47719f8f6cc6e1f2ba9dbace071c3d814769f3393c281dd8a8aa3",
+        "data/intraday/AAPL/state.json": "d6a7a1e8a11fe67407caeaaee179dffbb6425512373bd26da03b9d1e019ecbca",
+        "data/intraday/AAPL/current.json": "5ed8e9d9cfac0ff8c1f804da93d33788c775d8747fa054b1cecf2f05c2155af5"
+      }
+    },
+    "second_timer_cycle": {
+      "summary": {
+        "auto_rerun": [],
+        "stop_auto_rerun": [],
+        "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+        "fragment_ids_this_run": [
+          "fc0215c75856f20aaa6fd925e4cde1ce"
+        ],
+        "script_finished": 3,
+        "runtime_seconds": 0.378681399859488
+      },
+      "events": [
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7
+          ],
+          "delta_type": "add_block",
+          "type": "flex_container"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            0
+          ],
+          "delta_type": "new_element",
+          "type": "button",
+          "id": "$$ID-3147403b5f1a723f90fac640e4934bbd-intraday_refresh_AAPL",
+          "label": "Refresh intraday"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            1
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Closed-session refresh completed or bounded request budget reached; cached bars retained until the next regular open."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            2
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "**Regular session closed** \u00b7 Session date: **2026-11-06**"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            3
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            4
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            5
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-11-09 06:39:42 EST (-0500)"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            6
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Next eligible refresh: 2026-11-09 09:30:00 EST (-0500) \u00b7 Provider request this cycle: no"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            7
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Regular market closed. Showing the most recent available completed historical session."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8
+          ],
+          "delta_type": "add_block",
+          "type": "flex_container"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            0
+          ],
+          "delta_type": "add_block",
+          "type": "column"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            1
+          ],
+          "delta_type": "add_block",
+          "type": "column"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            0,
+            0
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "LATEST AVAILABLE INTRADAY BAR CLOSE"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            0,
+            1
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "### $342.3650"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            1,
+            0
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Bar beginning: **2026-11-06 15:55:00 EST (-0500)**"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            8,
+            1,
+            1
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Bar end: 2026-11-06 16:00:00 EST (-0500) \u00b7 Completed interval"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            9
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            10
+          ],
+          "delta_type": "new_element",
+          "type": "plotly_chart",
+          "chart_title": "AAPL \u00b7 Intraday price and volume",
+          "trace_names": [
+            "AAPL intraday bar close",
+            "Reported volume"
+          ],
+          "volume_axis": {
+            "anchor": "x2",
+            "domain": [
+              0.0,
+              0.2483
+            ],
+            "title": {
+              "text": "Shares"
+            },
+            "gridcolor": "#28354a",
+            "type": "linear",
+            "rangemode": "tozero",
+            "autorange": true,
+            "fixedrange": false
+          },
+          "ui_revision": "intraday-volume-zero-v2:AAPL:Line:America/New_York:2026-11-06",
+          "volume_values": {
+            "count": 78,
+            "minimum": 16124.0,
+            "maximum": 3580076.0
+          }
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            11
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            12
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            13
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Intraday prices use a separate unadjusted basis from the adjusted daily charts."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            14
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "Change from the previous regular session's final five-minute bar close (2026-11-05): **-1.9450 USD (-0.56%)**"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            15
+          ],
+          "delta_type": "new_element",
+          "type": "markdown",
+          "text": "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price."
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            16
+          ],
+          "delta_type": "add_block",
+          "type": "expandable",
+          "label": "Intraday data details"
+        },
+        {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            16,
+            0
+          ],
+          "delta_type": "new_element",
+          "type": "json"
+        }
+      ],
+      "only_intraday_fragment_reran": true,
+      "cache_after": {
+        "retrieved_at_utc": "2026-11-09T11:39:42.217058+00:00",
+        "rows": 390,
+        "latest_timestamp": "2026-11-06T20:55:00+00:00",
+        "session_dates": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ]
+      },
+      "request_state_unchanged": true
+    },
+    "paused": {
+      "summary": {
+        "auto_rerun": [],
+        "stop_auto_rerun": [],
+        "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+        "fragment_ids_this_run": [],
+        "script_finished": 0,
+        "runtime_seconds": 0.6382210999727249
+      },
+      "queued_timer_summary": {
+        "auto_rerun": [],
+        "stop_auto_rerun": [],
+        "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+        "fragment_ids_this_run": [
+          "fc0215c75856f20aaa6fd925e4cde1ce"
+        ],
+        "script_finished": 3,
+        "runtime_seconds": 0.32031470024958253
+      },
+      "queued_timer_no_request": true,
+      "text": [
+        "DAILY WATCHLIST",
+        "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+        "---",
+        "**Saved daily history**",
+        "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+        "AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "The fixed research universe is separate from this expandable dashboard list.",
+        "Open the sidebar from the top-left button whenever it is collapsed.",
+        "MARKET DESK / DAILY STOCK MONITOR",
+        "Apple \u00b7 AAPL",
+        "Last successful retrieval: 2026-11-09 09:05:23 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+        "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+        "Next-trading-day prediction",
+        "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+        "PREDICTED DIRECTION",
+        "### Bearish",
+        "MODEL-ESTIMATED PROBABILITY",
+        "### 51.4%",
+        "EXCHANGE TRADING DATES",
+        "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+        "Bearish 51.4% \u00b7 Bullish 48.6%",
+        "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+        "Generated: 2026-11-09 19:38:13 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+        "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+        "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+        "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+        "Training feature dates: 2016-03-30 to 2024-07-11",
+        "Final test feature dates: 2024-07-15 to 2025-12-30",
+        "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+        "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+        "2025-11-06 \u2013 2026-11-06 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+        "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+        "Saved coverage: 2016-01-04 \u2013 2026-11-06 \u00b7 2,728 daily rows \u00b7 No automatic polling or intraday quotes",
+        "Intraday \u00b7 Apple (AAPL)",
+        "Intraday updates do not update the daily prediction model\u2019s inputs.",
+        "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+        "Auto-refresh paused \u00b7 Manual requests only.",
+        "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+        "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+        "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+        "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-11-09 06:39:42 EST (-0500)",
+        "Next eligible refresh: 2026-11-09 09:30:00 EST (-0500) \u00b7 Provider request this cycle: no",
+        "Regular market closed. Showing the most recent available completed historical session.",
+        "LATEST AVAILABLE INTRADAY BAR CLOSE",
+        "### $342.3650",
+        "Bar beginning: **2026-11-06 15:55:00 EST (-0500)**",
+        "Bar end: 2026-11-06 16:00:00 EST (-0500) \u00b7 Completed interval",
+        "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+        "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+        "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+        "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+        "Change from the previous regular session's final five-minute bar close (2026-11-05): **-1.9450 USD (-0.56%)**",
+        "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+        "Historical data",
+        "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+        "Formatting affects the display only. Original saved precision is preserved.",
+        "Data quality",
+        "Data-quality assessment: usable.",
+        "Monitoring version: monitoring_20261109T090515011467Z_59b00e15",
+        "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+        "About the project",
+        "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+        "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+        "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+        "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+        "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+      ]
+    },
+    "inactive_view": {
+      "summary": {
+        "auto_rerun": [],
+        "stop_auto_rerun": [],
+        "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+        "fragment_ids_this_run": [],
+        "script_finished": 0,
+        "runtime_seconds": 0.26045370008796453
+      },
+      "queued_timer_summary": {
+        "auto_rerun": [],
+        "stop_auto_rerun": [],
+        "quiet_no_script_completion": true,
+        "runtime_seconds": 6.010874700266868
+      },
+      "queued_timer_no_request": true,
+      "fragment_removed": true
+    },
+    "stock_switch": {
+      "ticker": "MSFT",
+      "auto_default_off": true,
+      "earlier_stock_response_withheld": true,
+      "intraday": {
+        "text": [
+          "DAILY WATCHLIST",
+          "Yahoo Finance via yfinance \u00b7 Adjusted USD prices \u00b7 Provider-reported share volume",
+          "---",
+          "**Saved daily history**",
+          "Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.",
+          "AAPL, MSFT, AMZN, GOOGL, NVDA",
+          "The fixed research universe is separate from this expandable dashboard list.",
+          "Open the sidebar from the top-left button whenever it is collapsed.",
+          "MARKET DESK / DAILY STOCK MONITOR",
+          "Microsoft \u00b7 MSFT",
+          "Last successful retrieval: 2026-11-09 09:05:44 UTC  \u00b7  Latest expected completed session: 2026-11-06",
+          "Latest stored completed session \u00b7 Cards always describe the full saved history, independently of the chart period. Volume is reported in shares.",
+          "Next-trading-day prediction",
+          "Up to date - completed daily data \u00b7 Latest completed session 2026-11-06",
+          "PREDICTED DIRECTION",
+          "### Bearish",
+          "MODEL-ESTIMATED PROBABILITY",
+          "### 51.6%",
+          "EXCHANGE TRADING DATES",
+          "Input trading date: **2026-11-06** \u00b7 Target trading date: **2026-11-09**",
+          "Bearish 51.6% \u00b7 Bullish 48.4%",
+          "This is the model\u2019s estimated direction for the next trading session, based on completed daily data. It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee.",
+          "Generated: 2026-11-09 19:38:35 +0800 (Asia/Kuala_Lumpur) \u00b7 Model stage4_daily-v1_68147cd646af7d04",
+          "**LogisticRegression** \u00b7 stage4_daily-v1_68147cd646af7d04",
+          "Horizon: next exchange trading session \u00b7 Completed adjusted daily inputs",
+          "Supported stocks: AAPL, MSFT, AMZN, GOOGL, NVDA",
+          "Training feature dates: 2016-03-30 to 2024-07-11",
+          "Final test feature dates: 2024-07-15 to 2025-12-30",
+          "Saved final test Macro F1: **0.499** \u00b7 Balanced accuracy: **0.503**",
+          "These are saved research results, separate from the probability above. The final test is never recomputed by the dashboard. Results cover five selected stocks and do not establish performance for all stocks or future market conditions. Daily direction predictions omit movement size, news and intraday changes; model probabilities are uncalibrated estimates and are not historical accuracy or guarantees.",
+          "2025-11-06 \u2013 2026-11-06 \u00b7 252 daily sessions \u00b7 Adjusted prices in USD",
+          "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset.",
+          "Saved coverage: 2016-01-04 \u2013 2026-11-06 \u00b7 2,728 daily rows \u00b7 No automatic polling or intraday quotes",
+          "Intraday \u00b7 Microsoft (MSFT)",
+          "Intraday updates do not update the daily prediction model\u2019s inputs.",
+          "Five-minute bars \u00b7 Eligible refresh every 120 seconds \u00b7 Delay not verified \u00b7 Regular sessions only",
+          "Auto-refresh paused \u00b7 Manual requests only.",
+          "**Regular session closed** \u00b7 Session date: **2026-11-06**",
+          "Most recent available regular session \u00b7 Completed historical session. Closed-market suppression prevents repeated unchanged downloads.",
+          "Provider: Yahoo Finance via yfinance \u00b7 Bar interval: 5m \u00b7 Delay not verified",
+          "Display timezone: America/New_York \u00b7 Last successful retrieval: 2026-10-31 00:33:08 EDT (-0400)",
+          "Next eligible refresh: 2026-11-09 06:41:56 EST (-0500) \u00b7 Provider request this cycle: no",
+          "The latest available session is older than the most recent expected regular session.",
+          "LATEST AVAILABLE INTRADAY BAR CLOSE",
+          "### $521.9000",
+          "Bar beginning: **2026-10-30 15:55:00 EDT (-0400)**",
+          "Bar end: 2026-10-30 16:00:00 EDT (-0400) \u00b7 Completed interval",
+          "This is the close reported for a five-minute bar, not a current executable quote. Exact feed delay is not verified.",
+          "Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.",
+          "78 actual bars \u00b7 1 available regular session(s) \u00b7 Provider unadjusted OHLC \u00b7 USD",
+          "Intraday prices use a separate unadjusted basis from the adjusted daily charts.",
+          "Change from the previous regular session's final five-minute bar close (2026-10-29): **-8.5300 USD (-1.61%)**",
+          "The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.",
+          "Historical data",
+          "Same period as Overview \u00b7 252 daily rows selected. Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares.",
+          "Formatting affects the display only. Original saved precision is preserved.",
+          "Data quality",
+          "Data-quality assessment: usable.",
+          "Monitoring version: monitoring_20261109T090542222360Z_666ee74b",
+          "Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.",
+          "About the project",
+          "**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation**",
+          "A final-year project building an understandable stock-market decision-support framework. Market desk currently provides validated daily historical monitoring, adjusted price and volume charts, technical-indicator inspection, next-session direction predictions, date filtering, separate regular-session intraday bars, data-quality reports, and controlled refresh.",
+          "The five research stocks stay separate from the expandable dashboard list. Research snapshots cover 2016\u20132025 and remain frozen when monitoring data refreshes.",
+          "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily model inputs. Decision support cannot guarantee market outcomes. SHAP, database-backed history, and AI assistance remain future work.",
+          "Stage 5 \u00b7 Daily predictions and separate intraday monitoring \u00b7 Yahoo Finance via yfinance"
+        ],
+        "chart": {
+          "path": [
+            0,
+            6,
+            1,
+            7,
+            9
+          ],
+          "delta_type": "new_element",
+          "type": "plotly_chart",
+          "chart_title": "MSFT \u00b7 Intraday price and volume",
+          "trace_names": [
+            "MSFT intraday bar close",
+            "Reported volume"
+          ],
+          "volume_axis": {
+            "anchor": "x2",
+            "domain": [
+              0.0,
+              0.2483
+            ],
+            "title": {
+              "text": "Shares"
+            },
+            "gridcolor": "#28354a",
+            "type": "linear",
+            "rangemode": "tozero",
+            "autorange": true,
+            "fixedrange": false
+          },
+          "ui_revision": "intraday-volume-zero-v2:MSFT:Line:America/New_York:2026-10-30",
+          "volume_values": {
+            "count": 78,
+            "minimum": 110084.0,
+            "maximum": 2719593.0
+          }
+        }
+      }
+    },
+    "other_stock_cache_and_request_states_unchanged": true,
+    "finished_at_utc": "2026-11-09T11:41:56.794484+00:00",
+    "calendar_at_end": {
+      "is_open": false,
+      "status": "closed",
+      "session_date": "2026-11-06",
+      "market_open_utc": "2026-11-06T14:30:00+00:00",
+      "market_close_utc": "2026-11-06T21:00:00+00:00",
+      "next_open_utc": "2026-11-09T14:30:00+00:00",
+      "latest_completed_session": "2026-11-06",
+      "exchange_timezone": "America/New_York",
+      "regular_session_scope": "regular only"
+    },
+    "current_protected_after": {
+      "checked": 184,
+      "unchanged": true,
+      "changed": [],
+      "added": []
+    }
+  }
+}

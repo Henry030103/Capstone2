@@ -1,0 +1,2107 @@
+{
+  "baselines": {
+    "majority": "Global majority of relevant training labels only; count tie -> Bullish (1). Refit majority on saved train+validation for final evaluation.",
+    "previous_direction": "Feature-date return_1d >= 0 -> Bullish (1), otherwise Bearish (0); exact zero -> Bullish. No future information."
+  },
+  "class_mapping": {
+    "Bearish": 0,
+    "Bullish": 1
+  },
+  "cpu_jobs": 2,
+  "feature_configuration": {
+    "definitions": {
+      "bb_position": {
+        "formula": "(Close - (SMA20 - 2*std20)) / (4*std20)",
+        "unit": "unclipped decimal ratio"
+      },
+      "macd": {
+        "formula": "EMA12(Close) - EMA26(Close)",
+        "unit": "USD"
+      },
+      "momentum_5d": {
+        "formula": "Close[t] / Close[t-5] - 1",
+        "unit": "decimal return"
+      },
+      "price_range": {
+        "formula": "(High[t] - Low[t]) / Close[t]",
+        "unit": "decimal ratio"
+      },
+      "return_1d": {
+        "formula": "Close[t] / Close[t-1] - 1",
+        "unit": "decimal return"
+      },
+      "rsi14": {
+        "formula": "100 - 100 / (1 + Wilder average gain / Wilder average loss)",
+        "unit": "index points"
+      },
+      "sma20_distance": {
+        "formula": "(Close[t] - SMA20[t]) / SMA20[t]",
+        "unit": "decimal ratio"
+      },
+      "sma5_distance": {
+        "formula": "(Close[t] - SMA5[t]) / SMA5[t]",
+        "unit": "decimal ratio"
+      },
+      "volatility_10d": {
+        "formula": "population standard deviation of 10 one-session returns",
+        "unit": "decimal return"
+      },
+      "volume_change": {
+        "formula": "Volume[t] / Volume[t-1] - 1",
+        "unit": "decimal change"
+      }
+    },
+    "ema": {
+      "adjust": false,
+      "alpha": "2/(span+1)",
+      "min_periods": "span",
+      "seed": "first close in each consecutive valid segment"
+    },
+    "feature_columns": [
+      "return_1d",
+      "price_range",
+      "volume_change",
+      "sma5_distance",
+      "sma20_distance",
+      "momentum_5d",
+      "volatility_10d",
+      "rsi14",
+      "macd",
+      "bb_position"
+    ],
+    "feature_version": "daily-ten-v1",
+    "folds": {
+      "count": 3,
+      "scheme": "four consecutive training-date blocks; remainder dates assigned to earliest blocks"
+    },
+    "future_inference_history": "use full stored past history, or explicitly validated carried recursive state; 60 observations is a minimum, not a replacement for EMA/RSI state",
+    "minimum_history_sessions": 60,
+    "missing_session_policy": "restart all rolling/EMA/RSI state after any missing expected exchange session or invalid input row; require 60 new consecutive valid observations",
+    "rolling_min_periods": "equal to the full window length",
+    "rsi": {
+      "both_zero": 50,
+      "period": 14,
+      "seed": "arithmetic averages of first 14 gains/losses from 15 closes",
+      "smoothing": "(13*previous_average + current_gain_or_loss)/14",
+      "zero_gain_only": 0,
+      "zero_loss_only": 100
+    },
+    "split": {
+      "basis": "eligible unique feature dates before examining label outcomes",
+      "test": "remaining dates",
+      "train": "floor(70*N/100)",
+      "validation": "floor(15*N/100)"
+    },
+    "standard_deviation_ddof": 0,
+    "undefined_calculations": "NaN with audit reasons; no price filling, imputation, clipping, or arbitrary zeros"
+  },
+  "input_columns": [
+    "return_1d",
+    "price_range",
+    "volume_change",
+    "sma5_distance",
+    "sma20_distance",
+    "momentum_5d",
+    "volatility_10d",
+    "rsi14",
+    "macd",
+    "Ticker"
+  ],
+  "locked_at_utc": "2026-10-30T06:01:13.638802+00:00",
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "preprocessing": {
+    "numeric": "training median then StandardScaler",
+    "remainder": "drop",
+    "ticker": "OneHotEncoder(handle_unknown=ignore), training fitted"
+  },
+  "redundancy": {
+    "candidate_sets": {
+      "full": [
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "reduced": [
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd"
+      ]
+    },
+    "comparison_rule": "Identical tuned settings and preprocessing; drop only if reduced validation Macro F1 >= full. No feature selection is fitted from main validation or test. Fold tuning uses all ten; no full-training correlation decision enters a fold.",
+    "constants": [],
+    "flagged_pairs": [
+      {
+        "first": "sma20_distance",
+        "second": "bb_position",
+        "spearman": 0.9242371377323956
+      },
+      {
+        "first": "rsi14",
+        "second": "bb_position",
+        "spearman": 0.9003856737949529
+      }
+    ],
+    "missing_counts": {
+      "bb_position": 0,
+      "macd": 0,
+      "momentum_5d": 0,
+      "price_range": 0,
+      "return_1d": 0,
+      "rsi14": 0,
+      "sma20_distance": 0,
+      "sma5_distance": 0,
+      "volatility_10d": 0,
+      "volume_change": 0
+    },
+    "removal_reason": "Consider only bb_position when flagged against SMA20 distance or RSI14: SMA20 relative distance is simpler to explain; Bollinger position additionally divides by band width. Both need 20 closes. No history/missingness tie-break advantage is claimed.",
+    "scope": "main training partition only; not a fold selector",
+    "spearman_matrix": {
+      "bb_position": {
+        "bb_position": 1.0,
+        "macd": 0.5516159603460491,
+        "momentum_5d": 0.760088175784831,
+        "price_range": -0.2967479905480447,
+        "return_1d": 0.39102886577322443,
+        "rsi14": 0.9003856737949529,
+        "sma20_distance": 0.9242371377323956,
+        "sma5_distance": 0.6782037361315795,
+        "volatility_10d": -0.2513807458580834,
+        "volume_change": -0.0022707353212644936
+      },
+      "macd": {
+        "bb_position": 0.5516159603460491,
+        "macd": 1.0,
+        "momentum_5d": 0.24111394479120943,
+        "price_range": -0.32299822297916747,
+        "return_1d": 0.03036188211797953,
+        "rsi14": 0.7116667505673758,
+        "sma20_distance": 0.5748316267767729,
+        "sma5_distance": 0.13290782642210897,
+        "volatility_10d": -0.37408944981816794,
+        "volume_change": 0.007327790124779006
+      },
+      "momentum_5d": {
+        "bb_position": 0.760088175784831,
+        "macd": 0.24111394479120943,
+        "momentum_5d": 1.0,
+        "price_range": -0.16035545975669083,
+        "return_1d": 0.39325328358509043,
+        "rsi14": 0.6407291490800995,
+        "sma20_distance": 0.7207673723219055,
+        "sma5_distance": 0.7797902681722907,
+        "volatility_10d": -0.035714591686618224,
+        "volume_change": -0.01826537745426056
+      },
+      "price_range": {
+        "bb_position": -0.2967479905480447,
+        "macd": -0.32299822297916747,
+        "momentum_5d": -0.16035545975669083,
+        "price_range": 1.0,
+        "return_1d": -0.0629749844450119,
+        "rsi14": -0.3737449884864556,
+        "sma20_distance": -0.2188627058621006,
+        "sma5_distance": -0.13887054997106618,
+        "volatility_10d": 0.6888324324251772,
+        "volume_change": 0.23975391714522243
+      },
+      "return_1d": {
+        "bb_position": 0.39102886577322443,
+        "macd": 0.03036188211797953,
+        "momentum_5d": 0.39325328358509043,
+        "price_range": -0.0629749844450119,
+        "return_1d": 1.0,
+        "rsi14": 0.304846455629588,
+        "sma20_distance": 0.32568441480598626,
+        "sma5_distance": 0.6769961708244028,
+        "volatility_10d": 0.009617493017608456,
+        "volume_change": -0.04455101578348493
+      },
+      "rsi14": {
+        "bb_position": 0.9003856737949529,
+        "macd": 0.7116667505673758,
+        "momentum_5d": 0.6407291490800995,
+        "price_range": -0.3737449884864556,
+        "return_1d": 0.304846455629588,
+        "rsi14": 1.0,
+        "sma20_distance": 0.8904945496639787,
+        "sma5_distance": 0.5461649588490534,
+        "volatility_10d": -0.3647700541313217,
+        "volume_change": -0.005940291838661253
+      },
+      "sma20_distance": {
+        "bb_position": 0.9242371377323956,
+        "macd": 0.5748316267767729,
+        "momentum_5d": 0.7207673723219055,
+        "price_range": -0.2188627058621006,
+        "return_1d": 0.32568441480598626,
+        "rsi14": 0.8904945496639787,
+        "sma20_distance": 1.0,
+        "sma5_distance": 0.6073106505674657,
+        "volatility_10d": -0.1537180974007387,
+        "volume_change": -0.013633829306674032
+      },
+      "sma5_distance": {
+        "bb_position": 0.6782037361315795,
+        "macd": 0.13290782642210897,
+        "momentum_5d": 0.7797902681722907,
+        "price_range": -0.13887054997106618,
+        "return_1d": 0.6769961708244028,
+        "rsi14": 0.5461649588490534,
+        "sma20_distance": 0.6073106505674657,
+        "sma5_distance": 1.0,
+        "volatility_10d": 0.0031331964427645125,
+        "volume_change": -0.03694260237820035
+      },
+      "volatility_10d": {
+        "bb_position": -0.2513807458580834,
+        "macd": -0.37408944981816794,
+        "momentum_5d": -0.035714591686618224,
+        "price_range": 0.6888324324251772,
+        "return_1d": 0.009617493017608456,
+        "rsi14": -0.3647700541313217,
+        "sma20_distance": -0.1537180974007387,
+        "sma5_distance": 0.0031331964427645125,
+        "volatility_10d": 1.0,
+        "volume_change": -0.03968980582320719
+      },
+      "volume_change": {
+        "bb_position": -0.0022707353212644936,
+        "macd": 0.007327790124779006,
+        "momentum_5d": -0.01826537745426056,
+        "price_range": 0.23975391714522243,
+        "return_1d": -0.04455101578348493,
+        "rsi14": -0.005940291838661253,
+        "sma20_distance": -0.013633829306674032,
+        "sma5_distance": -0.03694260237820035,
+        "volatility_10d": -0.03968980582320719,
+        "volume_change": 1.0
+      }
+    }
+  },
+  "research_snapshot": "research_20261029T131113911416Z_274351db",
+  "search_settings": {
+    "LogisticRegression": [
+      {
+        "C": 0.01,
+        "class_weight": null
+      },
+      {
+        "C": 0.01,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 0.1,
+        "class_weight": null
+      },
+      {
+        "C": 0.1,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 1.0,
+        "class_weight": null
+      },
+      {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      {
+        "C": 10.0,
+        "class_weight": null
+      },
+      {
+        "C": 10.0,
+        "class_weight": "balanced"
+      }
+    ],
+    "RandomForest": [
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 3,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 3,
+        "max_features": 1.0,
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 6,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 10,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": 1.0,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": null,
+        "max_features": 1.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 6,
+        "max_features": 0.5,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": null,
+        "max_depth": 3,
+        "max_features": "sqrt",
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      {
+        "class_weight": "balanced",
+        "max_depth": 12,
+        "max_features": 0.5,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "n_estimators": 200
+      },
+      {
+        "class_weight": null,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "n_estimators": 200
+      }
+    ]
+  },
+  "search_spaces": {
+    "LogisticRegression": {
+      "C": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "RandomForest": {
+      "class_weight": [
+        null,
+        "balanced"
+      ],
+      "max_depth": [
+        3,
+        6,
+        12,
+        null
+      ],
+      "max_features": [
+        "sqrt",
+        0.5,
+        1.0
+      ],
+      "min_samples_leaf": [
+        5,
+        20,
+        50
+      ],
+      "min_samples_split": [
+        2,
+        10
+      ],
+      "n_estimators": [
+        100,
+        200
+      ]
+    }
+  },
+  "seed": 42,
+  "selected_feature_set": "reduced",
+  "selected_features": [
+    "return_1d",
+    "price_range",
+    "volume_change",
+    "sma5_distance",
+    "sma20_distance",
+    "momentum_5d",
+    "volatility_10d",
+    "rsi14",
+    "macd"
+  ],
+  "selected_model": "LogisticRegression",
+  "selected_parameters": {
+    "C": 0.01,
+    "class_weight": "balanced"
+  },
+  "selection_rule": "Higher main validation Macro F1; review balanced accuracy, both class recalls and fold stability. Prefer Logistic Regression if difference <=0.01. Reduced features require no decline versus same full-set settings.",
+  "software_versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "pandas_market_calendars": "5.5.0",
+    "pyarrow": "26.0.0",
+    "python": "3.13.17",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.7.0"
+  },
+  "source_code_sha256": {
+    "config/modeling.py": "eaa35e3ff0e7bac146ea8538757ad4839bd5eb227e8715eb1f4f12659f661f67",
+    "src/modeling.py": "9a2b4f16e78e4c76de3d89e3916868d096ef740571e0a12d768fd07a472af4a5",
+    "src/train_models.py": "dcebf3982709ac8940cdde11729ae2cd6b31dc2ad90a71ef3fdd89956df243b9"
+  },
+  "stage3_id": "stage3_daily-ten-v1_56df41c9f9659bac",
+  "stage3_manifest_sha256": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+  "status": "selection_locked",
+  "test_policy": "No test outcomes examined; selected pipeline only, refit saved train+validation with original exclusions. One explicit final evaluation, guarded globally.",
+  "threshold": 0.5,
+  "training_coverage": {
+    "feature_end": "2023-01-23",
+    "feature_start": "2016-03-30",
+    "per_stock_counts": {
+      "AAPL": 1713,
+      "AMZN": 1716,
+      "GOOGL": 1715,
+      "MSFT": 1704,
+      "NVDA": 1715
+    },
+    "sample_count": 8563,
+    "target_end": "2023-01-24",
+    "target_start": "2016-03-31"
+  },
+  "training_rows": {
+    "count": 8563,
+    "sorted_row_ids_sha256": "9a703ce05618e0cd8f713752ddf95b0bb2417f645ec13a1066ef854c374e39e1"
+  },
+  "validation_coverage": {
+    "feature_end": "2024-07-11",
+    "feature_start": "2023-01-25",
+    "per_stock_counts": {
+      "AAPL": 366,
+      "AMZN": 364,
+      "GOOGL": 367,
+      "MSFT": 367,
+      "NVDA": 366
+    },
+    "sample_count": 1830,
+    "target_end": "2024-07-12",
+    "target_start": "2023-01-26"
+  },
+  "validation_evidence": {
+    "baselines": {
+      "majority": {
+        "definition": "Global majority of relevant training labels only; count tie -> Bullish (1). Refit majority on saved train+validation for final evaluation.",
+        "fit_seconds": 0.0008154998067766428,
+        "inference_seconds": 2.010003663599491e-05,
+        "majority_class": 1,
+        "overall": {
+          "balanced_accuracy": 0.5,
+          "class_order": [
+            "Bearish (0)",
+            "Bullish (1)"
+          ],
+          "confusion_matrix": [
+            [
+              0,
+              815
+            ],
+            [
+              0,
+              1015
+            ]
+          ],
+          "confusion_matrix_axes": "rows=true, columns=predicted",
+          "macro_f1": 0.35676625659050965,
+          "per_class": {
+            "Bearish": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "support": 815
+            },
+            "Bullish": {
+              "f1": 0.7135325131810193,
+              "precision": 0.5546448087431693,
+              "recall": 1.0,
+              "support": 1015
+            }
+          },
+          "sample_count": 1830
+        },
+        "per_stock": {
+          "AAPL": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                166
+              ],
+              [
+                0,
+                200
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.35335689045936397,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 166
+              },
+              "Bullish": {
+                "f1": 0.7067137809187279,
+                "precision": 0.546448087431694,
+                "recall": 1.0,
+                "support": 200
+              }
+            },
+            "sample_count": 366
+          },
+          "AMZN": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                168
+              ],
+              [
+                0,
+                196
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.35,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 168
+              },
+              "Bullish": {
+                "f1": 0.7,
+                "precision": 0.5384615384615384,
+                "recall": 1.0,
+                "support": 196
+              }
+            },
+            "sample_count": 364
+          },
+          "GOOGL": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                157
+              ],
+              [
+                0,
+                210
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.36395147313691506,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 157
+              },
+              "Bullish": {
+                "f1": 0.7279029462738301,
+                "precision": 0.5722070844686649,
+                "recall": 1.0,
+                "support": 210
+              }
+            },
+            "sample_count": 367
+          },
+          "MSFT": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                167
+              ],
+              [
+                0,
+                200
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.3527336860670194,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 167
+              },
+              "Bullish": {
+                "f1": 0.7054673721340388,
+                "precision": 0.5449591280653951,
+                "recall": 1.0,
+                "support": 200
+              }
+            },
+            "sample_count": 367
+          },
+          "NVDA": {
+            "balanced_accuracy": 0.5,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                0,
+                157
+              ],
+              [
+                0,
+                209
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.3634782608695652,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "support": 157
+              },
+              "Bullish": {
+                "f1": 0.7269565217391304,
+                "precision": 0.5710382513661202,
+                "recall": 1.0,
+                "support": 209
+              }
+            },
+            "sample_count": 366
+          }
+        }
+      },
+      "previous_direction": {
+        "definition": "Feature-date return_1d >= 0 -> Bullish (1), otherwise Bearish (0); exact zero -> Bullish. No future information.",
+        "fit_seconds": 1.00000761449337e-06,
+        "inference_seconds": 0.00022869999520480633,
+        "majority_class": null,
+        "overall": {
+          "balanced_accuracy": 0.5065550485055457,
+          "class_order": [
+            "Bearish (0)",
+            "Bullish (1)"
+          ],
+          "confusion_matrix": [
+            [
+              368,
+              447
+            ],
+            [
+              445,
+              570
+            ]
+          ],
+          "confusion_matrix_axes": "rows=true, columns=predicted",
+          "macro_f1": 0.5065560370678481,
+          "per_class": {
+            "Bearish": {
+              "f1": 0.4520884520884521,
+              "precision": 0.45264452644526443,
+              "recall": 0.45153374233128835,
+              "support": 815
+            },
+            "Bullish": {
+              "f1": 0.5610236220472441,
+              "precision": 0.56047197640118,
+              "recall": 0.5615763546798029,
+              "support": 1015
+            }
+          },
+          "sample_count": 1830
+        },
+        "per_stock": {
+          "AAPL": {
+            "balanced_accuracy": 0.5204518072289156,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                79,
+                87
+              ],
+              [
+                87,
+                113
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.5204518072289156,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.4759036144578313,
+                "precision": 0.4759036144578313,
+                "recall": 0.4759036144578313,
+                "support": 166
+              },
+              "Bullish": {
+                "f1": 0.565,
+                "precision": 0.565,
+                "recall": 0.565,
+                "support": 200
+              }
+            },
+            "sample_count": 366
+          },
+          "AMZN": {
+            "balanced_accuracy": 0.48554421768707484,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                74,
+                94
+              ],
+              [
+                92,
+                104
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.48551627709048906,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.4431137724550898,
+                "precision": 0.4457831325301205,
+                "recall": 0.44047619047619047,
+                "support": 168
+              },
+              "Bullish": {
+                "f1": 0.5279187817258884,
+                "precision": 0.5252525252525253,
+                "recall": 0.5306122448979592,
+                "support": 196
+              }
+            },
+            "sample_count": 364
+          },
+          "GOOGL": {
+            "balanced_accuracy": 0.4935244161358811,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                66,
+                91
+              ],
+              [
+                91,
+                119
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.4935244161358811,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.42038216560509556,
+                "precision": 0.42038216560509556,
+                "recall": 0.42038216560509556,
+                "support": 157
+              },
+              "Bullish": {
+                "f1": 0.5666666666666667,
+                "precision": 0.5666666666666667,
+                "recall": 0.5666666666666667,
+                "support": 210
+              }
+            },
+            "sample_count": 367
+          },
+          "MSFT": {
+            "balanced_accuracy": 0.5000449101796407,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                76,
+                91
+              ],
+              [
+                91,
+                109
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.5000449101796407,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.4550898203592814,
+                "precision": 0.4550898203592814,
+                "recall": 0.4550898203592814,
+                "support": 167
+              },
+              "Bullish": {
+                "f1": 0.545,
+                "precision": 0.545,
+                "recall": 0.545,
+                "support": 200
+              }
+            },
+            "sample_count": 367
+          },
+          "NVDA": {
+            "balanced_accuracy": 0.531527138634078,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                73,
+                84
+              ],
+              [
+                84,
+                125
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.531527138634078,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.46496815286624205,
+                "precision": 0.46496815286624205,
+                "recall": 0.46496815286624205,
+                "support": 157
+              },
+              "Bullish": {
+                "f1": 0.5980861244019139,
+                "precision": 0.5980861244019139,
+                "recall": 0.5980861244019139,
+                "support": 209
+              }
+            },
+            "sample_count": 366
+          }
+        }
+      }
+    },
+    "candidates": {
+      "LogisticRegression_full": {
+        "feature_set": "full",
+        "features": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd",
+          "bb_position"
+        ],
+        "fit": {
+          "effective_class_weights": {
+            "0": 1.081733198585144,
+            "1": 0.9297502714440825
+          },
+          "fit_seconds": 0.08105350006371737,
+          "rows": 8563,
+          "warnings": []
+        },
+        "fold_feature_scope": "all ten features; reduced-set ablation only on separate main validation",
+        "fold_macro_f1": [
+          0.5069998976837754,
+          0.5352513302388769,
+          0.4789233333662106
+        ],
+        "fold_std_macro_f1": 0.022995845366261054,
+        "metrics": {
+          "inference_seconds": 0.061475199880078435,
+          "overall": {
+            "balanced_accuracy": 0.49397987246516967,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                537,
+                278
+              ],
+              [
+                681,
+                334
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.46942746465736973,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5282833251352681,
+                "precision": 0.4408866995073892,
+                "recall": 0.6588957055214724,
+                "support": 815
+              },
+              "Bullish": {
+                "f1": 0.4105716041794714,
+                "precision": 0.545751633986928,
+                "recall": 0.32906403940886697,
+                "support": 1015
+              }
+            },
+            "sample_count": 1830
+          },
+          "per_stock": {
+            "AAPL": {
+              "balanced_accuracy": 0.46774096385542174,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  103,
+                  63
+                ],
+                [
+                  137,
+                  63
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.012021099915727973,
+              "macro_f1": 0.4469461150231195,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5073891625615764,
+                  "precision": 0.42916666666666664,
+                  "recall": 0.6204819277108434,
+                  "support": 166
+                },
+                "Bullish": {
+                  "f1": 0.38650306748466257,
+                  "precision": 0.5,
+                  "recall": 0.315,
+                  "support": 200
+                }
+              },
+              "sample_count": 366
+            },
+            "AMZN": {
+              "balanced_accuracy": 0.5097789115646258,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  107,
+                  61
+                ],
+                [
+                  121,
+                  75
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.012761299964040518,
+              "macro_f1": 0.4961056346598516,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5404040404040404,
+                  "precision": 0.4692982456140351,
+                  "recall": 0.6369047619047619,
+                  "support": 168
+                },
+                "Bullish": {
+                  "f1": 0.45180722891566266,
+                  "precision": 0.5514705882352942,
+                  "recall": 0.3826530612244898,
+                  "support": 196
+                }
+              },
+              "sample_count": 364
+            },
+            "GOOGL": {
+              "balanced_accuracy": 0.5044889293296937,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  27
+                ],
+                [
+                  172,
+                  38
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.012011799961328506,
+              "macro_f1": 0.42140621905327785,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5664488017429193,
+                  "precision": 0.4304635761589404,
+                  "recall": 0.8280254777070064,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.27636363636363637,
+                  "precision": 0.5846153846153846,
+                  "recall": 0.18095238095238095,
+                  "support": 210
+                }
+              },
+              "sample_count": 367
+            },
+            "MSFT": {
+              "balanced_accuracy": 0.5098353293413174,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  111,
+                  56
+                ],
+                [
+                  129,
+                  71
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.010576399974524975,
+              "macro_f1": 0.48985265499026964,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5454545454545454,
+                  "precision": 0.4625,
+                  "recall": 0.6646706586826348,
+                  "support": 167
+                },
+                "Bullish": {
+                  "f1": 0.43425076452599387,
+                  "precision": 0.5590551181102362,
+                  "recall": 0.355,
+                  "support": 200
+                }
+              },
+              "sample_count": 367
+            },
+            "NVDA": {
+              "balanced_accuracy": 0.48201932161033734,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  86,
+                  71
+                ],
+                [
+                  122,
+                  87
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.010511399945244193,
+              "macro_f1": 0.47267365906461123,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4712328767123288,
+                  "precision": 0.41346153846153844,
+                  "recall": 0.5477707006369427,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.47411444141689374,
+                  "precision": 0.5506329113924051,
+                  "recall": 0.41626794258373206,
+                  "support": 209
+                }
+              },
+              "sample_count": 366
+            }
+          }
+        },
+        "model_type": "LogisticRegression",
+        "parameters": {
+          "C": 0.01,
+          "class_weight": "balanced"
+        }
+      },
+      "LogisticRegression_reduced": {
+        "feature_set": "reduced",
+        "features": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd"
+        ],
+        "fit": {
+          "effective_class_weights": {
+            "0": 1.081733198585144,
+            "1": 0.9297502714440825
+          },
+          "fit_seconds": 0.09460380021482706,
+          "rows": 8563,
+          "warnings": []
+        },
+        "fold_feature_scope": "all ten features; reduced-set ablation only on separate main validation",
+        "fold_macro_f1": [
+          0.5069998976837754,
+          0.5352513302388769,
+          0.4789233333662106
+        ],
+        "fold_std_macro_f1": 0.022995845366261054,
+        "metrics": {
+          "inference_seconds": 0.05840320000424981,
+          "overall": {
+            "balanced_accuracy": 0.5002538607996615,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                540,
+                275
+              ],
+              [
+                672,
+                343
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.47644641793835885,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.5328071040947213,
+                "precision": 0.44554455445544555,
+                "recall": 0.6625766871165644,
+                "support": 815
+              },
+              "Bullish": {
+                "f1": 0.4200857317819963,
+                "precision": 0.5550161812297735,
+                "recall": 0.33793103448275863,
+                "support": 1015
+              }
+            },
+            "sample_count": 1830
+          },
+          "per_stock": {
+            "AAPL": {
+              "balanced_accuracy": 0.4737650602409639,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  105,
+                  61
+                ],
+                [
+                  137,
+                  63
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.011196799809113145,
+              "macro_f1": 0.451797385620915,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5147058823529411,
+                  "precision": 0.43388429752066116,
+                  "recall": 0.6325301204819277,
+                  "support": 166
+                },
+                "Bullish": {
+                  "f1": 0.3888888888888889,
+                  "precision": 0.5080645161290323,
+                  "recall": 0.315,
+                  "support": 200
+                }
+              },
+              "sample_count": 366
+            },
+            "AMZN": {
+              "balanced_accuracy": 0.5017006802721088,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  112,
+                  56
+                ],
+                [
+                  130,
+                  66
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.009972600033506751,
+              "macro_f1": 0.48071790151863786,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5463414634146342,
+                  "precision": 0.4628099173553719,
+                  "recall": 0.6666666666666666,
+                  "support": 168
+                },
+                "Bullish": {
+                  "f1": 0.41509433962264153,
+                  "precision": 0.5409836065573771,
+                  "recall": 0.336734693877551,
+                  "support": 196
+                }
+              },
+              "sample_count": 364
+            },
+            "GOOGL": {
+              "balanced_accuracy": 0.5163633606308766,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  127,
+                  30
+                ],
+                [
+                  163,
+                  47
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.011200399836525321,
+              "macro_f1": 0.44787939729828746,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5682326621923938,
+                  "precision": 0.4379310344827586,
+                  "recall": 0.8089171974522293,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.32752613240418116,
+                  "precision": 0.6103896103896104,
+                  "recall": 0.22380952380952382,
+                  "support": 210
+                }
+              },
+              "sample_count": 367
+            },
+            "MSFT": {
+              "balanced_accuracy": 0.5258233532934131,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  113,
+                  54
+                ],
+                [
+                  125,
+                  75
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.009899300057440996,
+              "macro_f1": 0.5069758715148787,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5580246913580247,
+                  "precision": 0.47478991596638653,
+                  "recall": 0.6766467065868264,
+                  "support": 167
+                },
+                "Bullish": {
+                  "f1": 0.45592705167173253,
+                  "precision": 0.5813953488372093,
+                  "recall": 0.375,
+                  "support": 200
+                }
+              },
+              "sample_count": 367
+            },
+            "NVDA": {
+              "balanced_accuracy": 0.4844269039709871,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  83,
+                  74
+                ],
+                [
+                  117,
+                  92
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.012270399834960699,
+              "macro_f1": 0.4778263305322129,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4649859943977591,
+                  "precision": 0.415,
+                  "recall": 0.5286624203821656,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.49066666666666664,
+                  "precision": 0.5542168674698795,
+                  "recall": 0.44019138755980863,
+                  "support": 209
+                }
+              },
+              "sample_count": 366
+            }
+          }
+        },
+        "model_type": "LogisticRegression",
+        "parameters": {
+          "C": 0.01,
+          "class_weight": "balanced"
+        }
+      },
+      "RandomForest_full": {
+        "feature_set": "full",
+        "features": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd",
+          "bb_position"
+        ],
+        "fit": {
+          "effective_class_weights": {
+            "0": 1.081733198585144,
+            "1": 0.9297502714440825
+          },
+          "fit_seconds": 15.642223899951205,
+          "rows": 8563,
+          "warnings": []
+        },
+        "fold_feature_scope": "all ten features; reduced-set ablation only on separate main validation",
+        "fold_macro_f1": [
+          0.5155258292967915,
+          0.5266106436412223,
+          0.4947167359615796
+        ],
+        "fold_std_macro_f1": 0.013220828775339618,
+        "metrics": {
+          "inference_seconds": 0.575670100050047,
+          "overall": {
+            "balanced_accuracy": 0.4870017226268548,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                410,
+                405
+              ],
+              [
+                537,
+                478
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.48453417122271003,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.46538024971623154,
+                "precision": 0.43294614572333684,
+                "recall": 0.5030674846625767,
+                "support": 815
+              },
+              "Bullish": {
+                "f1": 0.5036880927291886,
+                "precision": 0.5413363533408834,
+                "recall": 0.470935960591133,
+                "support": 1015
+              }
+            },
+            "sample_count": 1830
+          },
+          "per_stock": {
+            "AAPL": {
+              "balanced_accuracy": 0.48936746987951807,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  72,
+                  94
+                ],
+                [
+                  91,
+                  109
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.1170667998958379,
+              "macro_f1": 0.48931644882228276,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4376899696048632,
+                  "precision": 0.44171779141104295,
+                  "recall": 0.43373493975903615,
+                  "support": 166
+                },
+                "Bullish": {
+                  "f1": 0.5409429280397022,
+                  "precision": 0.5369458128078818,
+                  "recall": 0.545,
+                  "support": 200
+                }
+              },
+              "sample_count": 366
+            },
+            "AMZN": {
+              "balanced_accuracy": 0.47406462585034015,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  77,
+                  91
+                ],
+                [
+                  100,
+                  96
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.11241329996846616,
+              "macro_f1": 0.47384114731146176,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4463768115942029,
+                  "precision": 0.4350282485875706,
+                  "recall": 0.4583333333333333,
+                  "support": 168
+                },
+                "Bullish": {
+                  "f1": 0.5013054830287206,
+                  "precision": 0.5133689839572193,
+                  "recall": 0.4897959183673469,
+                  "support": 196
+                }
+              },
+              "sample_count": 364
+            },
+            "GOOGL": {
+              "balanced_accuracy": 0.47929936305732485,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  72,
+                  85
+                ],
+                [
+                  105,
+                  105
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.11782709998078644,
+              "macro_f1": 0.4780688622754491,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4311377245508982,
+                  "precision": 0.4067796610169492,
+                  "recall": 0.4585987261146497,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.525,
+                  "precision": 0.5526315789473685,
+                  "recall": 0.5,
+                  "support": 210
+                }
+              },
+              "sample_count": 367
+            },
+            "MSFT": {
+              "balanced_accuracy": 0.49637724550898205,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  104,
+                  63
+                ],
+                [
+                  126,
+                  74
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.10704670008271933,
+              "macro_f1": 0.4815493052493105,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5239294710327456,
+                  "precision": 0.45217391304347826,
+                  "recall": 0.6227544910179641,
+                  "support": 167
+                },
+                "Bullish": {
+                  "f1": 0.4391691394658754,
+                  "precision": 0.5401459854014599,
+                  "recall": 0.37,
+                  "support": 200
+                }
+              },
+              "sample_count": 367
+            },
+            "NVDA": {
+              "balanced_accuracy": 0.4955810197177948,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  85,
+                  72
+                ],
+                [
+                  115,
+                  94
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.11704330006614327,
+              "macro_f1": 0.48876190476190473,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.47619047619047616,
+                  "precision": 0.425,
+                  "recall": 0.5414012738853503,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.5013333333333333,
+                  "precision": 0.5662650602409639,
+                  "recall": 0.44976076555023925,
+                  "support": 209
+                }
+              },
+              "sample_count": 366
+            }
+          }
+        },
+        "model_type": "RandomForest",
+        "parameters": {
+          "class_weight": "balanced",
+          "max_depth": null,
+          "max_features": 1.0,
+          "min_samples_leaf": 5,
+          "min_samples_split": 10,
+          "n_estimators": 200
+        }
+      },
+      "RandomForest_reduced": {
+        "feature_set": "reduced",
+        "features": [
+          "return_1d",
+          "price_range",
+          "volume_change",
+          "sma5_distance",
+          "sma20_distance",
+          "momentum_5d",
+          "volatility_10d",
+          "rsi14",
+          "macd"
+        ],
+        "fit": {
+          "effective_class_weights": {
+            "0": 1.081733198585144,
+            "1": 0.9297502714440825
+          },
+          "fit_seconds": 13.714825600152835,
+          "rows": 8563,
+          "warnings": []
+        },
+        "fold_feature_scope": "all ten features; reduced-set ablation only on separate main validation",
+        "fold_macro_f1": [
+          0.5155258292967915,
+          0.5266106436412223,
+          0.4947167359615796
+        ],
+        "fold_std_macro_f1": 0.013220828775339618,
+        "metrics": {
+          "inference_seconds": 0.548689299961552,
+          "overall": {
+            "balanced_accuracy": 0.48751246637855483,
+            "class_order": [
+              "Bearish (0)",
+              "Bullish (1)"
+            ],
+            "confusion_matrix": [
+              [
+                402,
+                413
+              ],
+              [
+                526,
+                489
+              ]
+            ],
+            "confusion_matrix_axes": "rows=true, columns=predicted",
+            "macro_f1": 0.48572290503395205,
+            "per_class": {
+              "Bearish": {
+                "f1": 0.4612736660929432,
+                "precision": 0.4331896551724138,
+                "recall": 0.49325153374233127,
+                "support": 815
+              },
+              "Bullish": {
+                "f1": 0.5101721439749609,
+                "precision": 0.5421286031042128,
+                "recall": 0.48177339901477834,
+                "support": 1015
+              }
+            },
+            "sample_count": 1830
+          },
+          "per_stock": {
+            "AAPL": {
+              "balanced_accuracy": 0.4803313253012048,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  69,
+                  97
+                ],
+                [
+                  91,
+                  109
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.1094282001722604,
+              "macro_f1": 0.4801293481217323,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4233128834355828,
+                  "precision": 0.43125,
+                  "recall": 0.41566265060240964,
+                  "support": 166
+                },
+                "Bullish": {
+                  "f1": 0.5369458128078818,
+                  "precision": 0.529126213592233,
+                  "recall": 0.545,
+                  "support": 200
+                }
+              },
+              "sample_count": 366
+            },
+            "AMZN": {
+              "balanced_accuracy": 0.5110544217687074,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  80,
+                  88
+                ],
+                [
+                  89,
+                  107
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.10134429996833205,
+              "macro_f1": 0.5110460130381659,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.47477744807121663,
+                  "precision": 0.47337278106508873,
+                  "recall": 0.47619047619047616,
+                  "support": 168
+                },
+                "Bullish": {
+                  "f1": 0.5473145780051151,
+                  "precision": 0.5487179487179488,
+                  "recall": 0.5459183673469388,
+                  "support": 196
+                }
+              },
+              "sample_count": 364
+            },
+            "GOOGL": {
+              "balanced_accuracy": 0.5039733090688505,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  79,
+                  78
+                ],
+                [
+                  104,
+                  106
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.11253859987482429,
+              "macro_f1": 0.5013884741713944,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.4647058823529412,
+                  "precision": 0.43169398907103823,
+                  "recall": 0.5031847133757962,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.5380710659898477,
+                  "precision": 0.5760869565217391,
+                  "recall": 0.5047619047619047,
+                  "support": 210
+                }
+              },
+              "sample_count": 367
+            },
+            "MSFT": {
+              "balanced_accuracy": 0.4814071856287425,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  99,
+                  68
+                ],
+                [
+                  126,
+                  74
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.1177958999760449,
+              "macro_f1": 0.4689252894140112,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.5051020408163265,
+                  "precision": 0.44,
+                  "recall": 0.592814371257485,
+                  "support": 167
+                },
+                "Bullish": {
+                  "f1": 0.4327485380116959,
+                  "precision": 0.5211267605633803,
+                  "recall": 0.37,
+                  "support": 200
+                }
+              },
+              "sample_count": 367
+            },
+            "NVDA": {
+              "balanced_accuracy": 0.46134154146222534,
+              "class_order": [
+                "Bearish (0)",
+                "Bullish (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  75,
+                  82
+                ],
+                [
+                  116,
+                  93
+                ]
+              ],
+              "confusion_matrix_axes": "rows=true, columns=predicted",
+              "inference_seconds": 0.10344640002585948,
+              "macro_f1": 0.45770474137931033,
+              "per_class": {
+                "Bearish": {
+                  "f1": 0.43103448275862066,
+                  "precision": 0.39267015706806285,
+                  "recall": 0.47770700636942676,
+                  "support": 157
+                },
+                "Bullish": {
+                  "f1": 0.484375,
+                  "precision": 0.5314285714285715,
+                  "recall": 0.4449760765550239,
+                  "support": 209
+                }
+              },
+              "sample_count": 366
+            }
+          }
+        },
+        "model_type": "RandomForest",
+        "parameters": {
+          "class_weight": "balanced",
+          "max_depth": null,
+          "max_features": 1.0,
+          "min_samples_leaf": 5,
+          "min_samples_split": 10,
+          "n_estimators": 200
+        }
+      }
+    },
+    "coverage": {
+      "feature_end": "2024-07-11",
+      "feature_start": "2023-01-25",
+      "per_stock_counts": {
+        "AAPL": 366,
+        "AMZN": 364,
+        "GOOGL": 367,
+        "MSFT": 367,
+        "NVDA": 366
+      },
+      "sample_count": 1830,
+      "target_end": "2024-07-12",
+      "target_start": "2023-01-26"
+    },
+    "eligible_rows": {
+      "count": 1830,
+      "sorted_row_ids_sha256": "993fe882929a03870344dfa668e8e148196f2bf927454d12f6bbf2fcc72e5454"
+    },
+    "secondary_review": {
+      "LogisticRegression": {
+        "balanced_accuracy": 0.5002538607996615,
+        "fold_std_macro_f1": 0.022995845366261054,
+        "per_class": {
+          "Bearish": {
+            "f1": 0.5328071040947213,
+            "precision": 0.44554455445544555,
+            "recall": 0.6625766871165644,
+            "support": 815
+          },
+          "Bullish": {
+            "f1": 0.4200857317819963,
+            "precision": 0.5550161812297735,
+            "recall": 0.33793103448275863,
+            "support": 1015
+          }
+        }
+      },
+      "RandomForest": {
+        "balanced_accuracy": 0.48751246637855483,
+        "fold_std_macro_f1": 0.013220828775339618,
+        "per_class": {
+          "Bearish": {
+            "f1": 0.4612736660929432,
+            "precision": 0.4331896551724138,
+            "recall": 0.49325153374233127,
+            "support": 815
+          },
+          "Bullish": {
+            "f1": 0.5101721439749609,
+            "precision": 0.5421286031042128,
+            "recall": 0.48177339901477834,
+            "support": 1015
+          }
+        }
+      }
+    },
+    "selected_candidate": "LogisticRegression_reduced",
+    "selection_rationale": "Validation Macro F1 LR=0.47644642, RF=0.48572291. Difference <=0.01: prefer simpler Logistic Regression. Balanced accuracy, Bearish/Bullish recall and fold standard deviations are recorded below for review. No minimum performance target was imposed."
+  },
+  "validation_rows": {
+    "count": 1830,
+    "sorted_row_ids_sha256": "993fe882929a03870344dfa668e8e148196f2bf927454d12f6bbf2fcc72e5454"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "browser_visual_verification": "not completed: browser access host unavailable",
+  "no_market_downloads": true,
+  "panel_text_contrast_ratios": {
+    "accent": 7.31,
+    "muted": 7.51,
+    "negative": 7.06,
+    "positive": 8.29,
+    "text": 15.65
+  },
+  "protected_pipeline_and_data_hashes_unchanged": true,
+  "real_saved_data_application_checks": {
+    "AAPL": {
+      "all_quick_periods": true,
+      "candlestick_and_volume": true,
+      "latest_date": "2026-10-28",
+      "saved_rows": 2721,
+      "single_session_custom_filter": true,
+      "status": "passed",
+      "summary_independent_of_chart_filter": true
+    },
+    "AMZN": {
+      "all_quick_periods": true,
+      "candlestick_and_volume": true,
+      "latest_date": "2026-10-28",
+      "saved_rows": 2721,
+      "single_session_custom_filter": true,
+      "status": "passed",
+      "summary_independent_of_chart_filter": true
+    },
+    "GOOGL": {
+      "all_quick_periods": true,
+      "candlestick_and_volume": true,
+      "latest_date": "2026-10-28",
+      "saved_rows": 2721,
+      "single_session_custom_filter": true,
+      "status": "passed",
+      "summary_independent_of_chart_filter": true
+    },
+    "MSFT": {
+      "all_quick_periods": true,
+      "candlestick_and_volume": true,
+      "latest_date": "2026-10-28",
+      "saved_rows": 2721,
+      "single_session_custom_filter": true,
+      "status": "passed",
+      "summary_independent_of_chart_filter": true
+    },
+    "NVDA": {
+      "all_quick_periods": true,
+      "candlestick_and_volume": true,
+      "latest_date": "2026-10-28",
+      "saved_rows": 2721,
+      "single_session_custom_filter": true,
+      "status": "passed",
+      "summary_independent_of_chart_filter": true
+    }
+  },
+  "status": "passed",
+  "verified_at_utc": "2026-10-29T17:23:14.083715+00:00",
+  "versions": {
+    "plotly": "7.1.0",
+    "streamlit": "1.66.1"
+  }
+}

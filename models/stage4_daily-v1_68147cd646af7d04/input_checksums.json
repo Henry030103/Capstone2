@@ -1,0 +1,530 @@
+{
+  "files": {
+    "class_distribution_audit.json": {
+      "path": "class_distribution_audit.json",
+      "sha256": "4a998abb1d54a9174ddc87130376a1ec1782161056d1dd274e70e593f0dd1717"
+    },
+    "eligible_labelled.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "eligible_labelled.parquet",
+      "rows": 12241,
+      "sha256": "9d2db571d7f00fdc354da93e6f121adddd7661f5884e87ae6ed722498d6abe75"
+    },
+    "excluded_rows.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "Context",
+        "Reason"
+      ],
+      "path": "excluded_rows.parquet",
+      "rows": 369,
+      "sha256": "f9a099306b03e883f120139a9624c7856f2c0e2784eb496d0b5551d4dbd69fd2"
+    },
+    "feature_definitions.json": {
+      "path": "feature_definitions.json",
+      "sha256": "93384dba35fa7aef86a4b806bcd164c44c5765c1b5191e089f1ac08f8ba91b65"
+    },
+    "features_full.parquet": {
+      "columns": [
+        "Date",
+        "Ticker",
+        "Open",
+        "High",
+        "Low",
+        "Close",
+        "Volume",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position",
+        "SMA5",
+        "SMA20",
+        "EMA12",
+        "EMA26",
+        "BBLower",
+        "BBUpper",
+        "SegmentId",
+        "HistoryCount",
+        "InputValid",
+        "Warmup",
+        "FeatureEligible",
+        "FeatureIssues",
+        "GapBefore",
+        "RowId"
+      ],
+      "path": "features_full.parquet",
+      "rows": 12570,
+      "sha256": "2f25e3815e71de0d9595a7dad04032ea8bf038a0901ca8bf0d6fdf6560008227"
+    },
+    "fold_manifest.json": {
+      "path": "fold_manifest.json",
+      "sha256": "7cb2d5fb8512d624be0047a86714667e7b963c07e6c2c0bd960adb1d739773e0"
+    },
+    "folds/fold_1/train.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_1/train.parquet",
+      "rows": 2135,
+      "sha256": "9dedd20ae9a41c481ddba4f596b6113cf9871e55fc02ebf6210750a7207f15bf"
+    },
+    "folds/fold_1/validation.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_1/validation.parquet",
+      "rows": 2141,
+      "sha256": "6ae5c5e76844416980d0120812e103f6548a40cd19fac5bf7224ab3b72251269"
+    },
+    "folds/fold_2/train.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_2/train.parquet",
+      "rows": 4281,
+      "sha256": "131825af0f2abdb22bb3a080b8693ded68fa067a71115f5f40d808c678ecd16e"
+    },
+    "folds/fold_2/validation.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_2/validation.parquet",
+      "rows": 2136,
+      "sha256": "00dda52ec0d6ef094efa177ff0b1dfc8bf58c356f9f3d3c6a461e47d78e1eb36"
+    },
+    "folds/fold_3/train.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_3/train.parquet",
+      "rows": 6422,
+      "sha256": "4e9380d3e6e88e9da5e45371cff2372ba9dc11cecc674f29411bbea9bdef9729"
+    },
+    "folds/fold_3/validation.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "folds/fold_3/validation.parquet",
+      "rows": 2136,
+      "sha256": "65de0c6de8159f7d654277f93fd4c60dde16197b327a72501fd36687080f6eb9"
+    },
+    "inference_eligible.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "HistoryCount",
+        "SegmentId",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "inference_eligible.parquet",
+      "rows": 12275,
+      "sha256": "d851a2a3db98662964da1b6b2cfd91638dfb8ddac74506deac14e7874030914c"
+    },
+    "labels_full.parquet": {
+      "columns": [
+        "RowId",
+        "Date",
+        "Ticker",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "LabelStatus"
+      ],
+      "path": "labels_full.parquet",
+      "rows": 12570,
+      "sha256": "b4d0de3c9b04ad7d89c4434ca2100b869b70bb967d3fab131b0bf0b4939f70ab"
+    },
+    "model_ready.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position",
+        "Partition"
+      ],
+      "path": "model_ready.parquet",
+      "rows": 12231,
+      "sha256": "6c263045a74b889d8340860d5428b6a98febff44c247335401deaa2c689e5804"
+    },
+    "partitions/test.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "partitions/test.parquet",
+      "rows": 1838,
+      "sha256": "cede81736b0e2c1541afe68bf38e8ee152cafb8ec5210e7e14fcd812933201ca"
+    },
+    "partitions/train.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "partitions/train.parquet",
+      "rows": 8563,
+      "sha256": "690eb48b244f8900c84ca504c13b1d6c548446638e6b1491ae86439b997427f2"
+    },
+    "partitions/validation.parquet": {
+      "columns": [
+        "RowId",
+        "Ticker",
+        "Date",
+        "TargetDate",
+        "CurrentClose",
+        "NextClose",
+        "Label",
+        "return_1d",
+        "price_range",
+        "volume_change",
+        "sma5_distance",
+        "sma20_distance",
+        "momentum_5d",
+        "volatility_10d",
+        "rsi14",
+        "macd",
+        "bb_position"
+      ],
+      "path": "partitions/validation.parquet",
+      "rows": 1830,
+      "sha256": "9d9f20c165e5cf0094189616c41279713083a0a81f1b538edccac25643a92d5e"
+    },
+    "preparation_report.json": {
+      "path": "preparation_report.json",
+      "sha256": "cb6faefe0d5fd627dd509231e7056b1812825bd757a3cfcc12b7112dd87c6865"
+    },
+    "split_manifest.json": {
+      "path": "split_manifest.json",
+      "sha256": "e60ee6e798d9235568eb6d926db439a0c9b548019a6334071ce31689ac08e31e"
+    }
+  },
+  "manifest": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+  "source": {
+    "adjustment_settings": {
+      "auto_adjust": true,
+      "back_adjust": false,
+      "repair": false,
+      "rounding": false,
+      "volume_interpretation": "Volume is exactly as returned by Yahoo Finance/yfinance. No manual adjustment is applied; Yahoo's own historical split conventions may affect returned volume. It is daily reported share volume, not USD."
+    },
+    "manifest_path": "C:\\Final Year Project\\Capstone 2\\data\\raw\\research_20261029T131113911416Z_274351db\\manifest.json",
+    "manifest_sha256": "30095791b280d6cb6c592066fffd8b1af58a9bfe6d82becca3203cfd99ab2d89",
+    "provider": "Yahoo Finance via yfinance",
+    "research_end_exclusive": "2026-01-01",
+    "research_start": "2016-01-01",
+    "snapshot_id": "research_20261029T131113911416Z_274351db",
+    "tickers": {
+      "AAPL": {
+        "first_date": "2016-01-04",
+        "last_date": "2025-12-31",
+        "path": "C:\\Final Year Project\\Capstone 2\\data\\processed\\research_20261029T131113911416Z_274351db\\AAPL.parquet",
+        "quality_status": "usable",
+        "rows": 2514,
+        "sha256": "7c346d1792d0ae037c37c0e673859d81a4572ef320ac381712c77570a1b44f65",
+        "source_files": {
+          "clean": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AAPL.parquet",
+            "sha256": "7c346d1792d0ae037c37c0e673859d81a4572ef320ac381712c77570a1b44f65"
+          },
+          "quality": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AAPL.quality.json",
+            "sha256": "04ae0bed57d40932b93c481315d67d32d1f3d3969038956061c662845e6e55ec"
+          },
+          "quarantine": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AAPL.quarantine.parquet",
+            "sha256": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495"
+          },
+          "raw": {
+            "path": "raw/research_20261029T131113911416Z_274351db/AAPL.parquet",
+            "sha256": "8f5c227a60a2ef722468e9a69b94017b53719bc4e2facb3b05991f486ba55892"
+          }
+        },
+        "warnings": []
+      },
+      "AMZN": {
+        "first_date": "2016-01-04",
+        "last_date": "2025-12-31",
+        "path": "C:\\Final Year Project\\Capstone 2\\data\\processed\\research_20261029T131113911416Z_274351db\\AMZN.parquet",
+        "quality_status": "usable",
+        "rows": 2514,
+        "sha256": "19baa0dbb29632b3c44b97ae8ff595cfc17351fbd5ef20dbb85f34d5a74c9556",
+        "source_files": {
+          "clean": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AMZN.parquet",
+            "sha256": "19baa0dbb29632b3c44b97ae8ff595cfc17351fbd5ef20dbb85f34d5a74c9556"
+          },
+          "quality": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AMZN.quality.json",
+            "sha256": "c4a5063ba4413bef698771c3f1f5ed8202eb3e1f4e656d4ed06b7b616a103386"
+          },
+          "quarantine": {
+            "path": "processed/research_20261029T131113911416Z_274351db/AMZN.quarantine.parquet",
+            "sha256": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495"
+          },
+          "raw": {
+            "path": "raw/research_20261029T131113911416Z_274351db/AMZN.parquet",
+            "sha256": "d4f595c7017a31bef4e43ae81bf6318c573d4d98faa97e2e619f4fa0bd016d5b"
+          }
+        },
+        "warnings": []
+      },
+      "GOOGL": {
+        "first_date": "2016-01-04",
+        "last_date": "2025-12-31",
+        "path": "C:\\Final Year Project\\Capstone 2\\data\\processed\\research_20261029T131113911416Z_274351db\\GOOGL.parquet",
+        "quality_status": "usable",
+        "rows": 2514,
+        "sha256": "c4524ac15813c9990c42897171af6edfe2073fbf89cd7a77138f1e92ddb78234",
+        "source_files": {
+          "clean": {
+            "path": "processed/research_20261029T131113911416Z_274351db/GOOGL.parquet",
+            "sha256": "c4524ac15813c9990c42897171af6edfe2073fbf89cd7a77138f1e92ddb78234"
+          },
+          "quality": {
+            "path": "processed/research_20261029T131113911416Z_274351db/GOOGL.quality.json",
+            "sha256": "f039260da4e498fe837b48232e8182020a972ed294e6d4909d318ca181a3e3e6"
+          },
+          "quarantine": {
+            "path": "processed/research_20261029T131113911416Z_274351db/GOOGL.quarantine.parquet",
+            "sha256": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495"
+          },
+          "raw": {
+            "path": "raw/research_20261029T131113911416Z_274351db/GOOGL.parquet",
+            "sha256": "c8be16547ddf0dcdacb7742e6b43a3c6db74e39311628ed53043e661065a4139"
+          }
+        },
+        "warnings": []
+      },
+      "MSFT": {
+        "first_date": "2016-01-04",
+        "last_date": "2025-12-31",
+        "path": "C:\\Final Year Project\\Capstone 2\\data\\processed\\research_20261029T131113911416Z_274351db\\MSFT.parquet",
+        "quality_status": "usable",
+        "rows": 2514,
+        "sha256": "8f91dbf318cf40cb047d0e3a40dece6a84a00e0e1868753188043f5fde92e73a",
+        "source_files": {
+          "clean": {
+            "path": "processed/research_20261029T131113911416Z_274351db/MSFT.parquet",
+            "sha256": "8f91dbf318cf40cb047d0e3a40dece6a84a00e0e1868753188043f5fde92e73a"
+          },
+          "quality": {
+            "path": "processed/research_20261029T131113911416Z_274351db/MSFT.quality.json",
+            "sha256": "065ea614c5ba358ce97d8a82b21e23348679101dc16eeb8f02af07523dcf5ae4"
+          },
+          "quarantine": {
+            "path": "processed/research_20261029T131113911416Z_274351db/MSFT.quarantine.parquet",
+            "sha256": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495"
+          },
+          "raw": {
+            "path": "raw/research_20261029T131113911416Z_274351db/MSFT.parquet",
+            "sha256": "7e265daa6d6721394b5b3ba3c48f6898aec935662ab606d3aca3577ba5f35f9e"
+          }
+        },
+        "warnings": []
+      },
+      "NVDA": {
+        "first_date": "2016-01-04",
+        "last_date": "2025-12-31",
+        "path": "C:\\Final Year Project\\Capstone 2\\data\\processed\\research_20261029T131113911416Z_274351db\\NVDA.parquet",
+        "quality_status": "usable",
+        "rows": 2514,
+        "sha256": "528dce6931c88159307842a3d045c83f084bbf84e6445d440e15f39a7b5d308d",
+        "source_files": {
+          "clean": {
+            "path": "processed/research_20261029T131113911416Z_274351db/NVDA.parquet",
+            "sha256": "528dce6931c88159307842a3d045c83f084bbf84e6445d440e15f39a7b5d308d"
+          },
+          "quality": {
+            "path": "processed/research_20261029T131113911416Z_274351db/NVDA.quality.json",
+            "sha256": "5f652c71ce61bc4efcaba022a8e53b11ccc302d573d2ddfab5a4854d82e1b127"
+          },
+          "quarantine": {
+            "path": "processed/research_20261029T131113911416Z_274351db/NVDA.quarantine.parquet",
+            "sha256": "8c0bb1f018322782151da70590a44e27621ed49d6e3b19d16fcc4f3395ffe495"
+          },
+          "raw": {
+            "path": "raw/research_20261029T131113911416Z_274351db/NVDA.parquet",
+            "sha256": "747596f3b51db7af5fd1aec5b6fdf96e54dd029ae4fab06aea158dba1c0edc0d"
+          }
+        },
+        "warnings": []
+      }
+    }
+  }
+}

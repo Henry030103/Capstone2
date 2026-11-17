@@ -1,0 +1,117 @@
+{
+  "AAPL": {
+    "label": 0,
+    "direction": "Bearish",
+    "probability": 0.5070917066222872,
+    "probabilities": {
+      "Bearish": 0.5070917066222872,
+      "Bullish": 0.4929082933777128
+    },
+    "ticker": "AAPL",
+    "input_date": "2026-10-28",
+    "target_date": "2026-10-29",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "monitoring_revision": "adf6399382215c181e4d17069c0f11d38b55082c7a4c82ce69b2873948ebcec5",
+    "generated_at_utc": "2026-10-30T06:12:34.533346+00:00",
+    "generated_at_local": "2026-10-30T14:12:34.533346+08:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "status": "historical",
+    "freshness": "Historical / outdated",
+    "latest_completed_session": "2026-10-29",
+    "is_stale": true,
+    "is_expired": true
+  },
+  "MSFT": {
+    "label": 0,
+    "direction": "Bearish",
+    "probability": 0.5075714628874674,
+    "probabilities": {
+      "Bearish": 0.5075714628874674,
+      "Bullish": 0.49242853711253265
+    },
+    "ticker": "MSFT",
+    "input_date": "2026-10-28",
+    "target_date": "2026-10-29",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "monitoring_revision": "86404a20847e3eaf5bdb2db3bd04ab966cb677048df4026164c6ab806bc6256d",
+    "generated_at_utc": "2026-10-30T06:12:42.369523+00:00",
+    "generated_at_local": "2026-10-30T14:12:42.369523+08:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "status": "historical",
+    "freshness": "Historical / outdated",
+    "latest_completed_session": "2026-10-29",
+    "is_stale": true,
+    "is_expired": true
+  },
+  "AMZN": {
+    "label": 1,
+    "direction": "Bullish",
+    "probability": 0.503928743606348,
+    "probabilities": {
+      "Bearish": 0.496071256393652,
+      "Bullish": 0.503928743606348
+    },
+    "ticker": "AMZN",
+    "input_date": "2026-10-28",
+    "target_date": "2026-10-29",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "monitoring_revision": "07267239857769aae6ebfded5107436b708d2dd7c4f1e62982d2c8cf093b8f47",
+    "generated_at_utc": "2026-10-30T06:12:50.858374+00:00",
+    "generated_at_local": "2026-10-30T14:12:50.858374+08:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "status": "historical",
+    "freshness": "Historical / outdated",
+    "latest_completed_session": "2026-10-29",
+    "is_stale": true,
+    "is_expired": true
+  },
+  "GOOGL": {
+    "label": 1,
+    "direction": "Bullish",
+    "probability": 0.5360412676852698,
+    "probabilities": {
+      "Bearish": 0.46395873231473017,
+      "Bullish": 0.5360412676852698
+    },
+    "ticker": "GOOGL",
+    "input_date": "2026-10-28",
+    "target_date": "2026-10-29",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "monitoring_revision": "d1fc3150824515b72f13cf8d026306a26a984aa901f39d3def6b4d701df6b041",
+    "generated_at_utc": "2026-10-30T06:12:59.635690+00:00",
+    "generated_at_local": "2026-10-30T14:12:59.635690+08:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "status": "historical",
+    "freshness": "Historical / outdated",
+    "latest_completed_session": "2026-10-29",
+    "is_stale": true,
+    "is_expired": true
+  },
+  "NVDA": {
+    "label": 1,
+    "direction": "Bullish",
+    "probability": 0.5342210641402028,
+    "probabilities": {
+      "Bearish": 0.46577893585979724,
+      "Bullish": 0.5342210641402028
+    },
+    "ticker": "NVDA",
+    "input_date": "2026-10-28",
+    "target_date": "2026-10-29",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "monitoring_revision": "fe6553b61da8528802f9e99f3acc6569668535044e856e24d949e9a22ae540dd",
+    "generated_at_utc": "2026-10-30T06:13:07.902354+00:00",
+    "generated_at_local": "2026-10-30T14:13:07.902354+08:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "status": "historical",
+    "freshness": "Historical / outdated",
+    "latest_completed_session": "2026-10-29",
+    "is_stale": true,
+    "is_expired": true
+  }
+}

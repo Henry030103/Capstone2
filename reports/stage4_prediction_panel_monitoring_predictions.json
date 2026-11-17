@@ -1,0 +1,117 @@
+{
+  "AAPL": {
+    "direction": "Bearish",
+    "freshness": "Up to date - completed daily data",
+    "generated_at_local": "2026-10-30T16:54:24.187715+08:00",
+    "generated_at_utc": "2026-10-30T08:54:24.187715+00:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "input_date": "2026-10-29",
+    "is_expired": false,
+    "is_stale": false,
+    "label": 0,
+    "latest_completed_session": "2026-10-29",
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "monitoring_revision": "19653c5c4b90ee1d032da6b2d662280d1392fb4e66774b47f9d0a51ac6620134",
+    "probabilities": {
+      "Bearish": 0.517790471970434,
+      "Bullish": 0.48220952802956596
+    },
+    "probability": 0.517790471970434,
+    "status": "available",
+    "target_date": "2026-10-30",
+    "ticker": "AAPL"
+  },
+  "AMZN": {
+    "direction": "Bullish",
+    "freshness": "Historical / outdated",
+    "generated_at_local": "2026-10-30T16:54:45.454696+08:00",
+    "generated_at_utc": "2026-10-30T08:54:45.454696+00:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "input_date": "2026-10-28",
+    "is_expired": true,
+    "is_stale": true,
+    "label": 1,
+    "latest_completed_session": "2026-10-29",
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "monitoring_revision": "07267239857769aae6ebfded5107436b708d2dd7c4f1e62982d2c8cf093b8f47",
+    "probabilities": {
+      "Bearish": 0.496071256393652,
+      "Bullish": 0.503928743606348
+    },
+    "probability": 0.503928743606348,
+    "status": "historical",
+    "target_date": "2026-10-29",
+    "ticker": "AMZN"
+  },
+  "GOOGL": {
+    "direction": "Bullish",
+    "freshness": "Historical / outdated",
+    "generated_at_local": "2026-10-30T16:54:55.788759+08:00",
+    "generated_at_utc": "2026-10-30T08:54:55.788759+00:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "input_date": "2026-10-28",
+    "is_expired": true,
+    "is_stale": true,
+    "label": 1,
+    "latest_completed_session": "2026-10-29",
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "monitoring_revision": "d1fc3150824515b72f13cf8d026306a26a984aa901f39d3def6b4d701df6b041",
+    "probabilities": {
+      "Bearish": 0.46395873231473017,
+      "Bullish": 0.5360412676852698
+    },
+    "probability": 0.5360412676852698,
+    "status": "historical",
+    "target_date": "2026-10-29",
+    "ticker": "GOOGL"
+  },
+  "MSFT": {
+    "direction": "Bearish",
+    "freshness": "Historical / outdated",
+    "generated_at_local": "2026-10-30T16:54:35.653881+08:00",
+    "generated_at_utc": "2026-10-30T08:54:35.653881+00:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "input_date": "2026-10-28",
+    "is_expired": true,
+    "is_stale": true,
+    "label": 0,
+    "latest_completed_session": "2026-10-29",
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "monitoring_revision": "86404a20847e3eaf5bdb2db3bd04ab966cb677048df4026164c6ab806bc6256d",
+    "probabilities": {
+      "Bearish": 0.5075714628874674,
+      "Bullish": 0.49242853711253265
+    },
+    "probability": 0.5075714628874674,
+    "status": "historical",
+    "target_date": "2026-10-29",
+    "ticker": "MSFT"
+  },
+  "NVDA": {
+    "direction": "Bullish",
+    "freshness": "Historical / outdated",
+    "generated_at_local": "2026-10-30T16:55:05.005916+08:00",
+    "generated_at_utc": "2026-10-30T08:55:05.005916+00:00",
+    "generation_timezone": "Asia/Kuala_Lumpur",
+    "input_date": "2026-10-28",
+    "is_expired": true,
+    "is_stale": true,
+    "label": 1,
+    "latest_completed_session": "2026-10-29",
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "monitoring_revision": "fe6553b61da8528802f9e99f3acc6569668535044e856e24d949e9a22ae540dd",
+    "probabilities": {
+      "Bearish": 0.46577893585979724,
+      "Bullish": 0.5342210641402028
+    },
+    "probability": 0.5342210641402028,
+    "status": "historical",
+    "target_date": "2026-10-29",
+    "ticker": "NVDA"
+  }
+}

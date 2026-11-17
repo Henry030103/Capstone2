@@ -1,0 +1,12 @@
+{
+  "actual_final_evaluations": 1,
+  "browser_visual_verification": "Not completed: browser access host unavailable; native computer-use app approval timed out.",
+  "compileall": "passed",
+  "final_evaluation_sha256": "0673e293a2889ff42bf5c4ffaaf0892aee97948b26a11784f7cc475a3570b506",
+  "final_guard_status": "complete",
+  "ordinary_develop": "rejected before training: final evaluation reserved/completed",
+  "pip_check": "No broken requirements found",
+  "repeated_final_evaluate": "rejected before test access: final evaluation already reserved/completed",
+  "selection_sha256_matches_lock": true,
+  "verified_at_utc": "2026-10-30T06:14:41.100995+00:00"
+}

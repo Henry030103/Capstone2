@@ -1,0 +1,95 @@
+{
+  "verified_at_utc": "2026-10-30T08:54:30.130477+00:00",
+  "url": "http://127.0.0.1:8501",
+  "transport": "Live running server WebSocket binary protobuf session",
+  "visual_browser_verification": false,
+  "training_or_final_evaluation_invoked": false,
+  "refresh_requested": false,
+  "per_stock": {},
+  "initial_live_session": {
+    "session_script": "C:\\Final Year Project\\Capstone 2\\app.py",
+    "script_finished": 0,
+    "runtime_seconds": 1.9901602000463754,
+    "headings": [
+      {
+        "path": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Apple \u00b7 AAPL"
+      },
+      {
+        "path": [
+          0,
+          5,
+          2,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Historical data"
+      },
+      {
+        "path": [
+          0,
+          5,
+          3,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "Data quality"
+      },
+      {
+        "path": [
+          0,
+          5,
+          4,
+          0
+        ],
+        "delta_type": "new_element",
+        "type": "heading",
+        "text": "About the project"
+      }
+    ],
+    "alerts": [
+      {
+        "path": [
+          0,
+          5,
+          4,
+          4
+        ],
+        "delta_type": "new_element",
+        "type": "alert",
+        "text": "Stage 3 prepares ten technical features, historical labels, and chronological research partitions. Decision support cannot guarantee market outcomes. Trained models, predictions, intraday monitoring, SHAP, database-backed history, and AI assistance are future work."
+      }
+    ],
+    "exceptions": [],
+    "types": [
+      "alert",
+      "button",
+      "column",
+      "dataframe",
+      "expandable",
+      "flex_container",
+      "heading",
+      "html",
+      "json",
+      "markdown",
+      "metric",
+      "plotly_chart",
+      "radio",
+      "selectbox",
+      "tab",
+      "tab_container"
+    ]
+  },
+  "status": "failed",
+  "error": "StopIteration()",
+  "finished_at_utc": "2026-10-30T08:54:32.138507+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "compileall": "passed",
+  "current_inference_and_application_report": "reports/stage4_resume_application_verification.json",
+  "documentation_local_links": "all resolved",
+  "documentation_sha256": {
+    "README.md": "fce337ab6bca938a231da46c00b1cc53efd0f7eee42db08081a8904adc3a5adb",
+    "docs/development-roadmap.md": "cde1ecfafa1630b39fd73415ecfbe005afb9f035c72c530033d2ddfc0b68f7a9",
+    "docs/stage4-methodology.md": "4799076c989fd09540fd605619c82e2539699eeca4b248a2379c5f0cd49a41ec",
+    "docs/stage4-results.md": "0fea95c105ae019e461559e734c093dfe96519c670d8cb278558507b84b6a028",
+    "requirements.txt": "ac7636d91f4e09f39b132493e355e2e4d26be8fe063b561a15d3f28709e0fb3a"
+  },
+  "http_status": {
+    "/": 200,
+    "/_stcore/health": 200
+  },
+  "integrity_report": "reports/stage4_resume_verification.json",
+  "pip_check": "No broken requirements found",
+  "scope": "Stage 4 documentation and non-training software handover only",
+  "training_or_final_evaluation_invoked": false,
+  "url": "http://127.0.0.1:8501",
+  "verified_at_utc": "2026-10-30T08:28:24.892804+00:00",
+  "visual_browser_verification": "Not completed; manual checklist in docs/stage4-results.md"
+}

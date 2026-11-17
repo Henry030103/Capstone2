@@ -1,0 +1,501 @@
+{
+  "folds": [
+    {
+      "files": {
+        "train": "folds/fold_1/train.parquet",
+        "validation": "folds/fold_1/validation.parquet"
+      },
+      "fold": 1,
+      "train": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 430,
+        "end_date": "2017-12-08",
+        "exclusion_reasons": {
+          "target_crosses_fold_train_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 429,
+            "rows_before_boundary_exclusion": 430
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 421,
+            "rows_before_boundary_exclusion": 422
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 429,
+            "rows_before_boundary_exclusion": 430
+          }
+        },
+        "retained_feature_end": "2017-12-07",
+        "retained_feature_start": "2016-03-30",
+        "retained_target_end": "2017-12-08",
+        "retained_target_start": "2016-03-31",
+        "rows_after_boundary_exclusion": 2135,
+        "rows_before_boundary_exclusion": 2140,
+        "start_date": "2016-03-30"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 430,
+        "end_date": "2019-08-27",
+        "exclusion_reasons": {
+          "target_crosses_fold_validation_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 429,
+            "rows_before_boundary_exclusion": 430
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 429,
+            "rows_before_boundary_exclusion": 430
+          }
+        },
+        "retained_feature_end": "2019-08-26",
+        "retained_feature_start": "2017-12-11",
+        "retained_target_end": "2019-08-27",
+        "retained_target_start": "2017-12-12",
+        "rows_after_boundary_exclusion": 2141,
+        "rows_before_boundary_exclusion": 2146,
+        "start_date": "2017-12-11"
+      }
+    },
+    {
+      "files": {
+        "train": "folds/fold_2/train.parquet",
+        "validation": "folds/fold_2/validation.parquet"
+      },
+      "fold": 2,
+      "train": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 860,
+        "end_date": "2019-08-27",
+        "exclusion_reasons": {
+          "target_crosses_fold_train_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 857,
+            "rows_before_boundary_exclusion": 858
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 858,
+            "rows_before_boundary_exclusion": 859
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 858,
+            "rows_before_boundary_exclusion": 859
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 849,
+            "rows_before_boundary_exclusion": 850
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 859,
+            "rows_before_boundary_exclusion": 860
+          }
+        },
+        "retained_feature_end": "2019-08-26",
+        "retained_feature_start": "2016-03-30",
+        "retained_target_end": "2019-08-27",
+        "retained_target_start": "2016-03-31",
+        "rows_after_boundary_exclusion": 4281,
+        "rows_before_boundary_exclusion": 4286,
+        "start_date": "2016-03-30"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 429,
+        "end_date": "2021-05-11",
+        "exclusion_reasons": {
+          "target_crosses_fold_validation_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 426,
+            "rows_before_boundary_exclusion": 427
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          }
+        },
+        "retained_feature_end": "2021-05-10",
+        "retained_feature_start": "2019-08-28",
+        "retained_target_end": "2021-05-11",
+        "retained_target_start": "2019-08-29",
+        "rows_after_boundary_exclusion": 2136,
+        "rows_before_boundary_exclusion": 2141,
+        "start_date": "2019-08-28"
+      }
+    },
+    {
+      "files": {
+        "train": "folds/fold_3/train.parquet",
+        "validation": "folds/fold_3/validation.parquet"
+      },
+      "fold": 3,
+      "train": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 1289,
+        "end_date": "2021-05-11",
+        "exclusion_reasons": {
+          "target_crosses_fold_train_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 1285,
+            "rows_before_boundary_exclusion": 1286
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 1287,
+            "rows_before_boundary_exclusion": 1288
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 1287,
+            "rows_before_boundary_exclusion": 1288
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 1276,
+            "rows_before_boundary_exclusion": 1277
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 1287,
+            "rows_before_boundary_exclusion": 1288
+          }
+        },
+        "retained_feature_end": "2021-05-10",
+        "retained_feature_start": "2016-03-30",
+        "retained_target_end": "2021-05-11",
+        "retained_target_start": "2016-03-31",
+        "rows_after_boundary_exclusion": 6422,
+        "rows_before_boundary_exclusion": 6427,
+        "start_date": "2016-03-30"
+      },
+      "validation": {
+        "boundary_exclusions": 5,
+        "eligible_unique_date_count": 429,
+        "end_date": "2023-01-24",
+        "exclusion_reasons": {
+          "target_crosses_fold_validation_boundary": 5
+        },
+        "per_ticker": {
+          "AAPL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          },
+          "AMZN": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 428,
+            "rows_before_boundary_exclusion": 429
+          },
+          "GOOGL": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          },
+          "MSFT": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          },
+          "NVDA": {
+            "boundary_exclusions": 1,
+            "rows_after_boundary_exclusion": 427,
+            "rows_before_boundary_exclusion": 428
+          }
+        },
+        "retained_feature_end": "2023-01-23",
+        "retained_feature_start": "2021-05-12",
+        "retained_target_end": "2023-01-24",
+        "retained_target_start": "2021-05-13",
+        "rows_after_boundary_exclusion": 2136,
+        "rows_before_boundary_exclusion": 2141,
+        "start_date": "2021-05-12"
+      }
+    }
+  ],
+  "input_snapshot": "research_20261029T131113911416Z_274351db",
+  "manifest_sha256": "ae47e0aeb9df21c1bb3089c64868b392dd045460f53e2a68c12093f153c48ce1",
+  "output_directory": "C:\\Final Year Project\\Capstone 2\\data\\research_derived\\stage3_daily-ten-v1_56df41c9f9659bac",
+  "partitions": {
+    "test": {
+      "boundary_exclusions": 0,
+      "eligible_unique_date_count": 369,
+      "end_date": "2025-12-31",
+      "exclusion_reasons": {},
+      "per_ticker": {
+        "AAPL": {
+          "boundary_exclusions": 0,
+          "rows_after_boundary_exclusion": 367,
+          "rows_before_boundary_exclusion": 367
+        },
+        "AMZN": {
+          "boundary_exclusions": 0,
+          "rows_after_boundary_exclusion": 368,
+          "rows_before_boundary_exclusion": 368
+        },
+        "GOOGL": {
+          "boundary_exclusions": 0,
+          "rows_after_boundary_exclusion": 367,
+          "rows_before_boundary_exclusion": 367
+        },
+        "MSFT": {
+          "boundary_exclusions": 0,
+          "rows_after_boundary_exclusion": 368,
+          "rows_before_boundary_exclusion": 368
+        },
+        "NVDA": {
+          "boundary_exclusions": 0,
+          "rows_after_boundary_exclusion": 368,
+          "rows_before_boundary_exclusion": 368
+        }
+      },
+      "retained_feature_end": "2025-12-30",
+      "retained_feature_start": "2024-07-15",
+      "retained_target_end": "2025-12-31",
+      "retained_target_start": "2024-07-16",
+      "rows_after_boundary_exclusion": 1838,
+      "rows_before_boundary_exclusion": 1838,
+      "start_date": "2024-07-15"
+    },
+    "train": {
+      "boundary_exclusions": 5,
+      "eligible_unique_date_count": 1718,
+      "end_date": "2023-01-24",
+      "exclusion_reasons": {
+        "target_crosses_partition_boundary": 5
+      },
+      "per_ticker": {
+        "AAPL": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 1713,
+          "rows_before_boundary_exclusion": 1714
+        },
+        "AMZN": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 1716,
+          "rows_before_boundary_exclusion": 1717
+        },
+        "GOOGL": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 1715,
+          "rows_before_boundary_exclusion": 1716
+        },
+        "MSFT": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 1704,
+          "rows_before_boundary_exclusion": 1705
+        },
+        "NVDA": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 1715,
+          "rows_before_boundary_exclusion": 1716
+        }
+      },
+      "retained_feature_end": "2023-01-23",
+      "retained_feature_start": "2016-03-30",
+      "retained_target_end": "2023-01-24",
+      "retained_target_start": "2016-03-31",
+      "rows_after_boundary_exclusion": 8563,
+      "rows_before_boundary_exclusion": 8568,
+      "start_date": "2016-03-30"
+    },
+    "validation": {
+      "boundary_exclusions": 5,
+      "eligible_unique_date_count": 368,
+      "end_date": "2024-07-12",
+      "exclusion_reasons": {
+        "target_crosses_partition_boundary": 5
+      },
+      "per_ticker": {
+        "AAPL": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 366,
+          "rows_before_boundary_exclusion": 367
+        },
+        "AMZN": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 364,
+          "rows_before_boundary_exclusion": 365
+        },
+        "GOOGL": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 367,
+          "rows_before_boundary_exclusion": 368
+        },
+        "MSFT": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 367,
+          "rows_before_boundary_exclusion": 368
+        },
+        "NVDA": {
+          "boundary_exclusions": 1,
+          "rows_after_boundary_exclusion": 366,
+          "rows_before_boundary_exclusion": 367
+        }
+      },
+      "retained_feature_end": "2024-07-11",
+      "retained_feature_start": "2023-01-25",
+      "retained_target_end": "2024-07-12",
+      "retained_target_start": "2023-01-26",
+      "rows_after_boundary_exclusion": 1830,
+      "rows_before_boundary_exclusion": 1835,
+      "start_date": "2023-01-25"
+    }
+  },
+  "per_ticker": {
+    "AAPL": {
+      "boundary_excluded_rows": 2,
+      "eligible_equal_close_rows": 6,
+      "eligible_labelled_before_boundaries": 2448,
+      "eligible_rows_without_label": 7,
+      "equal_close_percentage_all_history": 0.2386634844868735,
+      "equal_close_rows_all_history": 6,
+      "excluded_from_model_rows": 68,
+      "feature_eligible_rows": 2455,
+      "final_model_rows": 2446,
+      "gap_restarts": 0,
+      "invalid_input_rows": 0,
+      "last_observation_feature_eligible": true,
+      "last_observation_label_status": "final_without_target",
+      "numerically_unavailable_rows": 25,
+      "original_rows": 2514,
+      "warmup_rows": 59
+    },
+    "AMZN": {
+      "boundary_excluded_rows": 2,
+      "eligible_equal_close_rows": 4,
+      "eligible_labelled_before_boundaries": 2450,
+      "eligible_rows_without_label": 5,
+      "equal_close_percentage_all_history": 0.15910898965791567,
+      "equal_close_rows_all_history": 4,
+      "excluded_from_model_rows": 66,
+      "feature_eligible_rows": 2455,
+      "final_model_rows": 2448,
+      "gap_restarts": 0,
+      "invalid_input_rows": 0,
+      "last_observation_feature_eligible": true,
+      "last_observation_label_status": "final_without_target",
+      "numerically_unavailable_rows": 25,
+      "original_rows": 2514,
+      "warmup_rows": 59
+    },
+    "GOOGL": {
+      "boundary_excluded_rows": 2,
+      "eligible_equal_close_rows": 3,
+      "eligible_labelled_before_boundaries": 2451,
+      "eligible_rows_without_label": 4,
+      "equal_close_percentage_all_history": 0.11933174224343675,
+      "equal_close_rows_all_history": 3,
+      "excluded_from_model_rows": 65,
+      "feature_eligible_rows": 2455,
+      "final_model_rows": 2449,
+      "gap_restarts": 0,
+      "invalid_input_rows": 0,
+      "last_observation_feature_eligible": true,
+      "last_observation_label_status": "final_without_target",
+      "numerically_unavailable_rows": 25,
+      "original_rows": 2514,
+      "warmup_rows": 59
+    },
+    "MSFT": {
+      "boundary_excluded_rows": 2,
+      "eligible_equal_close_rows": 13,
+      "eligible_labelled_before_boundaries": 2441,
+      "eligible_rows_without_label": 14,
+      "equal_close_percentage_all_history": 0.5171042163882259,
+      "equal_close_rows_all_history": 13,
+      "excluded_from_model_rows": 75,
+      "feature_eligible_rows": 2455,
+      "final_model_rows": 2439,
+      "gap_restarts": 0,
+      "invalid_input_rows": 0,
+      "last_observation_feature_eligible": true,
+      "last_observation_label_status": "final_without_target",
+      "numerically_unavailable_rows": 25,
+      "original_rows": 2514,
+      "warmup_rows": 59
+    },
+    "NVDA": {
+      "boundary_excluded_rows": 2,
+      "eligible_equal_close_rows": 3,
+      "eligible_labelled_before_boundaries": 2451,
+      "eligible_rows_without_label": 4,
+      "equal_close_percentage_all_history": 0.11933174224343675,
+      "equal_close_rows_all_history": 3,
+      "excluded_from_model_rows": 65,
+      "feature_eligible_rows": 2455,
+      "final_model_rows": 2449,
+      "gap_restarts": 0,
+      "invalid_input_rows": 0,
+      "last_observation_feature_eligible": true,
+      "last_observation_label_status": "final_without_target",
+      "numerically_unavailable_rows": 25,
+      "original_rows": 2514,
+      "warmup_rows": 59
+    }
+  },
+  "reproducibility_verified": true,
+  "run_id": "stage3_daily-ten-v1_56df41c9f9659bac",
+  "status": "prepared"
+}

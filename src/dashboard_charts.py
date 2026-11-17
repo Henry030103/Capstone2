@@ -1,0 +1,148 @@
+"""Reusable dark Plotly views of saved, adjusted daily OHLCV observations.
+
+The combined figure links price and volume x-axes so zoom/pan applies to both.
+API references: https://plotly.com/python/subplots/ and
+https://plotly.com/python/reference/candlestick/ (Plotly 7.1).
+"""
+
+from __future__ import annotations
+
+from html import escape
+
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+from src.dashboard_theme import PALETTE
+
+
+def _chart_history(frame: pd.DataFrame, ticker: str) -> pd.DataFrame:
+    required = {"Date", "Open", "High", "Low", "Close", "Volume"}
+    if not isinstance(frame, pd.DataFrame) or frame.empty:
+        raise ValueError("No saved observations are available for this chart period.")
+    if not required.issubset(frame.columns):
+        raise ValueError("The chart data lacks the required adjusted OHLCV columns.")
+    if "Ticker" in frame and (frame["Ticker"].isna().any() or not frame["Ticker"].eq(ticker).all()):
+        raise ValueError("The chart data does not belong to the selected stock.")
+    history = frame.copy()
+    history["Date"] = pd.to_datetime(history["Date"], errors="raise")
+    if history["Date"].isna().any():
+        raise ValueError("The chart data contains a missing trading date.")
+    return history.sort_values("Date", kind="stable").reset_index(drop=True)
+
+
+def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
+    return go.Scatter(
+        x=frame["Date"], y=frame["Close"], mode="lines",
+        name=f"{ticker} adjusted close", line=dict(color=PALETTE["accent"], width=2),
+        connectgaps=False, customdata=frame[["Volume"]].to_numpy(),
+        hovertemplate=(
+            f"<b>{escape(ticker)}</b> · %{{x|%Y-%m-%d}}"
+            "<br>Adjusted close: $%{y:,.4f} USD"
+            "<br>Reported volume: %{customdata[0]:,.0f} shares<extra></extra>"
+        ),
+    )
+
+
+def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
+    hover = []
+    for row in frame.itertuples(index=False):
+        body = float(row.Close) - float(row.Open)
+        direction = "above open" if body > 0 else "below open" if body < 0 else "unchanged from open"
+        hover.append(
+            f"<b>{escape(ticker)}</b> · {pd.Timestamp(row.Date).strftime('%Y-%m-%d')}"
+            f"<br>Adjusted open: ${row.Open:,.4f} USD"
+            f"<br>Adjusted high: ${row.High:,.4f} USD"
+            f"<br>Adjusted low: ${row.Low:,.4f} USD"
+            f"<br>Adjusted close: ${row.Close:,.4f} USD"
+            f"<br>Close vs open: {body:+,.4f} USD ({direction})"
+            f"<br>Reported volume: {row.Volume:,.0f} shares"
+        )
+    return go.Candlestick(
+        x=frame["Date"], open=frame["Open"], high=frame["High"],
+        low=frame["Low"], close=frame["Close"], name=f"{ticker} adjusted OHLC",
+        increasing=dict(line=dict(color=PALETTE["positive"], width=1), fillcolor=PALETTE["positive"]),
+        decreasing=dict(line=dict(color=PALETTE["negative"], width=1), fillcolor=PALETTE["negative"]),
+        hovertext=hover, hoverinfo="text", whiskerwidth=0.4,
+    )
+
+
+def _volume_trace(frame: pd.DataFrame, ticker: str) -> go.Bar:
+    return go.Bar(
+        x=frame["Date"], y=frame["Volume"], name=f"{ticker} reported volume",
+        marker=dict(color=PALETTE["accent"], opacity=0.5, line=dict(width=0)),
+        hovertemplate=(
+            f"<b>{escape(ticker)}</b> · %{{x|%Y-%m-%d}}"
+            "<br>Provider-reported volume: %{y:,.0f} shares<extra></extra>"
+        ),
+    )
+
+
+def _style_figure(figure: go.Figure, frame: pd.DataFrame, ticker: str, *, height: int) -> go.Figure:
+    first, last = pd.Timestamp(frame["Date"].min()), pd.Timestamp(frame["Date"].max())
+    # Half a day of padding keeps endpoint candles and single-session views visible.
+    bounds = [first - pd.Timedelta(hours=12), last + pd.Timedelta(hours=12)]
+    figure.update_layout(
+        template="plotly_dark", paper_bgcolor=PALETTE["chart"], plot_bgcolor=PALETTE["chart"],
+        font=dict(family="Arial, sans-serif", size=12, color=PALETTE["text"]),
+        height=height, margin=dict(l=12, r=16, t=40, b=35),
+        showlegend=False, hovermode="x", dragmode="zoom",
+        hoverlabel=dict(bgcolor=PALETTE["panel"], bordercolor=PALETTE["border"],
+                        font=dict(color=PALETTE["text"], size=12), align="left"),
+        modebar=dict(bgcolor=PALETTE["chart"], color=PALETTE["muted"], activecolor=PALETTE["accent"]),
+        uirevision=f"{ticker}:{first.date().isoformat()}:{last.date().isoformat()}",
+        bargap=0.18,
+    )
+    figure.update_xaxes(
+        type="date", range=bounds, rangeslider_visible=False, showgrid=False,
+        zeroline=False, showline=True, linecolor=PALETTE["border"],
+        tickfont=dict(color=PALETTE["muted"]), ticks="outside", tickcolor=PALETTE["border"],
+        tickformat="%d %b\n%Y", nticks=7, automargin=True,
+        showspikes=True, spikecolor=PALETTE["muted"], spikethickness=1, spikedash="dot",
+    )
+    figure.update_yaxes(
+        side="right", gridcolor=PALETTE["border"], gridwidth=0.5,
+        zeroline=False, showline=False, tickfont=dict(color=PALETTE["muted"]),
+        title_font=dict(color=PALETTE["muted"], size=12), nticks=5, automargin=True,
+    )
+    return figure
+
+
+def market_figure(frame: pd.DataFrame, ticker: str, view: str = "Line") -> go.Figure:
+    """One synchronized adjusted-price/volume figure for the selected period."""
+    if view not in {"Line", "Candlestick"}:
+        raise ValueError("Choose Line or Candlestick for the chart view.")
+    history = _chart_history(frame, ticker)
+    figure = make_subplots(rows=2, cols=1, shared_xaxes=True,
+                          vertical_spacing=0.055, row_heights=[0.77, 0.23])
+    figure.add_trace(_line_trace(history, ticker) if view == "Line" else _candle_trace(history, ticker), row=1, col=1)
+    figure.add_trace(_volume_trace(history, ticker), row=2, col=1)
+    _style_figure(figure, history, ticker, height=580)
+    price_label = "Adjusted close (USD)" if view == "Line" else "Adjusted OHLC (USD)"
+    figure.update_layout(title=dict(text=f"{escape(ticker)} · {price_label}", font=dict(size=14)))
+    figure.update_yaxes(title_text=price_label, tickprefix="$", tickformat=",.2f", row=1, col=1)
+    figure.update_yaxes(title_text="Volume (shares)", tickformat=".3s", rangemode="tozero", nticks=3, row=2, col=1)
+    figure.update_xaxes(title_text="Exchange trading date", row=2, col=1)
+    return figure
+
+
+def price_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
+    """Standalone adjusted-close view retained for existing reusable callers."""
+    history = _chart_history(frame, ticker)
+    figure = go.Figure(_line_trace(history, ticker))
+    _style_figure(figure, history, ticker, height=400)
+    figure.update_layout(title=dict(text=f"{escape(ticker)} adjusted closing price", font=dict(size=14)))
+    figure.update_yaxes(title_text="Adjusted close (USD)", tickprefix="$", tickformat=",.2f")
+    figure.update_xaxes(title_text="Exchange trading date")
+    return figure
+
+
+def volume_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
+    """Standalone provider-volume view retained for existing reusable callers."""
+    history = _chart_history(frame, ticker)
+    figure = go.Figure(_volume_trace(history, ticker))
+    _style_figure(figure, history, ticker, height=280)
+    figure.update_layout(title=dict(text=f"{escape(ticker)} daily reported volume", font=dict(size=14)))
+    figure.update_yaxes(title_text="Volume (provider-reported shares)", tickformat=".3s", rangemode="tozero")
+    figure.update_xaxes(title_text="Exchange trading date")
+    return figure

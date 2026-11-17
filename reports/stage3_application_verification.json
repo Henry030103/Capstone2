@@ -1,0 +1,47 @@
+{
+  "browser_visual_verification": "not completed: browser access host unavailable",
+  "derived_run": "stage3_daily-ten-v1_56df41c9f9659bac",
+  "final_research_rows_unlabelled_but_feature_eligible": true,
+  "input_and_monitoring_files_unchanged": true,
+  "input_snapshot": "research_20261029T131113911416Z_274351db",
+  "no_market_downloads": true,
+  "real_monitoring_indicator_checks": {
+    "AAPL": {
+      "full_history_then_single_session_filter": true,
+      "latest_date": "2026-10-28",
+      "monitoring_rows": 2721,
+      "sma_rsi_macd_values_match": true,
+      "status": "passed"
+    },
+    "AMZN": {
+      "full_history_then_single_session_filter": true,
+      "latest_date": "2026-10-28",
+      "monitoring_rows": 2721,
+      "sma_rsi_macd_values_match": true,
+      "status": "passed"
+    },
+    "GOOGL": {
+      "full_history_then_single_session_filter": true,
+      "latest_date": "2026-10-28",
+      "monitoring_rows": 2721,
+      "sma_rsi_macd_values_match": true,
+      "status": "passed"
+    },
+    "MSFT": {
+      "full_history_then_single_session_filter": true,
+      "latest_date": "2026-10-28",
+      "monitoring_rows": 2721,
+      "sma_rsi_macd_values_match": true,
+      "status": "passed"
+    },
+    "NVDA": {
+      "full_history_then_single_session_filter": true,
+      "latest_date": "2026-10-28",
+      "monitoring_rows": 2721,
+      "sma_rsi_macd_values_match": true,
+      "status": "passed"
+    }
+  },
+  "status": "passed",
+  "verified_at_utc": "2026-10-29T18:13:01.221006+00:00"
+}

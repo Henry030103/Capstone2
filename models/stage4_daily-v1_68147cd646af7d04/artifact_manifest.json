@@ -1,0 +1,75 @@
+{
+  "created_at_utc": "2026-10-30T06:11:56.119660+00:00",
+  "files": {
+    "experiment_plan.json": {
+      "path": "experiment_plan.json",
+      "sha256": "2e21c17bccee55c0d0b2df5aef2747ecbe068f320a93ac19abd1d01443d58be7"
+    },
+    "final_evaluation.json": {
+      "path": "final_evaluation.json",
+      "sha256": "0673e293a2889ff42bf5c4ffaaf0892aee97948b26a11784f7cc475a3570b506"
+    },
+    "final_test_predictions.parquet": {
+      "path": "final_test_predictions.parquet",
+      "sha256": "f7c41ff6be784590faedf37f582d53f973c57a603ca33b167c4fef50048e46fd"
+    },
+    "input_checksums.json": {
+      "path": "input_checksums.json",
+      "sha256": "32f250ba1275e3b0a6b1db0bad198bc77d6fba62dfee661e0206c1c614710918"
+    },
+    "metadata.json": {
+      "path": "metadata.json",
+      "sha256": "0a823888abb46f3cd10236d840787eeb111cfc8c253b79d544b9111d86c8ab56"
+    },
+    "pipeline.joblib": {
+      "path": "pipeline.joblib",
+      "sha256": "9167798009bc6f9c5589cfcef1bba4cd36aa18f3068f4d18843bc939440cbe96"
+    },
+    "refit_report.json": {
+      "path": "refit_report.json",
+      "sha256": "30c802e158c3f592498106c975944d3962f4696808d30554868414215158614b"
+    },
+    "refit_rows.parquet": {
+      "path": "refit_rows.parquet",
+      "sha256": "6a00940ab5f4ca7ebbf1244850f9e1da5409b34b67fa0fb8905dcf20539e5326"
+    },
+    "selection_lock.json": {
+      "path": "selection_lock.json",
+      "sha256": "7b4b307ed9eec7c2d950e2a0a7c63aae427937ce12b0f59ce305c008d0cb9f49"
+    },
+    "selection_record.json": {
+      "path": "selection_record.json",
+      "sha256": "234039e1d85b4bc1db172b032a9f047adeb6269f617d7b87caf1a2ff3afedde6"
+    },
+    "tuning_LogisticRegression.json": {
+      "path": "tuning_LogisticRegression.json",
+      "sha256": "8e40bad3d8bdaa27c418ba9778866512c223977bbb568278516132f84cded1ec"
+    },
+    "tuning_RandomForest.json": {
+      "path": "tuning_RandomForest.json",
+      "sha256": "1b2c9a6ae30cb3fd2b43f4252897037c7dfc9ab5aa0daac176f0aa5c8c1d088a"
+    },
+    "validation_predictions_LogisticRegression_full.parquet": {
+      "path": "validation_predictions_LogisticRegression_full.parquet",
+      "sha256": "966c05677cb897051adc3a48c4ea03cd8a5b25bca0be2888d9b8364d4a975b00"
+    },
+    "validation_predictions_LogisticRegression_reduced.parquet": {
+      "path": "validation_predictions_LogisticRegression_reduced.parquet",
+      "sha256": "f8fd06036ff054902166849ba2cd4beff910aedcdeede08143a65c47f4deca12"
+    },
+    "validation_predictions_RandomForest_full.parquet": {
+      "path": "validation_predictions_RandomForest_full.parquet",
+      "sha256": "23465ea17773c476475aea42ef5e6fd1e9aee417657ee9fb256768af09da248f"
+    },
+    "validation_predictions_RandomForest_reduced.parquet": {
+      "path": "validation_predictions_RandomForest_reduced.parquet",
+      "sha256": "66da9a1238aadf8e47e75ce5f60d9c6966d8bec0cf27f7bebda63cc00ab85eee"
+    },
+    "validation_report.json": {
+      "path": "validation_report.json",
+      "sha256": "7aa34339800ecd1d4ad1049492db6647531e44ab9538cc6300de70c809fec671"
+    }
+  },
+  "model_version": "stage4_daily-v1_68147cd646af7d04",
+  "status": "complete"
+}
