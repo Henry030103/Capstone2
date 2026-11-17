@@ -78,8 +78,9 @@ def render_assistant(ticker: str, frame: pd.DataFrame, metadata: dict, revision:
         st.info(SETUP_STEPS)
         return
     st.caption(
-        f"Powered by Google Gemini ({settings.model}, free tier). Google may use free-tier questions to improve "
-        "its products, so do not type personal information."
+        f"Powered by Google Gemini ({settings.model}; backup {', '.join(settings.fallback_models) or 'none'}; "
+        "free tier). Google may use free-tier questions to improve its products, so do not type personal "
+        "information."
     )
     conversation = _conversation(ticker)
     controls = st.columns([3, 1], gap="small", vertical_alignment="center", wrap=True)
@@ -90,21 +91,23 @@ def render_assistant(ticker: str, frame: pd.DataFrame, metadata: dict, revision:
         if st.button("Clear chat", key=f"assistant_clear_{ticker}", width="stretch", disabled=not conversation):
             conversation.clear()
             st.rerun()
-    for message in conversation:
-        _show(message)
+    chat_box = st.container()          # the conversation always sits above the input box
     typed = st.chat_input(f"Ask about {ticker}...", max_chars=settings.max_question_chars,
                           key=f"assistant_input_{ticker}")
     question = typed
     if suggestion and st.session_state.get(f"assistant_last_pill_{ticker}") != suggestion:
         question = question or suggestion
     st.session_state[f"assistant_last_pill_{ticker}"] = suggestion
-    if question:
-        user_message = {"role": "user", "text": question.strip()}
-        _show(user_message)
-        reply = _answer(question, ticker, frame, metadata, revision, settings)
-        if not reply.get("error"):
-            conversation.extend([user_message, reply])
-        _show(reply)
+    with chat_box:
+        for message in conversation:
+            _show(message)
+        if question:
+            user_message = {"role": "user", "text": question.strip()}
+            _show(user_message)
+            reply = _answer(question, ticker, frame, metadata, revision, settings)
+            if not reply.get("error"):
+                conversation.extend([user_message, reply])
+            _show(reply)
     used = _limits().count
     st.caption(f"{used} of {settings.session_question_limit} questions used in this session · "
                f"{settings.cooldown_seconds:.0f}-second pause between questions")

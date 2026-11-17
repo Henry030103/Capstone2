@@ -1,0 +1,197 @@
+{
+  "facts_generated_at": "2026-11-17T22:16:37+08:00",
+  "stock": {
+    "ticker": "AAPL",
+    "company": "Apple",
+    "prediction_support": "evaluated stock: predictions supported"
+  },
+  "latest_session": {
+    "available": true,
+    "latest_saved_session": "2026-11-16",
+    "adjusted_close_usd": 352.779999,
+    "previous_session": "2026-11-13",
+    "session_change_usd": -3.48999,
+    "session_change_percent": -0.979591,
+    "reported_volume_shares": 45945500.0,
+    "latest_completed_exchange_session": "2026-11-16",
+    "data_is_current": true,
+    "saved_coverage_start": "2016-01-04",
+    "monitoring_revision": "c0b8708f35eb63f50775dca87edfc205a26560714c27e168166bd6c9bd014485"
+  },
+  "data_quality": {
+    "available": true,
+    "status": "usable",
+    "missing_expected_sessions": 0,
+    "unexpected_dates_excluded": 0
+  },
+  "latest_indicators": {
+    "available": true,
+    "date": "2026-11-16",
+    "eligible_for_prediction": true,
+    "issues": null,
+    "values": {
+      "One-day return (decimal)": -0.009796,
+      "Daily price range / close (decimal)": 0.016498,
+      "Daily volume change (decimal)": 0.147848,
+      "Distance from 5-day average (decimal)": -0.002057,
+      "Distance from 20-day average (decimal)": 0.01836,
+      "Five-day momentum (decimal)": 0.006724,
+      "Ten-return volatility (decimal)": 0.020963,
+      "Wilder RSI (14) (points)": 57.228409,
+      "MACD (USD)": 4.207217,
+      "5-day simple moving average (USD)": 353.507074,
+      "20-day simple moving average (USD)": 346.419707
+    }
+  },
+  "forecast": {
+    "available": true,
+    "status": "available",
+    "freshness": "Up to date - completed daily data",
+    "predicted_direction": "Bearish",
+    "probability_of_predicted_direction": 0.509665,
+    "probability_bullish": 0.490335,
+    "probability_bearish": 0.509665,
+    "input_trading_date": "2026-11-16",
+    "target_trading_date": "2026-11-17",
+    "generated_at_local": "2026-11-17T22:16:54.442350+08:00",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression"
+  },
+  "explanation": {
+    "available": true,
+    "method": "SHAP LinearExplainer, contributions in Bullish log-odds",
+    "baseline_log_odds": 0.002328,
+    "model_score_log_odds": -0.038664,
+    "bullish_probability_from_score": 0.490335,
+    "contributions_largest_first": [
+      {
+        "indicator": "MACD (USD)",
+        "input_value": 4.207217,
+        "contribution_log_odds": -0.058231,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "One-day return",
+        "input_value": -0.009796,
+        "contribution_log_odds": 0.028981,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Stock identity (all ticker columns)",
+        "input_value": "AAPL",
+        "contribution_log_odds": -0.024846,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Daily price range / close",
+        "input_value": 0.016498,
+        "contribution_log_odds": 0.010172,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Ten-return volatility",
+        "input_value": 0.020963,
+        "contribution_log_odds": -0.002807,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Daily volume change",
+        "input_value": 0.147848,
+        "contribution_log_odds": 0.002647,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 5-day average",
+        "input_value": -0.002057,
+        "contribution_log_odds": 0.001625,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Five-day momentum",
+        "input_value": 0.006724,
+        "contribution_log_odds": 0.000934,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Wilder RSI (14)",
+        "input_value": 57.228409,
+        "contribution_log_odds": 0.000358,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 20-day average",
+        "input_value": 0.01836,
+        "contribution_log_odds": 0.000175,
+        "pushes_toward": "Bullish"
+      }
+    ]
+  },
+  "model_evaluation": {
+    "available": true,
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "supported_stocks": [
+      "AAPL",
+      "MSFT",
+      "AMZN",
+      "GOOGL",
+      "NVDA"
+    ],
+    "final_test_macro_f1": 0.498804,
+    "final_test_balanced_accuracy": 0.502949,
+    "final_test_target_dates": [
+      "2024-07-16",
+      "2025-12-31"
+    ],
+    "previous_direction_baseline_macro_f1": 0.484824,
+    "always_bullish_baseline_macro_f1": 0.349841,
+    "interpretation": "weak, near-chance performance"
+  },
+  "signal_history": {
+    "available": true,
+    "recorded": {
+      "total": 1,
+      "pending": 1,
+      "scored": 0,
+      "correct": 0,
+      "incorrect": 0,
+      "unresolvable": 0,
+      "model": null,
+      "baseline": null
+    },
+    "retrospective": {
+      "total": 219,
+      "pending": 0,
+      "scored": 219,
+      "correct": 108,
+      "incorrect": 111,
+      "unresolvable": 0,
+      "model": {
+        "accuracy": 0.493151,
+        "macro_f1": 0.480632,
+        "balanced_accuracy": 0.502216
+      },
+      "baseline": {
+        "accuracy": 0.442922,
+        "macro_f1": 0.441513,
+        "balanced_accuracy": 0.441513
+      }
+    },
+    "latest_recorded_forecasts": [
+      {
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "predicted": "Bearish",
+        "status": "pending"
+      }
+    ],
+    "note": "Recorded = saved before the target session opened. Retrospective = calculated afterwards for post-research dates. Never combine them."
+  },
+  "not_provided": [
+    "intraday prices",
+    "news",
+    "fundamentals",
+    "analyst opinions",
+    "real-time quotes"
+  ]
+}

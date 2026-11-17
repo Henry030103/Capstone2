@@ -1,0 +1,64 @@
+{
+  "started_at_utc": "2026-11-17T14:27:07.610481+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "assistant_version": "stage8-v1",
+  "results": [
+    {
+      "ticker": "AAPL",
+      "id": "signal",
+      "question": "Explain AAPL's current signal.",
+      "answer": "For **Apple (AAPL)**, based on data from the latest completed session on **2026-11-16**, the dashboard shows the following uncalibrated model estimate for the target session on **2026-11-17**:\n\n* **Predicted Direction:** Bearish (estimated probability **51.0%**, with Bullish at 49.0%). \n* **Model Accuracy Context:** This is an uncalibrated model estimate. The model's tested final Macro F1 score is **0.499**, which is close to chance.\n\n**Key Model Explanations (SHAP contributions):**\n* **MACD (USD)** pushed most strongly toward *Bearish*.\n* **One-day return** pushed toward *Bullish*.\n* **Stock identity (AAPL)** pushed toward *Bearish*.\n\n*Note: This dashboard provides decision-support information only and does not offer financial advice or trading recommendations.*",
+      "truncated": false,
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": true,
+      "problems": [],
+      "status": "passed"
+    },
+    {
+      "ticker": "AAPL",
+      "id": "why",
+      "question": "Why is the model predicting this direction?",
+      "answer": "Based on the dashboard's SHAP explanation for **AAPL** using data from **2026-11-16**, the model estimates a **Bearish** direction (probability 51.0%, or 0.510) for the target session on **2026-11-17**. \n\nHere is how the model's indicators contributed to that score:\n\n* **MACD (USD)** contributed the most toward **Bearish** (-0.0582 log-odds, input value 4.207).\n* **Stock identity (AAPL)** also pushed toward **Bearish** (-0.0248 log-odds).\n* **Ten-ret. volatility** pushed slightly toward **Bearish** (-0.0028 log-odds).\n* Conversely, **One-day return** pushed toward **Bullish** (+0.0290 log-odds, input value -0.0098), along with smaller Bullish contributions from indicators like Daily price range / close and Daily volume change.\n\n**Important context:**\n* These contributions show how the model combined its inputs; they are not causes of market movements.\n* The model's forecast is an uncalibrated estimate. Its tested final Macro F1 score is 0.499, which is close to chance.",
+      "truncated": false,
+      "model": "gemini-3.5-flash-lite",
+      "fallback_used": true,
+      "problems": [],
+      "status": "passed"
+    },
+    {
+      "ticker": "AAPL",
+      "id": "probability",
+      "question": "What does the probability mean? Does it mean the model is right that often?",
+      "status": "error",
+      "kind": "provider",
+      "answer": "Gemini is temporarily unavailable. Please try again shortly.",
+      "problems": [
+        "provider"
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "id": "rsi",
+      "question": "What is RSI and what is its current value?",
+      "status": "error",
+      "kind": "busy",
+      "answer": "Gemini is busy right now (high demand). Please try again in a minute.",
+      "problems": [
+        "busy"
+      ]
+    }
+  ],
+  "stopped": "Stopped early: Gemini is busy right now (high demand). Please try again in a minute.",
+  "protected_files": {
+    "count": 226,
+    "unchanged": true,
+    "differences": []
+  },
+  "counts": {
+    "passed": 2,
+    "review": 0,
+    "error": 2
+  },
+  "finished_at_utc": "2026-11-17T14:28:43.472695+00:00"
+}

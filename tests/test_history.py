@@ -239,7 +239,7 @@ def test_panel_still_shows_forecast_when_history_database_is_broken(monkeypatch,
     monkeypatch.setattr(prediction, "predict_monitoring", lambda *args: panel_result())
     monkeypatch.setattr(prediction, "load_active_metadata", lambda: {"model_version": "synthetic-v1",
                         "model_type": "Synthetic", "supported_tickers": ["AAPL"]})
-    app = AppTest.from_string(PANEL_APP).run()
+    app = AppTest.from_string(PANEL_APP, default_timeout=30).run()
     assert not app.exception
     text = " ".join(element.value for element in list(app.markdown) + list(app.caption))
     assert "Bullish" in text and "60.0%" in text
@@ -251,7 +251,7 @@ def test_panel_saves_current_forecast_once(monkeypatch):
     monkeypatch.setattr(prediction, "predict_monitoring", lambda *args: panel_result())
     monkeypatch.setattr(prediction, "load_active_metadata", lambda: {"model_version": "synthetic-v1",
                         "model_type": "Synthetic", "supported_tickers": ["AAPL"]})
-    app = AppTest.from_string(PANEL_APP).run()
+    app = AppTest.from_string(PANEL_APP, default_timeout=30).run()
     assert "Saved to Signal history" in " ".join(element.value for element in app.caption)
     app.run()
     assert "Already recorded in Signal history" in " ".join(element.value for element in app.caption)
@@ -262,7 +262,7 @@ def test_panel_note_explains_why_a_late_forecast_is_not_recorded(monkeypatch):
     monkeypatch.setattr(prediction, "predict_monitoring", lambda *args: panel_result())
     monkeypatch.setattr(prediction, "load_active_metadata", lambda: {"model_version": "synthetic-v1",
                         "model_type": "Synthetic", "supported_tickers": ["AAPL"]})
-    app = AppTest.from_string(PANEL_APP).run()
+    app = AppTest.from_string(PANEL_APP, default_timeout=30).run()
     assert not app.exception
     captions = " ".join(element.value for element in app.caption)
     assert "Not added to Signal history" in captions      # target date 2026-03-03 has long opened

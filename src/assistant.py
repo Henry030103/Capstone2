@@ -41,6 +41,7 @@ DISPLAY_TIMEZONE = "Asia/Kuala_Lumpur"
 DEFAULTS = {
     "provider": "gemini",
     "model": "gemini-3.8-flash",
+    "fallback_models": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
     "max_question_chars": 500,
     "max_output_tokens": 2048,
     "history_turns": 4,
@@ -79,6 +80,12 @@ You help users understand what the dashboard shows. Follow these rules in every 
 9. Style: plain English for a beginner investor; concise (normally under 180 words) unless the user
    asks for more detail; short paragraphs or bullet points; use the dashboard's own names for
    indicators. When giving stock-specific facts, name the stock and the data date.
+10. Number formatting: values labelled "(decimal)" and probabilities are fractions; show them as
+   percentages with at most two decimal places (0.0112 -> 1.12%, 0.509665 -> 51.0%). Show RSI with one
+   decimal, US dollar amounts with two decimals, and SHAP contributions with at most three decimals.
+   Do not add extra precision such as "specifically 50.9665%".
+11. When explaining why the model chose a direction, describe the three largest contributions (and the
+   overall net direction) unless the user asks for every indicator.
 """
 
 SUGGESTED_QUESTIONS = (
@@ -94,10 +101,11 @@ SUGGESTED_QUESTIONS = (
 class AssistantError(Exception):
     """A user-facing assistant failure. ``kind`` is stable; ``message`` is safe to display."""
 
-    def __init__(self, kind: str, message: str):
+    def __init__(self, kind: str, message: str, detail: str = ""):
         super().__init__(message)
         self.kind = kind
         self.message = message
+        self.detail = detail   # provider status code/name only, for diagnostics; never the key or raw payload
 
 
 @dataclass(frozen=True)
@@ -105,6 +113,7 @@ class Settings:
     provider: str
     model: str
     api_key: str | None
+    fallback_models: tuple[str, ...]
     max_question_chars: int
     max_output_tokens: int
     history_turns: int
@@ -151,6 +160,8 @@ def load_settings() -> Settings:
         provider=str(_secret("ASSISTANT_PROVIDER") or DEFAULTS["provider"]).strip().lower(),
         model=str(_secret("ASSISTANT_MODEL") or DEFAULTS["model"]).strip(),
         api_key=key,
+        fallback_models=tuple(m.strip() for m in str(_secret("ASSISTANT_FALLBACK_MODELS") or "").split(",")
+                              if m.strip()) or DEFAULTS["fallback_models"],
         max_question_chars=DEFAULTS["max_question_chars"],
         max_output_tokens=DEFAULTS["max_output_tokens"],
         history_turns=DEFAULTS["history_turns"],
@@ -283,7 +294,7 @@ def build_facts(
         if not facts["forecast"].get("available"):
             return {"available": False, "reason": "No usable forecast to explain."}
         from src import explanations as ex
-        from src.dashboard_explanations import _explanation
+        from src.dashboard_explanations import _explanation, format_value
         snapshot = {key: result[key] for key in ("ticker", "input_date", "target_date", "model_version",
                                                  "model_revision", "monitoring_revision",
                                                  "explanation_input", "probabilities")}
@@ -294,7 +305,8 @@ def build_facts(
                 "baseline_log_odds": output["base_value"], "model_score_log_odds": output["score"],
                 "bullish_probability_from_score": output["bullish_probability"],
                 "contributions_largest_first": [
-                    {"indicator": f["name"], "input_value": f["value"], "contribution_log_odds": f["contribution"],
+                    {"indicator": f["name"], "input_value_as_shown_on_dashboard": format_value(f),
+                     "contribution_log_odds": f["contribution"],
                      "pushes_toward": "Bullish" if f["contribution"] > 0 else "Bearish" if f["contribution"] < 0
                      else "neither"} for f in ordered]}
     facts["explanation"] = _section(explanation)
@@ -354,34 +366,59 @@ QUOTA_MESSAGE = ("The free Gemini usage limit has been reached. Wait a minute an
                  "today's free quota is used up; it resets at midnight Pacific time (about 3–4 pm Malaysia time).")
 
 
+FALLBACK_KINDS = {"quota", "busy"}   # try the next model when one is overloaded or out of free quota
+
+
 class GeminiProvider:
+    """Gemini adapter. Tries each configured model in order when one is overloaded or out of quota."""
+
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str, timeout_ms: int):
+    def __init__(self, api_key: str, model: str | list[str], timeout_ms: int):
         from google import genai
         from google.genai import types
         self._types = types
-        self.model = model
+        self.models = [model] if isinstance(model, str) else [m for m in model if m]
+        if not self.models:
+            raise AssistantError("model", "No Gemini model is configured.")
+        self.model = self.models[0]
+        # No automatic retries: an overloaded model moves straight to the next configured model.
         self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(
-            timeout=timeout_ms,
-            retry_options=types.HttpRetryOptions(attempts=2, http_status_codes=[500, 502, 503, 504])))
+            timeout=timeout_ms, retry_options=types.HttpRetryOptions(attempts=1)))
 
     def generate(self, system: str, messages: list[dict], max_output_tokens: int) -> dict:
-        from google.genai import errors
         types = self._types
         contents = [types.Content(role="model" if m["role"] == "assistant" else "user",
                                   parts=[types.Part(text=m["text"])]) for m in messages]
         config = types.GenerateContentConfig(
             system_instruction=system, max_output_tokens=max_output_tokens,
             thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW))
+        last: AssistantError | None = None
+        for model in self.models:
+            try:
+                result = self._generate_once(model, contents, config)
+                return {**result, "model": model, "fallback_used": model != self.models[0]}
+            except AssistantError as error:
+                last = error
+                if error.kind not in FALLBACK_KINDS:
+                    raise
+        raise last
+
+    def _generate_once(self, model: str, contents, config) -> dict:
+        from google.genai import errors
         try:
-            response = self._client.models.generate_content(model=self.model, contents=contents, config=config)
+            response = self._client.models.generate_content(model=model, contents=contents, config=config)
         except errors.ClientError as error:
             raise _client_error(error) from None
-        except errors.ServerError:
-            raise AssistantError("provider", "Gemini is temporarily unavailable. Please try again shortly.") from None
-        except errors.APIError:
-            raise AssistantError("provider", "Gemini returned an unexpected error. Please try again.") from None
+        except errors.ServerError as error:
+            if getattr(error, "code", None) in (503, 529) or "UNAVAILABLE" in str(getattr(error, "status", "")).upper():
+                raise AssistantError("busy", "Gemini is busy right now (high demand). Please try again in a "
+                                             "minute.", _status(error)) from None
+            raise AssistantError("provider", "Gemini is temporarily unavailable. Please try again shortly.",
+                                 _status(error)) from None
+        except errors.APIError as error:
+            raise AssistantError("provider", "Gemini returned an unexpected error. Please try again.",
+                                 _status(error)) from None
         except Exception as error:  # noqa: BLE001 - network and timeout classes vary by HTTP backend
             text = type(error).__name__.lower()
             if "timeout" in text:
@@ -390,18 +427,23 @@ class GeminiProvider:
         return _read_gemini_response(response)
 
 
+def _status(error) -> str:
+    return f"{getattr(error, 'code', '')} {getattr(error, 'status', '')}".strip()
+
+
 def _client_error(error) -> AssistantError:
     code = getattr(error, "code", None)
     detail = f"{getattr(error, 'status', '')} {getattr(error, 'message', '')}".upper()
+    status = _status(error)
     if code == 429 or "RESOURCE_EXHAUSTED" in detail:
-        return AssistantError("quota", QUOTA_MESSAGE)
+        return AssistantError("quota", QUOTA_MESSAGE, status)
     if code in (401, 403) or "API_KEY" in detail or "PERMISSION" in detail:
         return AssistantError("auth", "The Gemini API key was rejected. Check GEMINI_API_KEY in "
-                                      ".streamlit/secrets.toml, or create a new key in Google AI Studio.")
+                                      ".streamlit/secrets.toml, or create a new key in Google AI Studio.", status)
     if code == 404:
         return AssistantError("model", "The configured Gemini model is not available to this API key. "
-                                       "Set ASSISTANT_MODEL in .streamlit/secrets.toml to an available model.")
-    return AssistantError("provider", "Gemini could not process this request. Please rephrase and try again.")
+                                       "Set ASSISTANT_MODEL in .streamlit/secrets.toml to an available model.", status)
+    return AssistantError("provider", "Gemini could not process this request. Please rephrase and try again.", status)
 
 
 BLOCKED_REASONS = {"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "LANGUAGE", "OTHER"}
@@ -433,7 +475,7 @@ def make_provider(settings: Settings) -> Provider:
     if not settings.configured:
         raise AssistantError("not_configured", "The assistant is not set up: add GEMINI_API_KEY to "
                                                ".streamlit/secrets.toml.")
-    return GeminiProvider(settings.api_key, settings.model, settings.timeout_ms)
+    return GeminiProvider(settings.api_key, [settings.model, *settings.fallback_models], settings.timeout_ms)
 
 
 # --------------------------------------------------------------------------- limits and usage
@@ -549,10 +591,11 @@ def ask(
     messages = build_messages(text, facts, history, settings)
     _reserve_daily(settings, instant)
     result = provider.generate(system_prompt(), messages, settings.max_output_tokens)
+    answered_by = result.get("model") or provider.model
     answer = {"text": result["text"], "truncated": bool(result.get("truncated")), "stamp": facts_stamp(facts),
-              "provider": provider.name, "model": provider.model, "assistant_version": ASSISTANT_VERSION,
-              "answered_at_utc": instant.isoformat()}
+              "provider": provider.name, "model": answered_by, "fallback_used": bool(result.get("fallback_used")),
+              "assistant_version": ASSISTANT_VERSION, "answered_at_utc": instant.isoformat()}
     _log_chat(settings, {"answered_at_utc": answer["answered_at_utc"], "stock": facts.get("stock", {}).get("ticker"),
-                         "stamp": answer["stamp"], "model": provider.model, "question": text,
+                         "stamp": answer["stamp"], "model": answered_by, "question": text,
                          "answer": answer["text"], "truncated": answer["truncated"]})
     return answer

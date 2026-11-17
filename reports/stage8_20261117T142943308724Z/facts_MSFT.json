@@ -1,0 +1,197 @@
+{
+  "facts_generated_at": "2026-11-17T22:33:55+08:00",
+  "stock": {
+    "ticker": "MSFT",
+    "company": "Microsoft",
+    "prediction_support": "evaluated stock: predictions supported"
+  },
+  "latest_session": {
+    "available": true,
+    "latest_saved_session": "2026-11-16",
+    "adjusted_close_usd": 517.98999,
+    "previous_session": "2026-11-13",
+    "session_change_usd": -5.890015,
+    "session_change_percent": -1.124306,
+    "reported_volume_shares": 30198800.0,
+    "latest_completed_exchange_session": "2026-11-16",
+    "data_is_current": true,
+    "saved_coverage_start": "2016-01-04",
+    "monitoring_revision": "cd644109f55a7ab936681c912022d6b86718a73a244e117cc6816db7c656ff40"
+  },
+  "data_quality": {
+    "available": true,
+    "status": "usable",
+    "missing_expected_sessions": 0,
+    "unexpected_dates_excluded": 0
+  },
+  "latest_indicators": {
+    "available": true,
+    "date": "2026-11-16",
+    "eligible_for_prediction": true,
+    "issues": null,
+    "values": {
+      "One-day return (decimal)": -0.011243,
+      "Daily price range / close (decimal)": 0.021487,
+      "Daily volume change (decimal)": 0.153101,
+      "Distance from 5-day average (decimal)": -0.011152,
+      "Distance from 20-day average (decimal)": -0.02009,
+      "Five-day momentum (decimal)": -0.049873,
+      "Ten-return volatility (decimal)": 0.02901,
+      "Wilder RSI (14) (points)": 46.374123,
+      "MACD (USD)": 1.009908,
+      "5-day simple moving average (USD)": 523.831995,
+      "20-day simple moving average (USD)": 528.609497
+    }
+  },
+  "forecast": {
+    "available": true,
+    "status": "available",
+    "freshness": "Up to date - completed daily data",
+    "predicted_direction": "Bullish",
+    "probability_of_predicted_direction": 0.515142,
+    "probability_bullish": 0.515142,
+    "probability_bearish": 0.484858,
+    "input_trading_date": "2026-11-16",
+    "target_trading_date": "2026-11-17",
+    "generated_at_local": "2026-11-17T22:34:09.705950+08:00",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression"
+  },
+  "explanation": {
+    "available": true,
+    "method": "SHAP LinearExplainer, contributions in Bullish log-odds",
+    "baseline_log_odds": 0.002328,
+    "model_score_log_odds": 0.060587,
+    "bullish_probability_from_score": 0.515142,
+    "contributions_largest_first": [
+      {
+        "indicator": "One-day return",
+        "input_value": -0.011243,
+        "contribution_log_odds": 0.032158,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Five-day momentum",
+        "input_value": -0.049873,
+        "contribution_log_odds": 0.028284,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Stock identity (all ticker columns)",
+        "input_value": "MSFT",
+        "contribution_log_odds": 0.011789,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "MACD (USD)",
+        "input_value": 1.009908,
+        "contribution_log_odds": -0.00928,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Ten-return volatility",
+        "input_value": 0.02901,
+        "contribution_log_odds": -0.008309,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Distance from 5-day average",
+        "input_value": -0.011152,
+        "contribution_log_odds": 0.003971,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Wilder RSI (14)",
+        "input_value": 46.374123,
+        "contribution_log_odds": -0.003931,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Daily volume change",
+        "input_value": 0.153101,
+        "contribution_log_odds": 0.002953,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Daily price range / close",
+        "input_value": 0.021487,
+        "contribution_log_odds": 0.00208,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 20-day average",
+        "input_value": -0.02009,
+        "contribution_log_odds": -0.001455,
+        "pushes_toward": "Bearish"
+      }
+    ]
+  },
+  "model_evaluation": {
+    "available": true,
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "supported_stocks": [
+      "AAPL",
+      "MSFT",
+      "AMZN",
+      "GOOGL",
+      "NVDA"
+    ],
+    "final_test_macro_f1": 0.498804,
+    "final_test_balanced_accuracy": 0.502949,
+    "final_test_target_dates": [
+      "2024-07-16",
+      "2025-12-31"
+    ],
+    "previous_direction_baseline_macro_f1": 0.484824,
+    "always_bullish_baseline_macro_f1": 0.349841,
+    "interpretation": "weak, near-chance performance"
+  },
+  "signal_history": {
+    "available": true,
+    "recorded": {
+      "total": 1,
+      "pending": 1,
+      "scored": 0,
+      "correct": 0,
+      "incorrect": 0,
+      "unresolvable": 0,
+      "model": null,
+      "baseline": null
+    },
+    "retrospective": {
+      "total": 219,
+      "pending": 0,
+      "scored": 219,
+      "correct": 107,
+      "incorrect": 112,
+      "unresolvable": 0,
+      "model": {
+        "accuracy": 0.488584,
+        "macro_f1": 0.488574,
+        "balanced_accuracy": 0.488739
+      },
+      "baseline": {
+        "accuracy": 0.497717,
+        "macro_f1": 0.497623,
+        "balanced_accuracy": 0.497623
+      }
+    },
+    "latest_recorded_forecasts": [
+      {
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "predicted": "Bullish",
+        "status": "pending"
+      }
+    ],
+    "note": "Recorded = saved before the target session opened. Retrospective = calculated afterwards for post-research dates. Never combine them."
+  },
+  "not_provided": [
+    "intraday prices",
+    "news",
+    "fundamentals",
+    "analyst opinions",
+    "real-time quotes"
+  ]
+}

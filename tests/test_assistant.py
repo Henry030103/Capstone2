@@ -30,7 +30,8 @@ class FakeProvider:
 
 
 def settings(**changes):
-    base = assistant.Settings(provider="gemini", model="gemini-test", api_key=FAKE_KEY, max_question_chars=500,
+    base = assistant.Settings(provider="gemini", model="gemini-test", api_key=FAKE_KEY,
+                              fallback_models=("gemini-backup",), max_question_chars=500,
                               max_output_tokens=2048, history_turns=4, session_question_limit=20,
                               cooldown_seconds=5, daily_limit=200, timeout_ms=30_000, log_chats=False)
     return replace(base, **changes)
@@ -232,18 +233,21 @@ def test_unsupported_provider_is_explained():
 # --------------------------------------------------------------------------- Gemini adapter (no network)
 
 class FakeModels:
+    """Returns/raises ``outcome`` for every model, or per model when given a dict."""
+
     def __init__(self, outcome):
         self.outcome, self.calls = outcome, []
 
     def generate_content(self, **kwargs):
         self.calls.append(kwargs)
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return self.outcome
+        outcome = self.outcome.get(kwargs["model"]) if isinstance(self.outcome, dict) else self.outcome
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
 
 
-def gemini(outcome):
-    provider = assistant.GeminiProvider(FAKE_KEY, "gemini-test", 30_000)
+def gemini(outcome, models_used=("gemini-test",)):
+    provider = assistant.GeminiProvider(FAKE_KEY, list(models_used), 30_000)
     models = FakeModels(outcome)
     provider._client = type("FakeClient", (), {"models": models})()
     return provider, models
@@ -261,7 +265,7 @@ def test_gemini_request_shape_and_answer():
     provider, models = gemini(response("Grounded answer"))
     result = provider.generate("SYSTEM", [{"role": "user", "text": "q1"}, {"role": "assistant", "text": "a1"},
                                           {"role": "user", "text": "q2"}], 2048)
-    assert result == {"text": "Grounded answer", "truncated": False}
+    assert result == {"text": "Grounded answer", "truncated": False, "model": "gemini-test", "fallback_used": False}
     call = models.calls[0]
     assert call["model"] == "gemini-test"
     assert [c.role for c in call["contents"]] == ["user", "model", "user"]
@@ -300,7 +304,8 @@ def api_error(code, status, message):
     (api_error(403, "PERMISSION_DENIED", "denied"), "auth"),
     (api_error(404, "NOT_FOUND", "models/gemini-test is not found"), "model"),
     (api_error(400, "INVALID_ARGUMENT", "bad request"), "provider"),
-    (api_error(503, "UNAVAILABLE", "overloaded"), "provider"),
+    (api_error(503, "UNAVAILABLE", "This model is currently experiencing high demand."), "busy"),
+    (api_error(500, "INTERNAL", "internal"), "provider"),
 ])
 def test_gemini_errors_become_safe_messages(error, kind):
     provider, _ = gemini(error)
@@ -309,6 +314,52 @@ def test_gemini_errors_become_safe_messages(error, kind):
     assert caught.value.kind == kind
     assert FAKE_KEY not in caught.value.message
     assert "Quota exceeded for metric" not in caught.value.message   # raw provider details are not shown
+
+
+@pytest.mark.parametrize("failure", [
+    api_error(503, "UNAVAILABLE", "high demand"),
+    api_error(429, "RESOURCE_EXHAUSTED", "quota"),
+])
+def test_busy_or_exhausted_model_falls_back_to_backup(failure):
+    provider, models = gemini({"gemini-test": failure, "gemini-backup": response("Backup answer")},
+                              ("gemini-test", "gemini-backup"))
+    result = provider.generate("S", [{"role": "user", "text": "q"}], 10)
+    assert result["text"] == "Backup answer"
+    assert result["model"] == "gemini-backup" and result["fallback_used"] is True
+    assert [call["model"] for call in models.calls] == ["gemini-test", "gemini-backup"]
+
+
+def test_no_fallback_for_errors_a_backup_cannot_fix():
+    provider, models = gemini({"gemini-test": api_error(403, "PERMISSION_DENIED", "denied"),
+                               "gemini-backup": response("unused")}, ("gemini-test", "gemini-backup"))
+    with pytest.raises(assistant.AssistantError) as caught:
+        provider.generate("S", [{"role": "user", "text": "q"}], 10)
+    assert caught.value.kind == "auth" and len(models.calls) == 1
+
+
+def test_all_models_busy_reports_last_error():
+    busy = api_error(503, "UNAVAILABLE", "high demand")
+    provider, models = gemini(busy, ("gemini-test", "gemini-backup"))
+    with pytest.raises(assistant.AssistantError) as caught:
+        provider.generate("S", [{"role": "user", "text": "q"}], 10)
+    assert caught.value.kind == "busy" and len(models.calls) == 2
+
+
+def test_answer_reports_the_model_that_actually_replied():
+    class Backup(FakeProvider):
+        def generate(self, *args):
+            return {"text": "ok", "truncated": False, "model": "gemini-backup", "fallback_used": True}
+    answer = assistant.ask("q", {"stock": {"ticker": "AAPL"}}, [], settings=settings(), provider=Backup(), now=NOW)
+    assert answer["model"] == "gemini-backup" and answer["fallback_used"] is True
+
+
+def test_default_settings_include_a_backup_model(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+    loaded = assistant.load_settings()
+    assert loaded.model == "gemini-3.8-flash"
+    assert loaded.fallback_models == ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+    monkeypatch.setenv("ASSISTANT_FALLBACK_MODELS", "a, b")
+    assert assistant.load_settings().fallback_models == ("a", "b")
 
 
 def test_gemini_timeout_and_network_failures():
@@ -333,7 +384,7 @@ render_assistant('AAPL', pd.DataFrame(), {}, 'mon')
 
 
 def test_tab_without_key_shows_setup_and_no_chat_box():
-    app = AppTest.from_string(TAB_APP).run()
+    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
     assert not app.exception
     assert "not set up yet" in " ".join(item.value for item in app.info)
     assert len(app.chat_input) == 0
@@ -346,7 +397,7 @@ def test_tab_answers_with_stamp_and_literal_dollars(monkeypatch):
     monkeypatch.setattr(assistant, "build_facts", lambda *a, **k: {
         "stock": {"ticker": "AAPL"}, "latest_session": {"latest_saved_session": "2026-03-02"},
         "forecast": {"model_version": "m1"}})
-    app = AppTest.from_string(TAB_APP).run()
+    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
     assert not app.exception and len(app.chat_input) == 1
     app.chat_input[0].set_value("Why is AAPL Bearish?").run()
     assert not app.exception, [e.message for e in app.exception]
@@ -367,7 +418,7 @@ def test_tab_shows_friendly_error_and_stays_usable(monkeypatch):
             raise assistant.AssistantError("quota", assistant.QUOTA_MESSAGE)
     monkeypatch.setattr(assistant, "make_provider", lambda s: Failing())
     monkeypatch.setattr(assistant, "build_facts", lambda *a, **k: {"stock": {"ticker": "AAPL"}})
-    app = AppTest.from_string(TAB_APP).run()
+    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
     app.chat_input[0].set_value("Hello?").run()
     assert not app.exception
     assert "free Gemini usage limit" in " ".join(item.value for item in app.warning)

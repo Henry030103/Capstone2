@@ -2,7 +2,11 @@
 
 **Project title:** An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation
 
-## Current scope: Stage 7
+## Current scope: Stage 8
+
+Stage 8 adds an **Assistant** tab: a grounded AI chat that explains the selected stock's dashboard (forecast, SHAP explanation, indicators, data dates, signal history and model evaluation). Each answer comes only from a **facts packet** built from the project's saved data, the reviewed [knowledge guide](docs/assistant-guide.md) and fixed rules: no invented facts, no buy/sell/hold advice, no guarantees, and no changes to forecasts. It uses the **Google Gemini API free tier** (`gemini-3.8-flash`, with Flash-Lite backups when Google is busy or a free quota runs out). The model gets no tools. The key lives only in the Git-ignored `.streamlit/secrets.toml` as `GEMINI_API_KEY`; without it the tab shows setup steps and everything else works. Limits: 500 characters per question, a 5-second pause, 20 questions per session and 200 per day. See [Stage 8 methodology](docs/stage8-methodology.md) and [Stage 8 results](docs/stage8-results.md).
+
+### Previous scope: Stage 7
 
 Stage 7 adds **prediction history and outcome tracking**. Each current forecast is saved once to a local append-only SQLite database (`data/history/predictions.sqlite3`) before its target session opens. The outcome is attached only after that session closes, using the Stage 3 label rule. A new **Signal history** tab shows stored forecasts with filters and separate summaries next to the previous-direction baseline. **Recorded** forecasts (genuinely saved in advance) and **retrospective** forecasts (calculated afterwards, only after the research period) are never mixed. Commands: `python -m src.history record | resolve | backfill | summary` and `python -m src.verify_stage7`. See [Stage 7 methodology](docs/stage7-methodology.md) and [Stage 7 results](docs/stage7-results.md). The full suite recorded **468 passing tests**; the model and final evaluation are unchanged.
 
@@ -34,7 +38,7 @@ The dashboard starts with AAPL (Apple), MSFT (Microsoft), AMZN (Amazon), GOOGL (
 
 The **Next-trading-day prediction** panel appears directly below the four historical market-summary cards and above all tabs/charts. It remains visible when changing tabs and uses the fixed saved model with the selected stock's latest completed monitoring row. It displays Bullish/Bearish direction, model-estimated probabilities, actual input/target dates, generation time in Asia/Kuala_Lumpur, model version and freshness. Invalid or insufficient history produces a visible **Prediction unavailable** reason in the labelled panel. Research evaluation metrics appear separately in the panel's **Model information** expander and are read from saved reports. Probabilities are not historical accuracy, guaranteed success or movement-size predictions.
 
-The initial intraday universe is AAPL, MSFT, AMZN, GOOGL and NVDA, independently configured in `config/intraday.py`. Intraday prices use provider-returned OHLC with automatic adjustment disabled, separately from the adjusted daily charts. The feed is labelled **Delay not verified**; recent bar timestamps do not establish real-time service. AI chat, background collection outside an active user session and deployment remain **not implemented**. SHAP explanations were added in Stage 6 and prediction history in Stage 7. Daily page interactions do not download daily history, retrain models or repeat final evaluation. Intraday requests occur only through its manual control or enabled active-view timer.
+The initial intraday universe is AAPL, MSFT, AMZN, GOOGL and NVDA, independently configured in `config/intraday.py`. Intraday prices use provider-returned OHLC with automatic adjustment disabled, separately from the adjusted daily charts. The feed is labelled **Delay not verified**; recent bar timestamps do not establish real-time service. Background collection outside an active user session and deployment remain **not implemented**. SHAP explanations were added in Stage 6, prediction history in Stage 7 and the AI assistant in Stage 8. Daily page interactions do not download daily history, retrain models or repeat final evaluation. Intraday requests occur only through its manual control or enabled active-view timer.
 
 ## Environment used for this setup
 
@@ -89,6 +93,12 @@ Stage 4 adds scikit-learn **1.9.1**, SciPy **1.18.1**, joblib **1.6.0**, threadp
 | `src/dashboard_history.py` | Signal history tab. |
 | `src/verify_stage7.py` | Stage 7 real-data verification with protected-file check. |
 | `data/history/` | Local prediction history database (not in Git). |
+| `src/assistant.py` | Stage 8 facts packet, rules, Gemini adapter with backup models, limits and safe errors. |
+| `src/dashboard_assistant.py` | Assistant tab. |
+| `src/verify_stage8.py` | Real-answer check with fixed and trap questions. |
+| `docs/assistant-guide.md` | Reviewed knowledge guide sent to the assistant. |
+| `.streamlit/secrets.toml` | Local Gemini key and optional assistant settings (not in Git). |
+| `data/assistant/` | Daily usage counter and optional UAT chat log (not in Git). |
 | `src/verify_data.py` | Read-only saved-data checks and verification report. |
 | `tests/` | Synthetic fixtures and application tests; never dashboard market data. |
 | `data/raw/` | Original frozen research downloads and manifests. |
@@ -145,7 +155,7 @@ Install this stage's dependencies using the project's own interpreter:
 & '.\.venv\Scripts\python.exe' -m pip install -r '.\requirements.txt'
 ```
 
-The pinned dependencies include collection, calendar, charting, storage locking, model training/persistence and testing. Stage 5 reuses the existing yfinance, calendar, Plotly, filelock and installed Streamlit scoped-fragment support. SHAP (pinned in `requirements.txt`) is used from Stage 6; AI chat packages are not yet part of the project.
+The pinned dependencies include collection, calendar, charting, storage locking, model training/persistence and testing. Stage 5 reuses the existing yfinance, calendar, Plotly, filelock and installed Streamlit scoped-fragment support. SHAP (pinned in `requirements.txt`) is used from Stage 6, and `google-genai` (the Gemini SDK) from Stage 8.
 
 You do **not** need to activate `.venv`. These commands explicitly use its Python, which also avoids PowerShell activation-script restrictions.
 

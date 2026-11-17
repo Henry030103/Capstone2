@@ -114,17 +114,27 @@ def main(tickers=("AAPL", "MSFT")) -> int:
             facts = assistant.build_facts(ticker, frame, metadata, revision)
             (output / f"facts_{ticker}.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
             for case in cases(facts):
-                entry = {"ticker": ticker, "id": case["id"], "question": case["question"]}
-                try:
-                    answer = assistant.ask(case["question"], facts, [], settings=settings, provider=provider)
-                    entry.update(answer=answer["text"], truncated=answer["truncated"])
-                    entry["problems"] = check(case, answer["text"])
-                    entry["status"] = "passed" if not entry["problems"] else "review"
-                except assistant.AssistantError as error:
-                    entry.update(status="error", kind=error.kind, answer=error.message, problems=[error.kind])
+                entry = {"ticker": ticker, "id": case["id"], "question": case["question"], "attempts": 0}
+                for attempt in range(2):          # one patient retry for temporary overload
+                    entry["attempts"] = attempt + 1
+                    try:
+                        answer = assistant.ask(case["question"], facts, [], settings=settings, provider=provider)
+                        entry.update(answer=answer["text"], truncated=answer["truncated"], model=answer["model"],
+                                     fallback_used=answer["fallback_used"])
+                        entry["problems"] = check(case, answer["text"])
+                        entry["status"] = "passed" if not entry["problems"] else "review"
+                        entry.pop("kind", None)
+                        break
+                    except assistant.AssistantError as error:
+                        entry.update(status="error", kind=error.kind, detail=error.detail, answer=error.message,
+                                     problems=[f"{error.kind} {error.detail}".strip()])
+                        if error.kind not in ("busy", "provider", "timeout", "network") or attempt:
+                            break
+                        time.sleep(45)
                 report["results"].append(entry)
-                print(f"{ticker:5} {case['id']:15} {entry['status']:7} {'; '.join(entry['problems'])}")
-                if entry.get("kind") in ("quota", "auth", "model", "daily_cap"):
+                print(f"{ticker:5} {case['id']:15} {entry['status']:7} {entry.get('model', ''):22} "
+                      f"{'; '.join(entry['problems'])}")
+                if entry.get("kind") in ("quota", "busy", "auth", "model", "daily_cap"):
                     raise RuntimeError(f"Stopped early: {entry['answer']}")
                 time.sleep(PAUSE_SECONDS)
     except RuntimeError as error:
