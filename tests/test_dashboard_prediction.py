@@ -41,6 +41,7 @@ def test_prediction_and_saved_model_information_are_distinct(monkeypatch):
     assert "0.511" in text and "0.515" in text
     assert "separate from the probability" in text
     assert "direction, not movement size" in text
+    assert "RELIABILITY" in text and "about 50 in 100 in the locked final test" in text
     assert not app.metric
 
 

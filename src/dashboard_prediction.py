@@ -48,23 +48,20 @@ def render_model_information(metadata: dict) -> None:
         )
 
 
-def _scope_note(result: dict) -> None:
-    if result.get("scope") == "applied":
-        st.caption(f"**{APPLIED_LABEL}** · {evidence_sentence()}")
-    else:
-        st.caption(f"**{EVALUATED_LABEL} stock** · included in the locked final test (Macro F1 0.499, close to chance).")
+def _unusual_warning(result: dict) -> None:
+    """Plain-language warning when inputs are far outside what the model learned from."""
     extreme = (result.get("input_range") or {}).get("extreme") or []
-    if extreme:
-        names = ", ".join(item["name"] for item in extreme[:3])
-        details = ", ".join(f"{item['name']} {item['sd']:.0f} standard deviations" for item in extreme[:3])
-        indicator = "indicator is" if len(extreme) == 1 else "indicators are"
-        st.warning(
-            f"⚠️ **Unusual stock for this model:** this stock's {names} {indicator} far outside the range the "
-            f"model learned from. The {result['probability']:.1%} figure is exaggerated — treat this forecast like "
-            "any other ~52% estimate.  \n"
-            f"*Details: {details} from the training data; such cases were "
-            f"{EXTREME_EVIDENCE['accuracy_extreme']:.1%} correct in testing.*"
-        )
+    if not extreme:
+        return
+    names = ", ".join(item["name"] for item in extreme[:3])
+    details = ", ".join(f"{item['name']} {item['sd']:.0f} standard deviations" for item in extreme[:3])
+    st.warning(
+        f"⚠️ **Unusual stock for this model:** this stock's {names} is far outside the range the model learned "
+        f"from, so this forecast is even less dependable. Ignore the {result['probability']:.1%} model score "
+        "below — it is exaggerated.  \n"
+        f"*Details: {details} from the training data; such cases were "
+        f"{EXTREME_EVIDENCE['accuracy_extreme']:.1%} correct in testing.*"
+    )
 
 
 def _save_to_history(result: dict) -> None:
@@ -101,29 +98,39 @@ def render_prediction(
                 )
             else:
                 st.caption(f"{result['freshness']} · Latest completed session {result['latest_completed_session']}")
+            evaluated = result.get("scope", "evaluated") == "evaluated"
+            direction = {"Bullish": "Bullish (up)", "Bearish": "Bearish (down)"}.get(result["direction"], result["direction"])
+            tested = ("about 50 in 100 in the locked final test" if evaluated else
+                      f"about {round(EVIDENCE['accuracy'] * 100)} in 100 when tested on "
+                      f"{EVIDENCE['holdout_stocks']} other US stocks")
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
                 st.caption("PREDICTED DIRECTION")
-                st.markdown(f"### {result['direction']}")
+                st.markdown(f"### {direction}")
             with columns[1]:
-                st.caption("MODEL-ESTIMATED PROBABILITY")
-                st.markdown(f"### {result['probability']:.1%}")
+                st.caption("RELIABILITY")
+                st.markdown("### Low")
+                st.caption(f"Right {tested} — only slightly better than guessing.")
             with columns[2]:
                 st.caption("EXCHANGE TRADING DATES")
                 st.write(f"Input trading date: **{result['input_date']}** · Target trading date: **{result['target_date']}**")
-                st.caption(
-                    f"Bearish {result['probabilities']['Bearish']:.1%} · "
-                    f"Bullish {result['probabilities']['Bullish']:.1%}"
-                )
+            _unusual_warning(result)
             st.caption(
-                "This is the model’s estimated direction for the next trading session, based on completed daily data. "
-                "It predicts direction, not movement size. Model probability is not historical accuracy or a guarantee."
+                f"Model score: {result['probability']:.1%} {result['direction']} (Bearish "
+                f"{result['probabilities']['Bearish']:.1%} · Bullish {result['probabilities']['Bullish']:.1%}). "
+                "This is an internal score, not a confidence or accuracy level — higher scores were not more often "
+                "right in testing."
+            )
+            st.caption(
+                "The model estimates direction for the next trading session from completed daily data. It predicts "
+                "direction, not movement size, and is decision-support information, not advice."
             )
             st.caption(
                 f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
-                f"({result['generation_timezone']}) · Model {result['model_version']}"
+                f"({result['generation_timezone']}) · Model {result['model_version']} · "
+                + (f"{EVALUATED_LABEL} stock (locked final test, Macro F1 0.499)" if evaluated else
+                   f"{APPLIED_LABEL}: trained on 5 large US tech stocks and applied to this stock")
             )
-            _scope_note(result)
             if result["status"] == "available":
                 if result.get("scope", "evaluated") == "evaluated":
                     _save_to_history(result)
