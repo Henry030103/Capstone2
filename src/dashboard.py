@@ -21,6 +21,7 @@ from src.dashboard_intraday import render_intraday
 from src.dashboard_assistant import render_assistant_widget
 from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
+from src.dashboard_risk import render_risk_outlook
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
 from src.dashboard_theme import apply_dashboard_style, brand, status_row
 from src.dashboard_watchlist import render_watchlist_overview, watchlist_toggle
@@ -409,6 +410,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         return
     # Keep the forecast outside every tab: it belongs immediately after the
     # historical summary and must remain visible when another view is selected.
+    render_risk_outlook(frame, ticker)
     render_prediction(frame, ticker, revision, metadata)
     overview, intraday_view, technical, signal_history, history, details, about = st.tabs(
         ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],

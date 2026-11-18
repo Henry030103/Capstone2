@@ -556,3 +556,12 @@ def test_rules_cover_other_stocks_applied_model_and_confidence():
     assert "applied to this stock" in prompt and "not validated for this" in prompt
     assert "exaggerated" in prompt and 'Never describe a forecast as "strong"' in prompt
     assert "Applied model" in assistant.guide_text()
+
+
+def test_facts_include_risk_outlook_with_its_own_reliability(fake_model):
+    facts = assistant.build_facts("AAPL", frame(), {}, "mon", now=NOW, prediction_result=forecast_result())
+    outlook = facts["risk_outlook"]
+    assert outlook["available"] and outlook["level"] in {"Low", "Medium", "High"}
+    assert outlook["reliability"] == "Moderate"                      # evaluated stock
+    assert outlook["meaning"].startswith("size of likely daily price swings")
+    assert "risk outlook" in assistant.system_prompt() and "Risk outlook" in assistant.guide_text()

@@ -135,9 +135,11 @@ def test_watchlist_toggle_and_overview(backend):
     run(app)
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "TSLA"]
-    tsla = table.loc[table["Stock"] == "TSLA", "Prediction"].iloc[0]
-    assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla)
-    assert table.loc[table["Stock"] == "AAPL", "Prediction"].iloc[0].startswith("⭐")
+    tsla = table.loc[table["Stock"] == "TSLA", "Direction tomorrow"].iloc[0]
+    assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla) and "low reliability" in tsla
+    assert table.loc[table["Stock"] == "AAPL", "Direction tomorrow"].iloc[0].startswith("⭐")
+    risk_value = table.loc[table["Stock"] == "TSLA", "Risk (next 20 days)"].iloc[0]
+    assert risk_value.split(" ")[0] in {"Low", "Medium", "High"} and "%/day" in risk_value
 
 
 def test_watchlist_from_url_ignores_unknown_symbols_and_reports_not_downloaded(backend):

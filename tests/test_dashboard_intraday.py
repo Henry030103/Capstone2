@@ -102,7 +102,7 @@ def test_inactive_intraday_view_performs_no_load_or_request(intraday_backend):
     app = run_app()
     assert "Intraday" in {tab.label for tab in app.tabs}
     assert intraday_backend["calls"] == []
-    assert [item.value for item in app.get_by_key("prediction-panel").subheader] == ["Next-trading-day prediction"]
+    assert [item.value for item in app.get_by_key("prediction-panel").subheader] == ["Next-trading-day direction signal"]
 
 
 def test_active_view_defaults_off_reads_only_cache_and_preserves_prediction(intraday_backend):

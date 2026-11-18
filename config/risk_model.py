@@ -23,4 +23,16 @@ HIGHER_THAN_USUAL = 1.25       # above this -> "higher than usual"
 #   Low      otherwise
 RELIABILITY_RULE = {"Good": (0.60, 0.55), "Moderate": (0.40, 0.45)}
 
-EVIDENCE = None                # filled in from the saved evaluation report after the test
+EVIDENCE = {                   # copied from reports/generalisation_20261118T150706Z/risk_evaluation.json
+    "report": "reports/generalisation_20261118T150706Z/risk_evaluation.json",
+    "holdout_stocks": 50, "test_period": "July 2024 – December 2025",
+    "correlation": 0.7782634641857783, "level_accuracy": 0.6661142857142857,
+    "high_precision": 0.7393285735986632, "reliability": "Good",
+    "confirm_2026_correlation": 0.8051485663630321, "confirm_2026_level_accuracy": 0.7148258706467662,
+    "evaluated_five_level_accuracy": 0.568, "evaluated_five_reliability": "Moderate",
+}
+
+
+def reliability_for(evaluated_stock: bool) -> str:
+    """Pre-declared rule results: Good on the 50 holdout stocks; Moderate on the five evaluated stocks."""
+    return EVIDENCE["evaluated_five_reliability"] if evaluated_stock else EVIDENCE["reliability"]

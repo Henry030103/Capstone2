@@ -87,12 +87,18 @@ def score(rows: pd.DataFrame, cutoffs, majority_level: int) -> dict:
     usual = rows["usual"].to_numpy()
     truth, predicted = level(realised, cutoffs), level(expected, cutoffs)
     long_run = level(np.where(np.isfinite(usual), usual, expected), cutoffs)
-    ratio = np.abs(np.log(expected / realised))
+    # Log measures are undefined when a stock did not move at all over a 20-session window
+    # (e.g. suspended or very thinly traded). Those rows are excluded from log measures only
+    # and counted; the rank correlation and level accuracy use every row.
+    positive = (expected > 0) & (realised > 0)
+    ratio = np.abs(np.log(expected[positive] / realised[positive]))
     return {
         "rows": int(len(rows)), "stocks": int(rows["Ticker"].nunique()),
-        "correlation_log": float(np.corrcoef(np.log(expected), np.log(realised))[0, 1]),
+        "zero_movement_rows_excluded_from_log_measures": int((~positive).sum()),
+        "correlation_log": float(np.corrcoef(np.log(expected[positive]), np.log(realised[positive]))[0, 1]),
+        "correlation_rank_all_rows": float(pd.Series(expected).corr(pd.Series(realised), method="spearman")),
         "median_abs_error_pct_points": float(np.median(np.abs(expected - realised))),
-        "median_relative_error": float(np.median(np.abs(expected - realised) / realised)),
+        "median_relative_error": float(np.median(np.abs(expected[positive] - realised[positive]) / realised[positive])),
         "within_50_percent": float(np.mean(ratio < np.log(1.5))),
         "level_accuracy": float(np.mean(truth == predicted)),
         "level_accuracy_chance": 1 / 3,

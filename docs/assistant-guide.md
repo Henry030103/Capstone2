@@ -42,6 +42,24 @@ This guide is sent to the AI assistant with every question. It describes the sys
 - These results are **weak and close to chance**. The model's small advantage over the simple baseline is not statistically established, and results differ between stocks.
 - After the research period (January to November 2026), a **retrospective** check gave similar results: about 50.9% correct, against about 49.6% for the previous-direction baseline.
 
+## Risk outlook (the main, more reliable signal)
+
+- Every stock page leads with a **risk outlook for the next 20 trading days**: how large the daily price swings are likely to be. It says nothing about direction.
+- **How it is estimated:** the expected daily move is the size of the stock's daily moves over the last 20 sessions. The stock's usual level is the same measure over about a year.
+- **Levels:**
+  - **Low:** under ±1.75% a day;
+  - **Medium:** ±1.75–3.5% a day;
+  - **High:** over ±3.5% a day.
+
+  These cut-offs were fixed from pre-July-2024 training data before testing.
+- **Tested reliability: Good.** On 50 never-seen US stocks (July 2024 – December 2025):
+  - the level was right about 67 in 100 (guessing: 33);
+  - expected and actual move sizes were closely related (correlation 0.78);
+  - it was confirmed on 2026 (71 in 100, correlation 0.81).
+- **On the five evaluated stocks it is Moderate** (about 57 in 100), because their risk changes little.
+- A simple "past year's volatility" rule chose the level slightly more often correctly, so the page also shows the stock's usual move.
+- Risk is not advice. A High-risk stock is not "bad", and a Low-risk stock is not "safe".
+
 ## Forecasts for other US stocks (applied model)
 
 - Since Stage 9, every listed US stock (about 5,900) receives a next-session forecast from the same saved model. Stocks other than the five evaluated ones are labelled **Applied model**.

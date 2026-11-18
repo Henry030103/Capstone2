@@ -1,0 +1,148 @@
+{
+  "created_at_utc": "2026-11-18T16:59:40.743518+00:00",
+  "cutoffs": [
+    1.75,
+    3.5
+  ],
+  "majority_level": 1,
+  "horizon_sessions": 20,
+  "estimator": "std of last 20 daily returns",
+  "reliability_rule": {
+    "Good": [
+      0.6,
+      0.55
+    ],
+    "Moderate": [
+      0.4,
+      0.45
+    ]
+  },
+  "reliability_main_test": "Low",
+  "reliability_confirmation": "Good",
+  "results": {
+    "holdout_50": {
+      "test_2024_07_to_2025_12": {
+        "rows": 17500,
+        "stocks": 50,
+        "correlation_log": NaN,
+        "median_abs_error_pct_points": 0.7911682602274083,
+        "median_relative_error": 0.3132161341825019,
+        "within_50_percent": 0.596,
+        "level_accuracy": 0.6661142857142857,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.3490857142857143,
+        "level_accuracy_long_run_usual": 0.7328571428571429,
+        "actual_level_shares": [
+          0.2796,
+          0.3490857142857143,
+          0.3713142857142857
+        ],
+        "high_precision": 0.7393285735986632,
+        "high_recall": 0.7489996922129886
+      },
+      "confirm_2026": {
+        "rows": 10050,
+        "stocks": 50,
+        "correlation_log": 0.8051485663630321,
+        "median_abs_error_pct_points": 0.6876856484260134,
+        "median_relative_error": 0.2689369405127564,
+        "within_50_percent": 0.6712437810945273,
+        "level_accuracy": 0.7148258706467662,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.3410945273631841,
+        "level_accuracy_long_run_usual": 0.7660696517412935,
+        "actual_level_shares": [
+          0.2797014925373134,
+          0.3410945273631841,
+          0.3792039800995025
+        ],
+        "high_precision": 0.7716919739696312,
+        "high_recall": 0.7467856205720284
+      }
+    },
+    "training_100": {
+      "test_2024_07_to_2025_12": {
+        "rows": 34935,
+        "stocks": 100,
+        "correlation_log": 0.7515381143661594,
+        "median_abs_error_pct_points": 0.8443440952475534,
+        "median_relative_error": 0.3018908404384641,
+        "within_50_percent": 0.6186918563045656,
+        "level_accuracy": 0.6703878631744669,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.3436954343781308,
+        "level_accuracy_long_run_usual": 0.710891655932446,
+        "actual_level_shares": [
+          0.23523686847001574,
+          0.3436954343781308,
+          0.42106769715185344
+        ],
+        "high_precision": 0.7446516730663741,
+        "high_recall": 0.7382732834806254
+      },
+      "confirm_2026": {
+        "rows": 20100,
+        "stocks": 100,
+        "correlation_log": 0.7777258760445706,
+        "median_abs_error_pct_points": 0.7282860477025542,
+        "median_relative_error": 0.2665766008474906,
+        "within_50_percent": 0.6665174129353234,
+        "level_accuracy": 0.722089552238806,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.3245273631840796,
+        "level_accuracy_long_run_usual": 0.7321890547263682,
+        "actual_level_shares": [
+          0.24970149253731344,
+          0.3245273631840796,
+          0.42577114427860696
+        ],
+        "high_precision": 0.7884020004763039,
+        "high_recall": 0.7736620705772377
+      }
+    },
+    "evaluated_5": {
+      "test_2024_07_to_2025_12": {
+        "rows": 1750,
+        "stocks": 5,
+        "correlation_log": 0.5480633438966553,
+        "median_abs_error_pct_points": 0.5388619555000018,
+        "median_relative_error": 0.31469315424905575,
+        "within_50_percent": 0.6571428571428571,
+        "level_accuracy": 0.568,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.39371428571428574,
+        "level_accuracy_long_run_usual": 0.5417142857142857,
+        "actual_level_shares": [
+          0.5262857142857142,
+          0.39371428571428574,
+          0.08
+        ],
+        "high_precision": 0.4276315789473684,
+        "high_recall": 0.4642857142857143
+      },
+      "confirm_2026": {
+        "rows": 1005,
+        "stocks": 5,
+        "correlation_log": 0.07713864632056205,
+        "median_abs_error_pct_points": 0.5241057751116869,
+        "median_relative_error": 0.27847365989011796,
+        "within_50_percent": 0.6577114427860696,
+        "level_accuracy": 0.536318407960199,
+        "level_accuracy_chance": 0.3333333333333333,
+        "level_accuracy_always_majority": 0.56318407960199,
+        "level_accuracy_long_run_usual": 0.5472636815920398,
+        "actual_level_shares": [
+          0.3970149253731343,
+          0.56318407960199,
+          0.03980099502487562
+        ],
+        "high_precision": 0.0,
+        "high_recall": 0.0
+      }
+    }
+  },
+  "protected_files": {
+    "count": 277,
+    "unchanged": true
+  }
+}

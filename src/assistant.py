@@ -97,7 +97,10 @@ You help users understand what the dashboard shows. Follow these rules in every 
    specific stock. If inputs_far_outside_training_range is not empty, say the probability is an exaggerated
    extrapolation and must not be read as confidence. If history is short (a recent listing), say which values
    are not available yet and why.
-14. Higher probabilities were not found to be more accurate. Never describe a forecast as "strong",
+14. The risk outlook (risk_outlook in FACTS) forecasts how large daily price swings are likely to be over the next
+   20 trading days, not their direction. It is the more reliable signal: report its level, expected daily move
+   and its own reliability label exactly as given. Never turn a risk level into a buy/sell suggestion.
+15. Higher probabilities were not found to be more accurate. Never describe a forecast as "strong",
    "confident" or "reliable" because its probability is high.
 """
 
@@ -322,6 +325,26 @@ def build_facts(
                 "note_on_extreme_inputs": ("If this list is not empty, the probability is an exaggerated "
                                            "extrapolation and must not be read as confidence.")}
     facts["forecast"] = _section(forecast)
+
+    def risk_section():
+        from config.risk_model import EVIDENCE as RISK_EVIDENCE, LEVEL_CUTOFFS, reliability_for
+        from src import risk
+        if not has_data:
+            return {"available": False, "reason": "No saved daily data for this stock."}
+        outlook = risk.risk_outlook(frame)
+        return {"available": True, "horizon_trading_days": outlook["horizon_sessions"], "level": outlook["level"],
+                "expected_daily_move_percent": outlook["expected_daily_move_pct"],
+                "usual_daily_move_percent": outlook["usual_daily_move_pct"],
+                "compared_with_usual": outlook["compared_with_usual"],
+                "level_cutoffs_percent": {"low_below": LEVEL_CUTOFFS[0], "high_above": LEVEL_CUTOFFS[1]},
+                "reliability": reliability_for(evaluated),
+                "tested_evidence": {"holdout_stocks": RISK_EVIDENCE["holdout_stocks"],
+                                    "test_period": RISK_EVIDENCE["test_period"],
+                                    "level_accuracy": RISK_EVIDENCE["level_accuracy"],
+                                    "correlation": RISK_EVIDENCE["correlation"],
+                                    "evaluated_five_level_accuracy": RISK_EVIDENCE["evaluated_five_level_accuracy"]},
+                "meaning": "size of likely daily price swings, not direction"}
+    facts["risk_outlook"] = _section(risk_section)
 
     def explanation():
         if not facts["forecast"].get("available"):
