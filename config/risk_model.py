@@ -1,0 +1,26 @@
+"""Risk outlook settings, fixed before evaluation.
+
+The estimator and the reliability rule below were declared before the formal
+test. LEVEL_CUTOFFS come from ``python -m src.risk_evaluation calibrate``, which
+uses only the 100 training-group stocks and input dates up to 2024-07-11 (the
+end of the Stage 3 training period). They were frozen here before
+``python -m src.risk_evaluation evaluate`` was run.
+"""
+
+HORIZON_SESSIONS = 20          # forecast window: the next 20 trading sessions (about one month)
+RECENT_SESSIONS = 20           # estimator: standard deviation of the last 20 daily returns
+USUAL_SESSIONS = 250           # the stock's usual level: last 250 sessions (about one year)
+USUAL_MIN_SESSIONS = 200
+
+LEVEL_CUTOFFS = (1.75, 3.5)     # % daily move; terciles 1.786 / 3.410 of 155,089 training rows (99 stocks), rounded to 0.25
+
+LOWER_THAN_USUAL = 0.8         # recent / usual below this -> "lower than usual"
+HIGHER_THAN_USUAL = 1.25       # above this -> "higher than usual"
+
+# Pre-declared reliability rule (applied to the holdout stocks in the formal test period):
+#   Good     if correlation(log expected, log realised) >= 0.60 and level accuracy >= 0.55
+#   Moderate if correlation >= 0.40 and level accuracy >= 0.45
+#   Low      otherwise
+RELIABILITY_RULE = {"Good": (0.60, 0.55), "Moderate": (0.40, 0.45)}
+
+EVIDENCE = None                # filled in from the saved evaluation report after the test
