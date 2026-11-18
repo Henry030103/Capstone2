@@ -55,12 +55,15 @@ def _scope_note(result: dict) -> None:
         st.caption(f"**{EVALUATED_LABEL} stock** · included in the locked final test (Macro F1 0.499, close to chance).")
     extreme = (result.get("input_range") or {}).get("extreme") or []
     if extreme:
-        listed = ", ".join(f"{item['name']} ({item['sd']:.0f} standard deviations)" for item in extreme[:3])
+        names = ", ".join(item["name"] for item in extreme[:3])
+        details = ", ".join(f"{item['name']} {item['sd']:.0f} standard deviations" for item in extreme[:3])
+        indicator = "indicator is" if len(extreme) == 1 else "indicators are"
         st.warning(
-            f"**Inputs far outside the model's training range:** {listed}. The probability above is an "
-            "extrapolation and is exaggerated — do not read it as confidence. In testing, forecasts with such "
-            f"inputs ({EXTREME_EVIDENCE['share_of_holdout_rows']:.0%} of cases) were about as often right as others "
-            f"({EXTREME_EVIDENCE['accuracy_extreme']:.1%} vs {EXTREME_EVIDENCE['accuracy_other']:.1%})."
+            f"⚠️ **Unusual stock for this model:** this stock's {names} {indicator} far outside the range the "
+            f"model learned from. The {result['probability']:.1%} figure is exaggerated — treat this forecast like "
+            "any other ~52% estimate.  \n"
+            f"*Details: {details} from the training data; such cases were "
+            f"{EXTREME_EVIDENCE['accuracy_extreme']:.1%} correct in testing.*"
         )
 
 

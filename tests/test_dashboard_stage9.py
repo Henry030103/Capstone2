@@ -164,3 +164,15 @@ def test_market_status_text():
     assert dashboard.market_status(datetime(2026, 11, 18, 15, 0, tzinfo=timezone.utc)).startswith("Open · closes 4:00 pm")
     assert dashboard.market_status(datetime(2026, 11, 18, 12, 0, tzinfo=timezone.utc)).startswith("Closed · opens 9:30 am")
     assert dashboard.market_status(datetime(2026, 11, 22, 15, 0, tzinfo=timezone.utc)).startswith("Closed · next session")
+
+
+def test_out_of_range_warning_uses_plain_language():
+    app = AppTest.from_string("""
+from src.dashboard_prediction import _scope_note
+_scope_note({"scope": "applied", "probability": 0.925,
+             "input_range": {"extreme": [{"feature": "macd", "name": "MACD (USD)", "sd": 74.5}]}})
+""").run()
+    warning = " ".join(w.value for w in app.warning)
+    assert "Unusual stock for this model" in warning
+    assert "The 92.5% figure is exaggerated" in warning and "any other ~52% estimate" in warning
+    assert "MACD (USD) 74 standard deviations" in warning
