@@ -71,6 +71,20 @@ At the user's request, the Assistant tab was replaced by a floating launcher in 
   - One older dashboard test expected exactly one button on the missing-data page. It now expects the refresh button plus the assistant launcher, and still checks that no research-data fallback is offered.
 - **Rerun after the fix:** an answer to "Explain this stock's current signal." reported "Macro F1 0.499, balanced accuracy 0.503" and the 2026-11-17 → 2026-11-18 AAPL forecast (Bearish 51.9%).
 
+### Message-area height fix
+
+The user saw a large empty gap below the chat box. Streamlit fixes a scroll container's height on the wrapper one level above the keyed container (`flex: 0 0 460px`), so the earlier CSS never took effect. An earlier measurement of 460 px had looked correct only because of the window size at the time.
+
+The wrapper now flexes to fill the panel. Measured results:
+
+| Screen | Message area | Chat box top |
+| --- | --- | --- |
+| 1920 × 1000 | 98 → 861 px | 873 px |
+| 1366 × 700 | 98 → 560 px | 572 px |
+| 400 × 820 (phone) | 97 → 680 px | 692 px |
+
+A real answer at 1920 × 1000 filled a 763 px area and was auto-scrolled to its end.
+
 ## Remaining
 
 - Your own visual check of the floating assistant is still recommended.

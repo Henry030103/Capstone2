@@ -103,9 +103,11 @@ STYLES = f"""
 .ma-chip b {{ color: #eef3fb; }}
 .ma-greeting h3 {{ margin: 14px 0 6px; font-size: 1.25rem; color: #eef3fb; }}
 .ma-greeting p {{ margin: 0 0 6px; color: #9bacbf; font-size: .9rem; line-height: 1.55; }}
-/* fill the panel: viewport minus header, chip, chat box, footer and spacing */
-.st-key-assistant-messages {{ height: calc(100vh - 235px) !important; max-height: none !important;
-  min-height: 200px; border: none !important; }}
+/* The conversation takes all remaining panel height, so the chat box sits at the bottom.
+   Streamlit fixes the scroll height on the wrapper around the keyed container. */
+.st-key-assistant-panel [data-testid="stLayoutWrapper"]:has(> .st-key-assistant-messages) {{
+  flex: 1 1 0% !important; height: auto !important; min-height: 160px; }}
+.st-key-assistant-messages {{ height: 100% !important; max-height: none !important; border: none !important; }}
 .st-key-assistant-messages [data-testid="stChatMessage"] {{ padding: .55rem .6rem; }}
 .ma-note {{ text-align: center; color: #9bacbf; font-size: .76rem; margin: 4px 0; }}
 .ma-note span {{ border: 1px solid #28354a; border-radius: 999px; padding: 2px 10px; }}
