@@ -55,3 +55,24 @@ This is a separate experiment. The website, the saved model, the locked final te
 ## Decision supported by this evidence
 
 Applying the current model to all listed stocks (Option B), with a clear label and the measured evidence above, is justified. Building a new multi-stock model (Option C) is not justified by these results.
+
+## Confidence check — is the model more accurate when it is more confident?
+
+**Command:** `python -m src.confidence_check`. It reuses the same stocks and cached data (no downloads), and the results are saved as `confidence_check.json` in the report folder.
+
+Confidence is the model's probability for its predicted direction. Patterns were explored on the 100 training-group stocks and confirmed on the 50 holdout stocks and the five evaluated stocks.
+
+| Confidence band | Training 100: share / accuracy | Holdout 50: share / accuracy | Evaluated 5: share / accuracy |
+| --- | --- | --- | --- |
+| 50–51% | 33.8% / 0.510 | 35.2% / 0.515 | 28.5% / 0.527 |
+| 51–52% | 23.8% / 0.518 | 24.3% / 0.519 | 22.4% / 0.508 |
+| 52–53% | 13.9% / 0.526 | 13.6% / 0.523 | 17.5% / 0.531 |
+| 53–55% | 13.9% / 0.518 | 14.1% / 0.526 | 21.3% / 0.479 |
+| 55–60% | 10.2% / 0.534 | 9.4% / 0.539 | 8.9% / 0.480 |
+| ≥ 60% | 4.4% / 0.552 | 3.4% / 0.519 | 1.5% / 0.471 |
+| Correlation (confidence, correct) | +0.015 | +0.006 | −0.041 |
+
+**Interpretation.**
+- Most forecasts are close to 50%: the median confidence is about 51.5–52%, and 90% of forecasts are below about 56%.
+- The slight upward trend seen on the training group did not hold up. On the holdout stocks the top band fell back to 0.519, and on the five evaluated stocks higher-confidence forecasts were *less* accurate.
+- **Higher model probability is therefore not a reliable sign of a more accurate forecast**, and the dashboard should not label "strong" versus "weak" signals. This supports showing probabilities as uncalibrated estimates only.
