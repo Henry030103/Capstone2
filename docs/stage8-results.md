@@ -60,6 +60,12 @@ At the user's request, the Assistant tab was replaced by a floating launcher in 
 - **Asking a question:** the suggested question "Explain this stock's current signal." returned a grounded AAPL answer from `gemini-3.5-flash-lite`. The message area auto-scrolled to the end, the stamp was correct and the counter showed 1 of 20.
 - **New chat, History, reopening and Close** all behaved as designed. Two polish fixes followed: left-aligned history entries and a "Back to chat" button.
 - **Number format:** that answer rounded Macro F1 to "0.50". The rules now require evaluation scores with three decimals exactly as supplied (0.499).
+- **Follow-up checks (same day):**
+  - **Server:** no Python errors in the server log, and no error boxes on the page.
+  - **Browser console:** the only errors were reconnect attempts while the preview server was deliberately stopped.
+  - **Deprecated setting:** the server log warned about `use_container_width` in the Stage 6 explanation code. It is replaced by `width="stretch"`, and the 22 explanation and prediction-panel tests pass.
+  - **Keyboard:** the launcher is reachable by keyboard. Its icon is hidden from screen readers and the button label reads "Open the Market desk assistant". The greeting bubble appears on keyboard focus.
+  - **Wide screens:** at 1280 × 800 the dashboard was padded instead of the outer area, but the cards were squeezed ("$35…"). The panel now makes room only from 1500 px and overlays below that. At 1920 × 1000 the full dashboard and the panel are visible side by side.
 - **Tests:** the assistant tests were rewritten for the widget; **45 passed**.
   - The full suite gave **513 passed**.
   - One older dashboard test expected exactly one button on the missing-data page. It now expects the refresh button plus the assistant launcher, and still checks that no research-data fallback is offered.

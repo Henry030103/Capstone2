@@ -27,7 +27,7 @@ The first version used an Assistant tab. It was redesigned at the user's request
 
 - **Launcher.** A round icon is fixed 28 px from the bottom-right corner (16 px on phones). It is an original design in the dashboard's colours.
 - **Hover greeting.** Hovering over the icon, or focusing it with the keyboard, shows a bubble: "👋 Hi there! How can I help today?", with a one-line description. The bubble is pure CSS, so it appears instantly. It is hidden on phones, where the icon opens the panel directly. The hidden bubble never blocks clicks on the dashboard behind it.
-- **Panel.** Clicking the icon opens a 420 px panel on the right; on screens of 900 px or wider the dashboard moves left so nothing is covered. Below 768 px the panel fills the screen. It contains:
+- **Panel.** Clicking the icon opens a 420 px panel on the right; on screens of 1500 px or wider the dashboard makes room so nothing is covered; between 768 and 1500 px the panel overlays the right side instead, so the summary cards are never squeezed. Below 768 px the panel fills the screen. It contains:
   - a header with the title and icon buttons for **History**, **New chat** and **Close** (screen-reader labels and tooltips included);
   - a context chip, "Talking about AAPL · data up to …";
   - for a new conversation, the greeting and suggested questions as buttons;

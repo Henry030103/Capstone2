@@ -127,11 +127,12 @@ STYLES = f"""
 </style>
 """
 
-# Pushes the dashboard left on wide screens so the open panel does not cover it.
+# On large screens the dashboard makes room for the open panel. Below 1500 px the
+# panel overlays the right side instead, so the summary cards are never squeezed.
 OPEN_STYLES = f"""
 <style>
-@media (min-width: 900px) {{
-  [data-testid="stMain"], .stMain {{ margin-right: {PANEL_WIDTH}px; }}
+@media (min-width: 1500px) {{
+  [data-testid="stMainBlockContainer"] {{ padding-right: calc({PANEL_WIDTH}px + 1.5rem) !important; }}
 }}
 </style>
 """

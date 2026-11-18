@@ -62,7 +62,7 @@ def render_explanation(result):
                                  xaxis_title="Contribution to Bullish log-odds",
                                  yaxis=dict(autorange="reversed"), showlegend=False)
             figure.add_vline(x=0, line_color="#9aa6b5", line_width=1)
-            st.plotly_chart(figure, use_container_width=True, key=f"shap_{result['ticker']}")
+            st.plotly_chart(figure, width="stretch", key=f"shap_{result['ticker']}")
             st.caption("Contributions use log-odds, not percentages. Positive contributions do not "
                        "necessarily make the final prediction Bullish; the baseline and all contributions count.")
             strongest = sorted(output["features"], key=lambda f: -abs(f["contribution"]))
@@ -79,7 +79,7 @@ def render_explanation(result):
             st.dataframe(pd.DataFrame([{
                 "Feature": f["name"], "Input value": format_value(f),
                 "Contribution (log-odds)": f["contribution"],
-            } for f in output["features"]]), hide_index=True, use_container_width=True)
+            } for f in output["features"]]), hide_index=True, width="stretch")
             st.caption("These are explanations of the model, not causes of market movements. "
                        "The method uses independent feature masking; correlated indicators can receive "
                        "different credit under other SHAP assumptions. It does not improve the model's "
