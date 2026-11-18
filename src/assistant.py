@@ -88,6 +88,12 @@ You help users understand what the dashboard shows. Follow these rules in every 
    Do not add extra precision such as "specifically 50.9665%".
 11. When explaining why the model chose a direction, describe the three largest contributions (and the
    overall net direction) unless the user asks for every indicator.
+12. The FACTS packet covers only the currently selected stock. If the user asks about a different stock,
+   say that its data is not in front of you and ask them to select that stock in the sidebar first (any
+   listed US stock can be opened). Never describe another stock from memory.
+13. For monitoring-only stocks, explain prices, indicators, data dates and data quality, and say clearly that
+   no prediction is made because the model was evaluated on five stocks only. If history is short (for a
+   recent listing), say which values are not available yet and why.
 """
 
 SUGGESTED_QUESTIONS = (
@@ -234,7 +240,8 @@ def build_facts(
     supported = ticker in RESEARCH_STOCKS
     facts: dict = {
         "facts_generated_at": instant.astimezone(ZoneInfo(DISPLAY_TIMEZONE)).isoformat(timespec="seconds"),
-        "stock": {"ticker": ticker, "company": DASHBOARD_STOCKS.get(ticker, ticker),
+        "stock": {"ticker": ticker, "symbol": _universe_symbol(ticker), "company": _company(ticker),
+                  "exchange": _exchange(ticker), "market": "United States",
                   "prediction_support": "evaluated stock: predictions supported" if supported
                   else "monitoring only: no predictions for this stock"},
     }
@@ -252,6 +259,10 @@ def build_facts(
                 "latest_completed_exchange_session": completed,
                 "data_is_current": summary["latest_date"] >= completed,
                 "saved_coverage_start": pd.Timestamp(frame["Date"].min()).date(),
+                "saved_trading_sessions": len(frame),
+                "history_note": ("listed after 2016; history starts at its first trading session"
+                                 if (metadata or {}).get("listed_after_coverage_start") else
+                                 "history from January 2016"),
                 "monitoring_revision": revision}
     facts["latest_session"] = _section(latest_session)
 
@@ -265,7 +276,12 @@ def build_facts(
     def indicators():
         if not has_data:
             return {"available": False, "reason": "No saved daily data for this stock."}
-        latest = compute_features(frame).iloc[-1]
+        try:   # reuse the dashboard's cached indicator table (keyed by stock and data revision)
+            from src.dashboard_indicators import cached_monitoring_features
+            calculated = cached_monitoring_features(frame, ticker, revision)
+        except ValueError:
+            calculated = compute_features(frame)
+        latest = calculated.iloc[-1]
         values = {INDICATOR_NAMES[name]: latest[name] for name in INDICATOR_NAMES if name in latest}
         return {"available": bool(latest["FeatureEligible"]), "date": latest["Date"].date(),
                 "eligible_for_prediction": bool(latest["FeatureEligible"]),
@@ -345,6 +361,22 @@ def build_facts(
     facts["signal_history"] = _section(signal_history)
     facts["not_provided"] = ["intraday prices", "news", "fundamentals", "analyst opinions", "real-time quotes"]
     return _clean(facts)
+
+
+def _company(ticker: str) -> str:
+    from src import universe
+    return universe.company_name(ticker) if universe.is_listed(ticker) else DASHBOARD_STOCKS.get(ticker, ticker)
+
+
+def _universe_symbol(ticker: str) -> str:
+    from src import universe
+    return universe.display_symbol(ticker)
+
+
+def _exchange(ticker: str) -> str:
+    from src import universe
+    row = universe.lookup(ticker)
+    return row["exchange"] if row else "US exchange"
 
 
 def facts_stamp(facts: dict) -> str:

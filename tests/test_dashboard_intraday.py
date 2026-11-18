@@ -153,11 +153,12 @@ def test_auto_toggle_pause_and_inactive_tab_stop_future_requests(intraday_backen
 def test_stock_switch_shows_matching_data_and_default_auto_off(intraday_backend):
     app = open_intraday(run_app())
     for ticker in RESEARCH_STOCKS:
-        app.sidebar.selectbox[0].set_value(ticker).run()
+        app.selectbox(key="selected_stock").set_value(ticker).run()
         assert not app.exception
         assert intraday_backend["calls"][-1] == ("get",ticker,None)
         assert app.toggle(key=f"intraday_auto_{ticker}").value is False
-        assert f"Intraday · {RESEARCH_STOCKS[ticker]} ({ticker})" in [item.value for item in app.subheader]
+        from src import universe
+        assert f"Intraday · {universe.company_name(ticker)} ({ticker})" in [item.value for item in app.subheader]
         assert f"${bars(ticker).iloc[-1]['Close']:,.4f}" in page_text(app)
 
 

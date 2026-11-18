@@ -130,9 +130,10 @@ def assert_chart_and_table_agree(app, expected):
 def test_all_stock_selections_use_matching_monitoring_only(synthetic_backend):
     app = run_app()
     for ticker, company in DASHBOARD_STOCKS.items():
-        app.sidebar.selectbox[0].set_value(ticker).run()
+        app.selectbox(key="selected_stock").set_value(ticker).run()
         assert not app.exception
-        assert any(header.value == f"{company} · {ticker}" for header in app.header)
+        from src import universe
+        assert any(header.value == f"{universe.company_name(ticker)} · {ticker}" for header in app.header)
         select_period(app, "All")
         assert set(app.dataframe[0].value["Ticker"]) == {ticker}
         assert_chart_and_table_agree(app, synthetic_backend["frames"][ticker])
@@ -247,7 +248,7 @@ def test_chart_keeps_interaction_without_an_export_control(synthetic_backend):
 def test_stock_switch_resets_date_bounds_for_different_coverage(synthetic_backend):
     app = select_period(run_app(), "Custom")
     app.date_input[0].set_value((date(2024, 1, 2), date(2024, 1, 2))).run()
-    app.sidebar.selectbox[0].set_value("MSFT").run()
+    app.selectbox(key="selected_stock").set_value("MSFT").run()
     assert not app.exception
     select_period(app, "Custom")
     assert app.date_input[0].value == (date(2025, 6, 2), date(2025, 7, 1))
@@ -313,8 +314,8 @@ def test_missing_monitoring_offers_refresh_without_research_fallback(synthetic_b
     synthetic_backend["frames"].pop("AAPL")
     app = run_app()
     assert any("No saved monitoring dataset" in notice.value for notice in app.warning)
-    # Only the refresh action is offered; the floating assistant launcher is present on every page.
-    assert [button.key for button in app.button] == ["refresh_AAPL", "assistant-launch"]
+    # Only the refresh action is offered (plus the watchlist toggle and the floating assistant launcher).
+    assert [button.key for button in app.button] == ["refresh_AAPL", "watch_remove_AAPL", "assistant-launch"]
     assert len(app.get("plotly_chart")) == 0
     assert len(app.dataframe) == 0
 

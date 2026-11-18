@@ -1,0 +1,9 @@
+{
+  "source": "Nasdaq Trader symbol directory (nasdaqlisted.txt and otherlisted.txt)",
+  "urls": {
+    "nasdaq": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+    "other": "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
+  },
+  "fetched_at_utc": "2026-11-18T14:26:08.195026+00:00",
+  "rows": 5878
+}

@@ -6,6 +6,7 @@ Synthetic frames are used only in tests, never as a runtime fallback.
 
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -13,7 +14,7 @@ import streamlit as st
 
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import collection, market_calendar, storage
+from src import collection, market_calendar, on_demand, storage, universe
 from src.dashboard_charts import market_figure, price_figure, volume_figure
 from src.dashboard_indicators import render_indicators
 from src.dashboard_intraday import render_intraday
@@ -22,6 +23,7 @@ from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
 from src.dashboard_theme import apply_dashboard_style, brand, status_row
+from src.dashboard_watchlist import render_watchlist_overview, watchlist_toggle
 
 
 PROJECT_TITLE = (
@@ -265,17 +267,65 @@ def _render_about() -> None:
     st.caption("Stage 5 · Daily predictions and separate intraday monitoring · Yahoo Finance via yfinance")
 
 
+def _first_view_download(ticker: str) -> bool:
+    """Download a listed stock that has never been opened. Returns True when data is ready."""
+    symbol = universe.display_symbol(ticker)
+    session = st.session_state.setdefault("on_demand_downloads", on_demand.SessionDownloads())
+    try:
+        with st.spinner(f"Downloading {symbol} daily history for the first time (usually 5–15 seconds)…"):
+            result = on_demand.first_download(ticker, session)
+    except on_demand.OnDemandError as error:
+        st.warning(error.message)
+        return False
+    except Exception as error:  # noqa: BLE001 - a download problem must not break the page
+        st.error(f"{symbol} could not be downloaded right now ({type(error).__name__}). Please try again later.")
+        return False
+    if result.get("status") in {"updated", "unchanged"}:
+        load_saved_monitoring.clear()
+        st.toast(f"{symbol} history downloaded and saved.")
+        return True
+    if result.get("status") == "cooldown":
+        st.info(f"A recent download attempt for {symbol} did not succeed. {result['message']}")
+    elif result.get("status") == "busy":
+        st.info(f"Another download is in progress. Please try {symbol} again in a few seconds.")
+    else:
+        st.error(
+            f"{symbol} could not be downloaded. This can happen for very new, suspended or thinly traded "
+            f"listings, or when the data provider is unavailable. Details: {result.get('message', 'unknown error')}"
+        )
+    st.button("Try again", key=f"retry_download_{ticker}", icon=":material/refresh:")
+    return False
+
+
 def render_monitoring(ticker: str) -> None:
+    """Render one stock, then the floating assistant (available even on early exits)."""
+    context = {"frame": pd.DataFrame(), "metadata": {}, "revision": "missing"}
+    _render_monitoring_body(ticker, context)
+    render_assistant_widget(ticker, context["frame"], context["metadata"], context["revision"])
+
+
+def _render_monitoring_body(ticker: str, context: dict) -> None:
     """Read saved daily data; intraday requests live only in the active fragment."""
-    header, refresh = st.columns([5, 2], vertical_alignment="center", gap="medium", wrap=True)
+    row = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": "US"}
+    header, actions = st.columns([5, 2], vertical_alignment="center", gap="medium", wrap=True)
     with header:
-        st.caption("MARKET DESK / DAILY STOCK MONITOR")
-        st.header(f"{DASHBOARD_STOCKS[ticker]} · {ticker}")
-    with refresh:
+        st.caption(f"MARKET DESK / UNITED STATES · {row['exchange'].upper()}")
+        st.header(f"{row['name']} · {row['symbol']}")
+        if universe.is_evaluated(ticker):
+            status_row("⭐ Prediction available", "Evaluated research stock · next-session direction forecast", "fresh")
+        else:
+            status_row("Monitoring only", "Charts, indicators and the assistant; no prediction (the model was "
+                       "evaluated on five stocks only)", "neutral")
+    with actions:
         refresh_clicked = st.button(
             "Refresh market data", key=f"refresh_{ticker}", type="primary", width="stretch",
             help=f"Request this stock's full daily history. A {REFRESH_COOLDOWN_SECONDS // 60}-minute cooldown applies.",
         )
+        watchlist_toggle(ticker)
+    if ticker not in DASHBOARD_STOCKS:
+        if not on_demand.has_data(ticker) and not _first_view_download(ticker):
+            return
+        on_demand.touch(ticker)
     try:
         before_revision = _revision(ticker)
     except (OSError, ValueError) as error:
@@ -293,6 +343,7 @@ def render_monitoring(ticker: str) -> None:
     try:
         revision = _revision(ticker)
         frame, metadata = load_saved_monitoring(ticker, revision)
+        context.update(frame=frame, metadata=metadata, revision=revision)
     except FileNotFoundError:
         st.warning(f"No saved monitoring dataset is available for {ticker} yet.")
         render_prediction(pd.DataFrame(), ticker, before_revision, {},
@@ -300,14 +351,12 @@ def render_monitoring(ticker: str) -> None:
         st.write("Use Refresh market data to collect this stock. Research or another stock is never substituted.")
         with st.expander("About this project"):
             _render_about()
-        render_assistant_widget(ticker, pd.DataFrame(), {}, before_revision)
         return
     except (OSError, ValueError, KeyError, TypeError) as error:
         st.error(f"The saved monitoring dataset for {ticker} could not be used: {error}")
         render_prediction(pd.DataFrame(), ticker, before_revision, {},
                           unavailable_reason=f"The active monitoring input could not be validated: {error}")
         st.caption("No other stock or research dataset has been substituted. Inspect the reports or try a refresh.")
-        render_assistant_widget(ticker, pd.DataFrame(), {}, before_revision)
         return
     first, last = default_date_range(frame, full_history=True)
     try:
@@ -321,7 +370,7 @@ def render_monitoring(ticker: str) -> None:
         )
     state = "fresh" if expected is not None and last == expected else "stale" if expected is not None else "neutral"
     label = "Up to date · Completed daily data" if state == "fresh" else "Saved data needs a refresh" if state == "stale" else "Saved daily data · Freshness unverified"
-    status_row(label, f"NASDAQ · USD · Latest available {last.isoformat()}", state)
+    status_row(label, f"{row['exchange']} · USD · Latest available {last.isoformat()}", state)
     st.caption(
         f"Last successful retrieval: {retrieval_time_utc(metadata.get('retrieved_at_utc'))}  ·  "
         f"Latest expected completed session: {expected_text}"
@@ -385,7 +434,7 @@ def render_monitoring(ticker: str) -> None:
         st.caption(f"Saved coverage: {first.isoformat()} – {last.isoformat()} · {len(frame):,} daily rows · No automatic polling or intraday quotes")
     if intraday_view.open:
         with intraday_view:
-            render_intraday(ticker, DASHBOARD_STOCKS[ticker])
+            render_intraday(ticker, row["name"])
     if technical.open:
         with technical:
             render_indicators(frame, selected, ticker, revision)
@@ -402,28 +451,97 @@ def render_monitoring(ticker: str) -> None:
         st.caption("Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.")
     with about:
         _render_about()
-    # Floating assistant: bottom-right launcher and right-side panel, available on every tab.
-    render_assistant_widget(ticker, frame, metadata, revision)
+
+
+MARKETS = {"US": "United States · USD"}
+EXCHANGE_FILTERS = ("All US exchanges", *universe.EXCHANGES)
+
+
+def _clock(stamp: pd.Timestamp) -> str:
+    """'4:00 pm' (portable: Windows strftime has no %-I)."""
+    return f"{stamp:%I:%M %p}".lstrip("0").replace("AM", "am").replace("PM", "pm")
+
+
+def market_status(now: datetime | None = None) -> str:
+    """'Open · closes 4:00 pm New York' style status for the US market."""
+    instant = now or datetime.now(timezone.utc)
+    try:
+        local = instant.astimezone(ZoneInfo("America/New_York"))
+        schedule = market_calendar.session_schedule(local.date(), local.date())
+        if not schedule.empty:
+            opens = pd.Timestamp(schedule.iloc[0]["market_open"]).tz_convert("America/New_York")
+            closes = pd.Timestamp(schedule.iloc[0]["market_close"]).tz_convert("America/New_York")
+            if opens <= pd.Timestamp(instant) < closes:
+                return f"Open · closes {_clock(closes)} New York time"
+            if pd.Timestamp(instant) < opens:
+                return f"Closed · opens {_clock(opens)} New York time"
+        upcoming = market_calendar.expected_sessions(local.date() + timedelta(days=1), local.date() + timedelta(days=10))
+        return f"Closed · next session {upcoming[0]:%a %d %b}" if upcoming else "Closed"
+    except Exception:  # noqa: BLE001 - status text is informational only
+        return "Market status unavailable"
+
+
+def _stock_selector() -> str:
+    """Market → exchange → one combined 'search or choose' box over every listed US stock."""
+    st.selectbox("Market", list(MARKETS), format_func=MARKETS.get, key="market",
+                 help="Malaysia (Bursa Malaysia) will be added in the next part of this stage.")
+    st.caption(f"US market · {market_status()}")
+    exchange = st.selectbox("Exchange", EXCHANGE_FILTERS, key="exchange_filter")
+    try:
+        options = universe.stock_options(None if exchange == EXCHANGE_FILTERS[0] else exchange)
+    except universe.UniverseError:
+        options = list(DASHBOARD_STOCKS)
+    if not options:
+        options = list(DASHBOARD_STOCKS)
+    if st.session_state.get("selected_stock") not in options:
+        st.session_state["selected_stock"] = options[0]
+    ticker = st.selectbox(
+        "Stock", options, key="selected_stock", format_func=universe.option_label,
+        placeholder="Search or choose a stock…",
+        help="Type a symbol or company name (for example TSLA or Tesla), or scroll the list. ⭐ marks the five "
+             "evaluated stocks with predictions; all other stocks are monitoring only.",
+    )
+    try:
+        _, info = universe.directory()
+        st.caption(f"{len(options):,} stocks · US directory {info.get('copy', 'saved copy')} "
+                   f"({str(info.get('fetched_at_utc', ''))[:10] or 'snapshot'})")
+    except universe.UniverseError:
+        st.caption("Stock directory unavailable; showing configured stocks only.")
+    return ticker
 
 
 def main() -> None:
     st.set_page_config(page_title="Market desk · Daily stock monitoring", page_icon="📈",
                        layout="wide", initial_sidebar_state="auto")
     apply_dashboard_style()
+    if not st.session_state.get("_cleanup_checked"):
+        st.session_state["_cleanup_checked"] = True
+        on_demand.cleanup_if_due()
     with st.sidebar:
         brand()
-        st.caption("DAILY WATCHLIST")
-        ticker = st.selectbox(
-            "Stock", list(DASHBOARD_STOCKS), key="selected_stock",
-            format_func=lambda value: f"{value} — {DASHBOARD_STOCKS[value]}",
-            help="Type within the selector to filter configured stocks. External ticker search is not enabled.",
-        )
+        view = st.segmented_control("View", ["Stock", "Watchlist"], key="main_view", default="Stock",
+                                    help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks.")
+        ticker = _stock_selector()
         st.caption("Yahoo Finance via yfinance · Adjusted USD prices · Provider-reported share volume")
         st.divider()
         st.markdown("**Saved daily history**")
-        st.caption("Daily inputs use completed Nasdaq sessions. Intraday shows separate, periodically requested regular-session bars with unverified feed delay.")
+        st.caption("Daily inputs use completed US exchange sessions. A stock is downloaded the first time it is "
+                   "opened; later updates use Refresh market data. Intraday shows separate, periodically requested "
+                   "regular-session bars with unverified feed delay.")
         with st.expander("Research scope"):
             st.write(", ".join(RESEARCH_STOCKS))
-            st.caption("The fixed research universe is separate from this expandable dashboard list.")
+            st.caption("Predictions cover only these five evaluated stocks. Every other listed US stock is "
+                       "monitoring only.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
-    render_monitoring(ticker)
+    if view == "Watchlist":
+        render_watchlist_overview()
+        frame, metadata, revision = pd.DataFrame(), {}, "missing"
+        if on_demand.has_data(ticker):
+            try:
+                revision = _revision(ticker)
+                frame, metadata = load_saved_monitoring(ticker, revision)
+            except Exception:  # noqa: BLE001 - the assistant then reports the data as unavailable
+                frame, metadata, revision = pd.DataFrame(), {}, "missing"
+        render_assistant_widget(ticker, frame, metadata, revision)
+    else:
+        render_monitoring(ticker)

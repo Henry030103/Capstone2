@@ -524,3 +524,22 @@ def test_dashboard_no_longer_has_assistant_tab():
     from pathlib import Path
     source = Path("src/dashboard.py").read_text(encoding="utf-8")
     assert '"Assistant"' not in source and "render_assistant_widget(ticker, frame, metadata, revision)" in source
+
+
+# --------------------------------------------------------------------------- Stage 9: any listed US stock
+
+def test_facts_for_listed_monitoring_only_stock_use_directory_details(fake_model):
+    facts = assistant.build_facts("TSLA", frame("TSLA"), {"listed_after_coverage_start": True}, "mon", now=NOW)
+    stock = facts["stock"]
+    assert stock["company"] == "Tesla, Inc." and stock["exchange"] == "Nasdaq" and stock["market"] == "United States"
+    assert stock["prediction_support"].startswith("monitoring only")
+    assert facts["forecast"]["available"] is False and "outside the five evaluated" in facts["forecast"]["reason"]
+    assert facts["latest_session"]["history_note"].startswith("listed after 2016")
+    assert facts["latest_session"]["saved_trading_sessions"] == 80
+
+
+def test_rules_cover_other_stocks_and_monitoring_only():
+    prompt = assistant.system_prompt()
+    assert "ask them to select that stock in the sidebar first" in prompt
+    assert "Never describe another stock from memory" in prompt
+    assert "no prediction is made because the model was evaluated on five stocks only" in prompt

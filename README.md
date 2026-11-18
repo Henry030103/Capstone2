@@ -2,7 +2,11 @@
 
 **Project title:** An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation
 
-## Current scope: Stage 8
+## Current scope: Stage 9 (Part A)
+
+Stage 9 Part A makes **every listed US company stock** (about 5,900 on Nasdaq, NYSE, NYSE American and other US exchanges, from the official Nasdaq Trader directory) searchable in one combined **search or choose** box. It sits under a **Market** selector (United States) and an **Exchange** filter. A stock's history downloads the first time it is opened, with per-session and daily limits; later updates use Refresh market data. Unused on-demand data is tidied away automatically. Predictions remain limited to the five evaluated stocks (⭐); all other stocks are **monitoring only**, with charts, indicators, intraday and the assistant. A personal **watchlist** is kept in the page's web address, and a **Watchlist** overview page lists it. See [Stage 9 methodology](docs/stage9-methodology.md) and [Stage 9 results](docs/stage9-results.md). Part B (Bursa Malaysia) is planned.
+
+### Previous scope: Stage 8
 
 Stage 8 adds a **floating assistant**: a chat icon fixed to the bottom-right corner on every page shows a greeting on hover and, when clicked, opens a chat panel on the right (full screen on phones) with suggested questions and session conversation history. It is a grounded AI chat that explains the selected stock's dashboard (forecast, SHAP explanation, indicators, data dates, signal history and model evaluation). Each answer comes only from a **facts packet** built from the project's saved data, the reviewed [knowledge guide](docs/assistant-guide.md) and fixed rules: no invented facts, no buy/sell/hold advice, no guarantees, and no changes to forecasts. It uses the **Google Gemini API free tier** (`gemini-3.8-flash`, with Flash-Lite backups when Google is busy or a free quota runs out). The model gets no tools. The key lives only in the Git-ignored `.streamlit/secrets.toml` as `GEMINI_API_KEY`; without it the panel shows setup steps and everything else works. Limits: 500 characters per question, a 5-second pause, 20 questions per session and 200 per day. See [Stage 8 methodology](docs/stage8-methodology.md) and [Stage 8 results](docs/stage8-results.md).
 
@@ -97,6 +101,11 @@ Stage 4 adds scikit-learn **1.9.1**, SciPy **1.18.1**, joblib **1.6.0**, threadp
 | `src/dashboard_assistant.py` | Floating assistant: bottom-right launcher, hover greeting, right-side chat panel and session history. |
 | `src/verify_stage8.py` | Real-answer check with fixed and trap questions. |
 | `docs/assistant-guide.md` | Reviewed knowledge guide sent to the assistant. |
+| `src/universe.py` | Stage 9 US stock directory from the official Nasdaq Trader files (daily refresh, fallbacks, search helpers). |
+| `src/on_demand.py` | First-view downloads for any listed US stock, guardrails and tidy-up (`python -m src.on_demand cleanup`). |
+| `src/dashboard_watchlist.py` | Watchlist (kept in the page address) and Watchlist overview page. |
+| `reference/us_stocks.csv` | Committed snapshot of the US stock directory, so the app works offline or on a first run. |
+| `data/universe/` | Daily directory copy, download counter, view times and tidy-up record (not in Git). |
 | `.streamlit/secrets.toml` | Local Gemini key and optional assistant settings (not in Git). |
 | `data/assistant/` | Daily usage counter and optional UAT chat log (not in Git). |
 | `src/verify_data.py` | Read-only saved-data checks and verification report. |

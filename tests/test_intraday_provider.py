@@ -89,6 +89,6 @@ def test_attempt_limits_checked_before_request(provider_backend, attempts):
 
 
 def test_unsupported_ticker_rejected_before_request(provider_backend):
-    with pytest.raises(ValueError, match="supports only"):
-        provider.fetch_intraday("META")
+    with pytest.raises(ValueError, match="listed US stocks only"):
+        provider.fetch_intraday("ZZZZQ")
     assert not provider_backend["tickers"]

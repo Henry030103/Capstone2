@@ -67,3 +67,7 @@ Desktop.ini
 
 # Local Claude app settings (preview launcher); not part of the project
 .claude/
+
+# Committed reference data (official US stock directory snapshot)
+!/reference/
+!/reference/*.csv

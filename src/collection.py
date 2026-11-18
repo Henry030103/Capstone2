@@ -29,7 +29,7 @@ from src.storage import (
     file_record, load_monitoring, make_id, publish_monitoring, read_json,
     root_path, save_original_frame, ticker_directory, utc_iso, verify_research_snapshot, write_json,
 )
-from src.validation import clean_history
+from src.validation import clean_history, normalize_yfinance
 
 
 ADJUSTMENT_SETTINGS = {
@@ -63,6 +63,38 @@ def _tickers(selected, configured) -> list[str]:
     if not result or any(value not in configured for value in result):
         raise ValueError("Only explicitly configured stocks may be collected.")
     return result
+
+
+def monitoring_ticker(ticker: str) -> str:
+    """Configured dashboard stocks and any stock in the official US directory may be monitored."""
+    value = checked_ticker(ticker)
+    if value in DASHBOARD_STOCKS:
+        return value
+    from src import universe
+    if universe.is_listed(value):
+        return value
+    raise ValueError(f"{value} is not a listed US stock in the official directory; only listed stocks may be collected.")
+
+
+def coverage_start(raw: pd.DataFrame, ticker: str) -> date:
+    """Where monitoring coverage begins.
+
+    The five evaluated research stocks always require history from
+    RESEARCH_START. Other stocks that listed later start at their first
+    returned exchange session, so pre-listing dates are not reported missing.
+    """
+    if ticker in RESEARCH_STOCKS:
+        return RESEARCH_START
+    try:
+        dates = pd.to_datetime(normalize_yfinance(raw, ticker)["Date"]).dt.date
+        earliest = min(day for day in dates if day >= RESEARCH_START)
+    except Exception:  # noqa: BLE001 - malformed responses are rejected later by validation
+        return RESEARCH_START
+    sessions = expected_sessions(RESEARCH_START, earliest)
+    if not sessions or earliest <= sessions[0]:
+        return RESEARCH_START
+    following = expected_sessions(earliest, earliest + timedelta(days=10))
+    return following[0] if following else earliest
 
 
 def _request(tickers: list[str], end_exclusive: date) -> dict:
@@ -131,7 +163,7 @@ def refresh_monitoring(
     as successes. Full adjusted history is downloaded again to handle provider
     revisions following corporate actions. Locks are non-blocking.
     """
-    ticker = _tickers([ticker], DASHBOARD_STOCKS)[0]
+    ticker = monitoring_ticker(ticker)
     root = root_path(data_root)
     directory = ticker_directory(ticker, root)
     directory.mkdir(parents=True, exist_ok=True)
@@ -168,11 +200,12 @@ def refresh_monitoring(
                 raw = _download_one(ticker, end_exclusive, root, downloader)
                 if not isinstance(raw, pd.DataFrame) or raw.empty:
                     raise ValueError("The provider returned an empty response.")
-                validation = clean_history(raw, ticker, RESEARCH_START, expected, latest_completed=expected)
+                start = coverage_start(raw, ticker)
+                validation = clean_history(raw, ticker, start, expected, latest_completed=expected)
                 report = validation.report
                 if report.get("status") == "failed" or report.get("blocking_issues"):
                     raise ValueError("Blocking validation failure: " + "; ".join(map(str, report.get("blocking_issues", []))))
-                _accept_coverage(validation.clean, RESEARCH_START, expected, previous)
+                _accept_coverage(validation.clean, start, expected, previous)
                 dates = pd.to_datetime(validation.clean["Date"])
                 latest_available = dates.max().date()
                 warnings = list(report.get("warnings", []))
@@ -190,6 +223,8 @@ def refresh_monitoring(
                     "last_date": latest_available.isoformat(), "latest_available_session": latest_available.isoformat(),
                     "latest_expected_session": expected.isoformat(), "row_count": len(validation.clean),
                     "quality_status": report["status"], "warnings": warnings,
+                    "coverage_start": start.isoformat(),
+                    "listed_after_coverage_start": start > RESEARCH_START,
                 }
                 added = len(_date_keys(validation.clean) - _date_keys(previous)) if previous is not None else len(validation.clean)
                 status = "updated" if added else "unchanged"
@@ -224,7 +259,13 @@ def refresh_monitoring(
 
 
 def collect_monitoring(tickers=None, data_root: Path | None = None, now: datetime | None = None, *, downloader=None) -> dict:
-    selected = _tickers(tickers, DASHBOARD_STOCKS)
+    if tickers is None:
+        selected = _tickers(None, DASHBOARD_STOCKS)
+    else:
+        values = [tickers] if isinstance(tickers, str) else list(tickers)
+        selected = list(dict.fromkeys(monitoring_ticker(value) for value in values))
+        if not selected:
+            raise ValueError("Only explicitly configured or listed stocks may be collected.")
     results = {ticker: refresh_monitoring(ticker, data_root, now, downloader=downloader) for ticker in selected}
     success = all(value["status"] in {"updated", "unchanged"} for value in results.values())
     return {"purpose": "monitoring", "status": "complete" if success else "partial", "results": results}

@@ -20,6 +20,18 @@ def isolated_history_database(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def isolated_universe(tmp_path, monkeypatch):
+    """Use the committed US directory snapshot only: no network, no shared state files."""
+    from src import on_demand, universe
+    monkeypatch.setenv(universe.OFFLINE_ENV, "1")
+    monkeypatch.setenv(universe.CACHE_DIR_ENV, str(tmp_path / "universe"))
+    monkeypatch.setenv(on_demand.STATE_ENV, str(tmp_path / "on_demand"))
+    universe.reset_cache()
+    yield
+    universe.reset_cache()
+
+
+@pytest.fixture(autouse=True)
 def isolated_assistant(tmp_path, monkeypatch):
     monkeypatch.setenv(assistant.DATA_DIR_ENV, str(tmp_path / "assistant"))
     for name in ("GEMINI_API_KEY", "ASSISTANT_PROVIDER", "ASSISTANT_MODEL", "ASSISTANT_DAILY_LIMIT",

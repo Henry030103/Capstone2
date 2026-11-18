@@ -208,9 +208,10 @@ def test_corrupt_current_cache_recovers_previous_without_mutating_either(tmp_pat
     assert current.read_bytes() == current_before and (tmp_path / "AAPL/previous.json").read_bytes() == previous
 
 
-@pytest.mark.parametrize("ticker", ["META", "../AAPL", "", None])
+@pytest.mark.parametrize("ticker", ["ZZZZQ", "../AAPL", "", None])
 def test_unsupported_ticker_is_rejected_before_any_write(tmp_path, ticker):
-    with pytest.raises(ValueError, match="supports only"):
+    # Since Stage 9 any listed US stock is accepted; unlisted or malformed symbols are still refused.
+    with pytest.raises(ValueError, match="listed US stocks only"):
         intraday.refresh_intraday(ticker, now=OPEN, root=tmp_path, fetcher=lambda t: pytest.fail("Must not fetch"))
     assert not list(tmp_path.iterdir())
 

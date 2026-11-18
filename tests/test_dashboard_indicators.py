@@ -194,7 +194,7 @@ def test_default_overview_does_not_compute_hidden_indicators(monitoring_backend,
 def test_technical_tab_all_stocks_and_period_share_monitoring_dates(monitoring_backend):
     app = run_technical_app()
     for ticker in DASHBOARD_STOCKS:
-        app.sidebar.selectbox[0].set_value(ticker).run()
+        app.selectbox(key="selected_stock").set_value(ticker).run()
         assert not app.exception, [item.message for item in app.exception]
         period = next(widget for widget in app.radio if widget.label == "Chart period")
         period.set_value("1M").run()

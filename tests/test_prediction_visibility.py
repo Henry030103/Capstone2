@@ -126,7 +126,7 @@ def assert_panel_order(app):
 def test_panel_is_above_tabs_and_below_historical_summary_for_all_five_stocks(visible_backend):
     app = run_app()
     for ticker in RESEARCH_STOCKS:
-        app.sidebar.selectbox[0].set_value(ticker).run()
+        app.selectbox(key="selected_stock").set_value(ticker).run()
         assert not app.exception
         panel = assert_panel_order(app)
         expected = result_for(ticker)
