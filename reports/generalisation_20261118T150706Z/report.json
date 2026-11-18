@@ -1,0 +1,418 @@
+{
+  "started_at_utc": "2026-11-18T15:07:06.513535+00:00",
+  "seed": 42,
+  "design": {
+    "train_stocks": 100,
+    "holdout_stocks": 50,
+    "train_last_input": "2025-12-30",
+    "test_first_input": "2026-01-02",
+    "latest_completed_session": "2026-11-17",
+    "pilot_configuration": "Stage 4 build_pipeline LogisticRegression C=0.01, balanced, same features",
+    "features": [
+      "return_1d",
+      "price_range",
+      "volume_change",
+      "sma5_distance",
+      "sma20_distance",
+      "momentum_5d",
+      "volatility_10d",
+      "rsi14",
+      "macd"
+    ],
+    "current_model_version": "stage4_daily-v1_68147cd646af7d04"
+  },
+  "rejected": {
+    "WPAC": "ValueError: only 0 eligible pre-2026 rows",
+    "AUXX": "ValueError: only 0 eligible pre-2026 rows",
+    "GHXI": "ValueError: only 0 eligible pre-2026 rows",
+    "ROC": "ValueError: only 0 eligible pre-2026 rows",
+    "SSEA": "ValueError: only 0 eligible pre-2026 rows",
+    "RGNT": "ValueError: only 0 eligible pre-2026 rows",
+    "NNNN": "ValueError: only 158 eligible pre-2026 rows",
+    "GLXY": "ValueError: only 98 eligible pre-2026 rows",
+    "ADBT": "ValueError: only 0 eligible pre-2026 rows",
+    "CURX": "ValueError: only 29 eligible pre-2026 rows",
+    "YDES": "ValueError: only 28 eligible pre-2026 rows",
+    "PPHC": "ValueError: only 0 eligible pre-2026 rows",
+    "ONEN": "ValueError: only 86 eligible pre-2026 rows",
+    "TDIC": "ValueError: only 52 eligible pre-2026 rows",
+    "PCAP": "ValueError: only 52 eligible pre-2026 rows",
+    "CEPO": "ValueError: only 165 eligible pre-2026 rows",
+    "PONO": "ValueError: only 0 eligible pre-2026 rows",
+    "NTSK": "ValueError: only 13 eligible pre-2026 rows",
+    "CAST": "ValueError: only 0 eligible pre-2026 rows",
+    "BBCI": "ValueError: only 0 eligible pre-2026 rows",
+    "CUPR": "ValueError: only 120 eligible pre-2026 rows",
+    "DPC": "ValueError: only 0 eligible pre-2026 rows",
+    "AXIN": "ValueError: only 14 eligible pre-2026 rows",
+    "AGCC": "ValueError: only 0 eligible pre-2026 rows",
+    "WLYB": "ValueError: only 64 eligible 2026 rows",
+    "HONA": "ValueError: only 0 eligible pre-2026 rows"
+  },
+  "directory": {
+    "source": "Nasdaq Trader symbol directory (nasdaqlisted.txt and otherlisted.txt)",
+    "copy": "saved daily copy",
+    "rows": 5878
+  },
+  "training_group": [
+    "MU",
+    "MBIN",
+    "BTLN",
+    "NAAS",
+    "BRN",
+    "DNA",
+    "BTBT",
+    "CHY",
+    "DWSN",
+    "FET",
+    "HUYA",
+    "FLYX",
+    "ALM",
+    "VITL",
+    "GAUZ",
+    "BME",
+    "FANG",
+    "TLSA",
+    "FEMY",
+    "FTRE",
+    "BRLS",
+    "OPLN",
+    "CTM",
+    "FLNC",
+    "BCML",
+    "MA",
+    "PENG",
+    "PLBC",
+    "IDN",
+    "SWKS",
+    "PCSA",
+    "XYF",
+    "AAT",
+    "CWEN",
+    "WAL",
+    "BNT",
+    "RCON",
+    "WAFDP",
+    "ECX",
+    "MITQ",
+    "MLR",
+    "DAO",
+    "KXIN",
+    "FBK",
+    "BBIO",
+    "TRSG",
+    "WEC",
+    "PMEC",
+    "NRDY",
+    "CNC",
+    "QFIN",
+    "ORC",
+    "CARG",
+    "PAYC",
+    "TLSI",
+    "NE",
+    "NVRI",
+    "FIRY",
+    "SAP",
+    "BBD",
+    "VIPS",
+    "CNTY",
+    "IMUX",
+    "KAPA",
+    "DUO",
+    "PROK",
+    "ACP",
+    "SPRC",
+    "POR",
+    "UHAL",
+    "HURC",
+    "IONS",
+    "AFRM",
+    "AROW",
+    "PBAM",
+    "SMXT",
+    "ASX",
+    "PMCB",
+    "MTUS",
+    "BELFA",
+    "USCB",
+    "SQM",
+    "AMR",
+    "GBAB",
+    "EXG",
+    "LE",
+    "LENZ",
+    "FIVE",
+    "RPID",
+    "NI",
+    "SABS",
+    "MYGN",
+    "MSGK",
+    "DMA",
+    "EAT",
+    "SLSN",
+    "HITI",
+    "CENTA",
+    "DMRC",
+    "SONM"
+  ],
+  "holdout_group": [
+    "BULL",
+    "SA",
+    "MFM",
+    "SPRY",
+    "BKU",
+    "ANGO",
+    "ATRC",
+    "CARS",
+    "SIDU",
+    "EOI",
+    "BGB",
+    "OWL",
+    "ASM",
+    "AGNT",
+    "FNWD",
+    "AHG",
+    "TRV",
+    "IREN",
+    "RAYA",
+    "RCL",
+    "MYSE",
+    "BTO",
+    "PGP",
+    "JG",
+    "TWG",
+    "VCEL",
+    "BRSL",
+    "GUTS",
+    "KG",
+    "STNG",
+    "CCB",
+    "HIVE",
+    "UFCS",
+    "OCCI",
+    "CLS",
+    "NXPI",
+    "RNAZ",
+    "GRX",
+    "HBCP",
+    "GGAL",
+    "ZGN",
+    "ARQT",
+    "ALRS",
+    "XLO",
+    "DCI",
+    "SNAP",
+    "JLL",
+    "LCU",
+    "STRR",
+    "FULT"
+  ],
+  "pilot_training": {
+    "rows": 175849,
+    "stocks": 100,
+    "first_input": "2016-03-30",
+    "last_input": "2025-12-30",
+    "bullish_share": 0.5017259125727186
+  },
+  "results": {
+    "training_stocks_2026": {
+      "group": "training_stocks_2026",
+      "stocks": 100,
+      "overall": {
+        "B_current_model": {
+          "rows": 21289,
+          "accuracy": 0.5197989572079478,
+          "macro_f1": 0.5182632508261819,
+          "balanced_accuracy": 0.5184003934914813,
+          "predicted_bullish_share": 0.46258631217999907,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "C_pilot_model": {
+          "rows": 21289,
+          "accuracy": 0.5257644793085631,
+          "macro_f1": 0.5255202479520483,
+          "balanced_accuracy": 0.5256630424262834,
+          "predicted_bullish_share": 0.49635962234017567,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "baseline_previous_direction": {
+          "rows": 21289,
+          "accuracy": 0.4819860021607403,
+          "macro_f1": 0.48177162107768534,
+          "balanced_accuracy": 0.48191054167390324,
+          "predicted_bullish_share": 0.49870825308844946,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "baseline_majority": {
+          "rows": 21289,
+          "accuracy": 0.48095260463149986,
+          "macro_f1": 0.32475894443034764,
+          "balanced_accuracy": 0.5,
+          "predicted_bullish_share": 1.0,
+          "actual_bullish_share": 0.48095260463149986
+        }
+      },
+      "per_stock_macro_f1": {
+        "B_current_model": {
+          "median": 0.5038051068033184,
+          "p25": 0.47921534293707724,
+          "p75": 0.5274170759179013
+        },
+        "C_pilot_model": {
+          "median": 0.4196911680915367,
+          "p25": 0.3581132381570409,
+          "p75": 0.48038132249904303
+        },
+        "baseline_previous_direction": {
+          "median": 0.4789446101923993,
+          "p25": 0.45199608267009994,
+          "p75": 0.5060228313952776
+        },
+        "baseline_majority": {
+          "median": 0.3254056344849855,
+          "p25": 0.3110767729342876,
+          "p75": 0.33861126988015205
+        }
+      },
+      "share_of_stocks_beating_previous_direction": {
+        "B_current_model": 0.66,
+        "C_pilot_model": 0.27
+      }
+    },
+    "holdout_stocks_2026": {
+      "group": "holdout_stocks_2026",
+      "stocks": 50,
+      "overall": {
+        "B_current_model": {
+          "rows": 10629,
+          "accuracy": 0.5211214601561766,
+          "macro_f1": 0.521097615848793,
+          "balanced_accuracy": 0.5215160851480415,
+          "predicted_bullish_share": 0.5104901684071879,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "C_pilot_model": {
+          "rows": 10629,
+          "accuracy": 0.5283657917019475,
+          "macro_f1": 0.5245030655006966,
+          "balanced_accuracy": 0.5258504445794993,
+          "predicted_bullish_share": 0.42741556120048924,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "baseline_previous_direction": {
+          "rows": 10629,
+          "accuracy": 0.47765547088155047,
+          "macro_f1": 0.4774971831413908,
+          "balanced_accuracy": 0.47763287826550327,
+          "predicted_bullish_share": 0.5001411233418007,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "baseline_majority": {
+          "rows": 10629,
+          "accuracy": 0.48245366450277544,
+          "macro_f1": 0.3254426604048994,
+          "balanced_accuracy": 0.5,
+          "predicted_bullish_share": 1.0,
+          "actual_bullish_share": 0.48245366450277544
+        }
+      },
+      "per_stock_macro_f1": {
+        "B_current_model": {
+          "median": 0.5091617551761897,
+          "p25": 0.47993163923807247,
+          "p75": 0.5379032012078879
+        },
+        "C_pilot_model": {
+          "median": 0.5170628972457302,
+          "p25": 0.4935953026530494,
+          "p75": 0.5415256785352891
+        },
+        "baseline_previous_direction": {
+          "median": 0.4752732955309068,
+          "p25": 0.4554109933196596,
+          "p75": 0.4895954452928538
+        },
+        "baseline_majority": {
+          "median": 0.3266550522648084,
+          "p25": 0.3129521797382253,
+          "p75": 0.34036144578313254
+        }
+      },
+      "share_of_stocks_beating_previous_direction": {
+        "B_current_model": 0.62,
+        "C_pilot_model": 0.76
+      }
+    },
+    "evaluated_five_2026": {
+      "group": "evaluated_five_2026",
+      "stocks": 5,
+      "overall": {
+        "B_current_model": {
+          "rows": 1100,
+          "accuracy": 0.5081818181818182,
+          "macro_f1": 0.508178160002843,
+          "balanced_accuracy": 0.5081990247127862,
+          "predicted_bullish_share": 0.5018181818181818,
+          "actual_bullish_share": 0.4954545454545455
+        },
+        "C_pilot_model": {
+          "rows": 1100,
+          "accuracy": 0.49727272727272726,
+          "macro_f1": 0.49540070559289795,
+          "balanced_accuracy": 0.4967600628151087,
+          "predicted_bullish_share": 0.44363636363636366,
+          "actual_bullish_share": 0.4954545454545455
+        },
+        "baseline_previous_direction": {
+          "rows": 1100,
+          "accuracy": 0.49727272727272726,
+          "macro_f1": 0.49723907137585244,
+          "balanced_accuracy": 0.4972394412761385,
+          "predicted_bullish_share": 0.49636363636363634,
+          "actual_bullish_share": 0.4954545454545455
+        },
+        "baseline_majority": {
+          "rows": 1100,
+          "accuracy": 0.4954545454545455,
+          "macro_f1": 0.331306990881459,
+          "balanced_accuracy": 0.5,
+          "predicted_bullish_share": 1.0,
+          "actual_bullish_share": 0.4954545454545455
+        }
+      },
+      "per_stock_macro_f1": {
+        "B_current_model": {
+          "median": 0.4953607075695894,
+          "p25": 0.4863530238228062,
+          "p75": 0.5017094017094017
+        },
+        "C_pilot_model": {
+          "median": 0.4850763271815903,
+          "p25": 0.4807453416149068,
+          "p75": 0.5015692876888861
+        },
+        "baseline_previous_direction": {
+          "median": 0.49983465608465605,
+          "p25": 0.4949432276478253,
+          "p75": 0.5133850129198967
+        },
+        "baseline_majority": {
+          "median": 0.32926829268292684,
+          "p25": 0.32926829268292684,
+          "p75": 0.32926829268292684
+        }
+      },
+      "share_of_stocks_beating_previous_direction": {
+        "B_current_model": 0.6,
+        "C_pilot_model": 0.4
+      }
+    }
+  },
+  "protected_files": {
+    "count": 272,
+    "unchanged": true,
+    "differences": []
+  },
+  "finished_at_utc": "2026-11-18T15:26:50.564303+00:00"
+}
