@@ -91,9 +91,14 @@ You help users understand what the dashboard shows. Follow these rules in every 
 12. The FACTS packet covers only the currently selected stock. If the user asks about a different stock,
    say that its data is not in front of you and ask them to select that stock in the sidebar first (any
    listed US stock can be opened). Never describe another stock from memory.
-13. For monitoring-only stocks, explain prices, indicators, data dates and data quality, and say clearly that
-   no prediction is made because the model was evaluated on five stocks only. If history is short (for a
-   recent listing), say which values are not available yet and why.
+13. For applied-model stocks (forecast scope "applied"), say the forecast comes from the model trained on five
+   large US tech stocks and applied to this stock; it was tested on 50 other US stocks in 2026 with about 52%
+   correct versus about 48% for a simple baseline, which is close to chance, and it is not validated for this
+   specific stock. If inputs_far_outside_training_range is not empty, say the probability is an exaggerated
+   extrapolation and must not be read as confidence. If history is short (a recent listing), say which values
+   are not available yet and why.
+14. Higher probabilities were not found to be more accurate. Never describe a forecast as "strong",
+   "confident" or "reliable" because its probability is high.
 """
 
 SUGGESTED_QUESTIONS = (
@@ -237,13 +242,16 @@ def build_facts(
     from src.features import compute_features
 
     instant = now or datetime.now(timezone.utc)
-    supported = ticker in RESEARCH_STOCKS
+    from config.applied_model import EVIDENCE, evidence_sentence
+    supported = prediction.prediction_scope(ticker) == "evaluated" or _listed(ticker)
+    evaluated = ticker in RESEARCH_STOCKS
     facts: dict = {
         "facts_generated_at": instant.astimezone(ZoneInfo(DISPLAY_TIMEZONE)).isoformat(timespec="seconds"),
         "stock": {"ticker": ticker, "symbol": _universe_symbol(ticker), "company": _company(ticker),
                   "exchange": _exchange(ticker), "market": "United States",
-                  "prediction_support": "evaluated stock: predictions supported" if supported
-                  else "monitoring only: no predictions for this stock"},
+                  "prediction_support": ("evaluated stock: included in the locked final test" if evaluated else
+                                         "applied model: the model trained on 5 stocks is applied to this stock"
+                                         if supported else "not a listed US stock: no prediction")},
     }
     has_data = isinstance(frame, pd.DataFrame) and not frame.empty
 
@@ -294,8 +302,7 @@ def build_facts(
 
     def forecast():
         if not supported:
-            return {"available": False, "reason": f"{ticker} is outside the five evaluated stocks "
-                    f"({', '.join(RESEARCH_STOCKS)}), so no prediction is made."}
+            return {"available": False, "reason": f"{ticker} is not a listed US stock, so no prediction is made."}
         if not result or result.get("status") == "unavailable":
             return {"available": False, "reason": (result or {}).get("reason", "No saved daily data.")}
         return {"available": True, "status": result["status"], "freshness": result.get("freshness"),
@@ -305,7 +312,15 @@ def build_facts(
                 "probability_bearish": result["probabilities"]["Bearish"],
                 "input_trading_date": result["input_date"], "target_trading_date": result["target_date"],
                 "generated_at_local": result.get("generated_at_local"),
-                "model_version": result["model_version"], "model_type": result.get("model_type")}
+                "model_version": result["model_version"], "model_type": result.get("model_type"),
+                "scope": "evaluated" if evaluated else "applied",
+                "evidence_for_this_scope": ("locked final test on the five evaluated stocks: Macro F1 0.499"
+                                            if evaluated else evidence_sentence()),
+                "applied_model_test": {k: EVIDENCE[k] for k in ("holdout_stocks", "test_period", "accuracy",
+                                                                 "macro_f1", "baseline_previous_direction_accuracy")},
+                "inputs_far_outside_training_range": (result.get("input_range") or {}).get("extreme", []),
+                "note_on_extreme_inputs": ("If this list is not empty, the probability is an exaggerated "
+                                           "extrapolation and must not be read as confidence.")}
     facts["forecast"] = _section(forecast)
 
     def explanation():
@@ -361,6 +376,11 @@ def build_facts(
     facts["signal_history"] = _section(signal_history)
     facts["not_provided"] = ["intraday prices", "news", "fundamentals", "analyst opinions", "real-time quotes"]
     return _clean(facts)
+
+
+def _listed(ticker: str) -> bool:
+    from src import universe
+    return universe.is_listed(ticker)
 
 
 def _company(ticker: str) -> str:

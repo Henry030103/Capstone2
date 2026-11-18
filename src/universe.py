@@ -271,7 +271,7 @@ def stock_options(exchange: str | None = None) -> list[str]:
 
 def option_label(ticker: str) -> str:
     row = lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": ""}
-    badge = "⭐ Prediction available" if is_evaluated(ticker) else "Monitoring only"
+    badge = "⭐ Evaluated" if is_evaluated(ticker) else "Applied model"
     return f"{row['symbol']} — {row['name']} · {row['exchange']} · {badge}"
 
 

@@ -80,11 +80,30 @@ def test_metadata_mismatch_rejected(change, match):
         prediction.validate_model_metadata({**model_metadata(), **change})
 
 
-def test_unsupported_ticker_has_understandable_reason():
-    result = prediction.predict_monitoring(history(ticker="META"), "META", "test")
+def test_unlisted_ticker_has_understandable_reason():
+    result = prediction.predict_monitoring(history(ticker="ZZZZQ"), "ZZZZQ", "test")
     assert result["status"] == "unavailable"
-    assert "outside the evaluated stock universe" in result["reason"]
-    assert "AAPL" in result["reason"]
+    assert "not a listed US stock" in result["reason"]
+
+
+def test_scope_is_evaluated_for_five_and_applied_for_other_listed_stocks():
+    assert prediction.prediction_scope("AAPL") == "evaluated"
+    assert prediction.prediction_scope("TSLA") == "applied"
+    assert prediction.checked_ticker("tsla") == "TSLA"
+
+
+def test_input_range_flags_extreme_inputs_and_never_blocks():
+    from config.applied_model import EXTREME_Z
+    pipeline, metadata, _ = prediction.load_active_model()
+    row, _ = prediction.prepare_latest_input(history(), "AAPL", metadata)
+    normal = prediction.input_range(pipeline, row, metadata)
+    assert normal["checked"] and normal["extreme"] == []
+    extreme_row = row.copy()
+    extreme_row.loc[0, "macd"] = 500.0                                     # dollars, far beyond training
+    flagged = prediction.input_range(pipeline, extreme_row, metadata)
+    assert flagged["extreme"][0]["feature"] == "macd" and flagged["extreme"][0]["sd"] > EXTREME_Z
+    unchecked = prediction.input_range(Probabilities(), row, metadata)       # no preprocessing step
+    assert unchecked["checked"] is False and unchecked["extreme"] == []
 
 
 @pytest.mark.parametrize("count", [0, 1, 59])

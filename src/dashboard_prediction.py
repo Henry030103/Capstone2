@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTREME_EVIDENCE, evidence_sentence
 from src import prediction
 
 
@@ -31,12 +32,35 @@ def render_model_information(metadata: dict) -> None:
             st.write(f"Saved final test Macro F1: **{f1:.3f}** · Balanced accuracy: **{balanced:.3f}**")
         if overall:
             st.json(metrics, expanded=False)
+        st.write(
+            f"**{APPLIED_LABEL} (other listed US stocks):** tested on {EVIDENCE['holdout_stocks']} randomly chosen "
+            f"US stocks the model never saw, {EVIDENCE['test_period']}: accuracy **{EVIDENCE['accuracy']:.1%}**, "
+            f"Macro F1 **{EVIDENCE['macro_f1']:.3f}** (previous-direction baseline "
+            f"{EVIDENCE['baseline_previous_direction_accuracy']:.1%}). Higher probabilities were not more accurate."
+        )
         st.caption(
             "These are saved research results, separate from the probability above. "
-            "The final test is never recomputed by the dashboard. Results cover five selected stocks "
-            "and do not establish performance for all stocks or future market conditions. "
+            "The final test is never recomputed by the dashboard. The locked final test covers the five evaluated "
+            "stocks; the applied-model test is a separate generalisation experiment. Neither establishes "
+            "performance for every stock or future market conditions. "
             "Daily direction predictions omit movement size, news and intraday changes; model probabilities "
             "are uncalibrated estimates and are not historical accuracy or guarantees."
+        )
+
+
+def _scope_note(result: dict) -> None:
+    if result.get("scope") == "applied":
+        st.caption(f"**{APPLIED_LABEL}** · {evidence_sentence()}")
+    else:
+        st.caption(f"**{EVALUATED_LABEL} stock** · included in the locked final test (Macro F1 0.499, close to chance).")
+    extreme = (result.get("input_range") or {}).get("extreme") or []
+    if extreme:
+        listed = ", ".join(f"{item['name']} ({item['sd']:.0f} standard deviations)" for item in extreme[:3])
+        st.warning(
+            f"**Inputs far outside the model's training range:** {listed}. The probability above is an "
+            "extrapolation and is exaggerated — do not read it as confidence. In testing, forecasts with such "
+            f"inputs ({EXTREME_EVIDENCE['share_of_holdout_rows']:.0%} of cases) were about as often right as others "
+            f"({EXTREME_EVIDENCE['accuracy_extreme']:.1%} vs {EXTREME_EVIDENCE['accuracy_other']:.1%})."
         )
 
 
@@ -96,8 +120,12 @@ def render_prediction(
                 f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
                 f"({result['generation_timezone']}) · Model {result['model_version']}"
             )
+            _scope_note(result)
             if result["status"] == "available":
-                _save_to_history(result)
+                if result.get("scope", "evaluated") == "evaluated":
+                    _save_to_history(result)
+                else:
+                    st.caption("Signal history records the five evaluated stocks only; this forecast is shown live.")
         from src.dashboard_explanations import render_explanation
         render_explanation(result)
 

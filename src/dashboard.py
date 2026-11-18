@@ -250,21 +250,23 @@ def _render_about() -> None:
     st.subheader("About the project")
     st.markdown(f"**{PROJECT_TITLE}**")
     st.write(
-        "A final-year project building an understandable stock-market decision-support framework. "
-        "Market desk currently provides validated daily historical monitoring, adjusted price and "
-        "volume charts, technical-indicator inspection, next-session direction predictions, date filtering, "
-        "separate regular-session intraday bars, data-quality reports, and controlled refresh."
+        "A final-year project building an understandable stock-market decision-support framework. Market desk "
+        "provides validated daily monitoring for every listed US stock, adjusted price and volume charts, "
+        "technical indicators, next-session direction forecasts with SHAP explanations, separate intraday bars, "
+        "data-quality reports, a recorded signal history with outcomes, a personal watchlist and a grounded AI "
+        "assistant."
     )
     st.write(
-        "The five research stocks stay separate from the expandable dashboard list. "
-        "Research snapshots cover 2016–2025 and remain frozen when monitoring data refreshes."
+        "The model was trained and evaluated (locked final test, Macro F1 0.499) on five research stocks: "
+        "AAPL, MSFT, AMZN, GOOGL and NVDA. For every other listed US stock the same model is applied; a separate "
+        "test on 50 other stocks in 2026 found 52.1% correct versus 47.8% for a simple baseline. Research "
+        "snapshots cover 2016–2025 and remain frozen when monitoring data refreshes."
     )
     st.info(
-        "Stage 5 adds periodically requested intraday bars for monitoring, separate from completed daily "
-        "model inputs. Decision support cannot guarantee market outcomes. SHAP, "
-        "database-backed history, and AI assistance remain future work."
+        "Forecasts are close to chance and are decision-support information only: they describe an estimated "
+        "direction, not advice, and cannot guarantee market outcomes."
     )
-    st.caption("Stage 5 · Daily predictions and separate intraday monitoring · Yahoo Finance via yfinance")
+    st.caption("Stage 9 · All US stocks, applied-model forecasts, watchlist and assistant · Yahoo Finance via yfinance")
 
 
 def _first_view_download(ticker: str) -> bool:
@@ -312,10 +314,10 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         st.caption(f"MARKET DESK / UNITED STATES · {row['exchange'].upper()}")
         st.header(f"{row['name']} · {row['symbol']}")
         if universe.is_evaluated(ticker):
-            status_row("⭐ Prediction available", "Evaluated research stock · next-session direction forecast", "fresh")
+            status_row("⭐ Evaluated · next-session forecast", "Included in the locked final test", "fresh")
         else:
-            status_row("Monitoring only", "Charts, indicators and the assistant; no prediction (the model was "
-                       "evaluated on five stocks only)", "neutral")
+            status_row("Applied model · next-session forecast", "Model trained on 5 stocks; tested on 50 other US "
+                       "stocks (52.1% correct, baseline 47.8%)", "neutral")
     with actions:
         refresh_clicked = st.button(
             "Refresh market data", key=f"refresh_{ticker}", type="primary", width="stretch",
@@ -499,7 +501,7 @@ def _stock_selector() -> str:
         "Stock", options, key="selected_stock", format_func=universe.option_label,
         placeholder="Search or choose a stock…",
         help="Type a symbol or company name (for example TSLA or Tesla), or scroll the list. ⭐ marks the five "
-             "evaluated stocks with predictions; all other stocks are monitoring only.",
+             "evaluated stocks from the locked final test; every other stock uses the applied model.",
     )
     try:
         _, info = universe.directory()
@@ -530,8 +532,8 @@ def main() -> None:
                    "regular-session bars with unverified feed delay.")
         with st.expander("Research scope"):
             st.write(", ".join(RESEARCH_STOCKS))
-            st.caption("Predictions cover only these five evaluated stocks. Every other listed US stock is "
-                       "monitoring only.")
+            st.caption("These five stocks were used to train and test the model (locked final test). Other "
+                       "listed US stocks receive applied-model forecasts, tested separately on 50 other stocks.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
     if view == "Watchlist":
         render_watchlist_overview()

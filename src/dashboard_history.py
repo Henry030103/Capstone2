@@ -81,7 +81,8 @@ def render_signal_history(ticker: str, frame: pd.DataFrame, revision: str) -> No
                                   format_func=STATUS_LABELS.get, key="signal_history_status")
     kind = KIND_LABELS[kind_label]
     if ticker not in RESEARCH_STOCKS:
-        st.info(f"{ticker} is monitoring only. Forecasts are stored for the five evaluated stocks.")
+        st.info(f"{ticker} uses the applied model. Its forecasts are shown live on the stock page; Signal "
+                "history records the five evaluated stocks only, to keep the locked evidence clean.")
     try:
         rows = history.load_history(ticker=None if stock == options[0] else stock, kind=kind)
     except history.HistoryError as error:

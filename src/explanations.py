@@ -165,8 +165,8 @@ def explain_row(context, row):
     metadata = context["metadata"]
     if len(row) != 1 or list(row.columns) != metadata["input_columns"]:
         raise ValueError("Explanation requires exactly one row in the saved input order.")
-    if row.iloc[0]["Ticker"] not in metadata["supported_tickers"]:
-        raise ValueError("Unsupported explanation ticker.")
+    if not isinstance(row.iloc[0]["Ticker"], str) or not row.iloc[0]["Ticker"].strip():
+        raise ValueError("The explanation row has no stock identity.")
     if not np.isfinite(row[metadata["selected_features"]].to_numpy(dtype=float)).all():
         raise ValueError("Nonfinite explanation inputs.")
     pipeline = context["pipeline"]
@@ -194,7 +194,9 @@ def explain_row(context, row):
             features.append({"feature": original, "name": LABELS.get(original, original),
                              "value": float(row.iloc[0][original]), "contribution": float(value)})
     ticker_value = float(sum(v for n, v in zip(context["names"], values) if n.startswith("ticker__")))
-    features.append({"feature": "Ticker", "name": "Stock identity (all ticker columns)",
+    identity = ("Stock identity (all ticker columns)" if row.iloc[0]["Ticker"] in metadata["supported_tickers"]
+                else "Stock identity (not one of the 5 training stocks)")
+    features.append({"feature": "Ticker", "name": identity,
                      "value": str(row.iloc[0]["Ticker"]), "contribution": ticker_value})
     if not np.isclose(sum(f["contribution"] for f in features), values.sum(), atol=ATOL, rtol=RTOL):
         raise ValueError("Feature grouping lost a contribution.")

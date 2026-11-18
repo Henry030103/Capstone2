@@ -32,7 +32,7 @@ This guide is sent to the AI assistant with every question. It describes the sys
 
 - Model: **Logistic Regression** (C = 0.01, balanced class weights), version `stage4_daily-v1_68147cd646af7d04`.
 - Inputs: nine technical indicators calculated from completed daily data, plus the stock identity (ticker).
-- Universe: exactly five stocks: **AAPL, MSFT, AMZN, GOOGL and NVDA**. Other stocks may be monitored, but they receive no predictions.
+- Evaluated universe: exactly five stocks, **AAPL, MSFT, AMZN, GOOGL and NVDA**, used for training and the locked final test. Other listed US stocks receive applied-model forecasts (see below).
 - Training used chronological data: training features 2016-03-30 to 2024-07-11, then a validation period. The selected model was refitted on training plus validation data and evaluated **once** on a locked final test (target dates 2024-07-16 to 2025-12-31, 1,838 rows).
 - Logistic Regression was compared with Random Forest. Logistic Regression was chosen because their validation scores differed by less than 0.01 and it is the simpler model.
 - **Locked final test results:**
@@ -41,6 +41,19 @@ This guide is sent to the AI assistant with every question. It describes the sys
   - Always-Bullish baseline: Macro F1 0.350.
 - These results are **weak and close to chance**. The model's small advantage over the simple baseline is not statistically established, and results differ between stocks.
 - After the research period (January to November 2026), a **retrospective** check gave similar results: about 50.9% correct, against about 49.6% for the previous-direction baseline.
+
+## Forecasts for other US stocks (applied model)
+
+- Since Stage 9, every listed US stock (about 5,900) receives a next-session forecast from the same saved model. Stocks other than the five evaluated ones are labelled **Applied model**.
+- The model was trained on five large US tech stocks. It was then tested on 50 randomly chosen other US stocks it never saw, using January–November 2026 data:
+  - **52.1% correct** (Macro F1 0.521);
+  - the simple "same direction as yesterday" baseline was 47.8% correct.
+- That is close to chance, and the model is not validated for any specific other stock. Training a new model on 100 stocks did not improve this meaningfully.
+- **Higher probabilities were not more accurate.** A 60% or 90% forecast is not more reliable than a 52% one.
+- **Inputs far outside the training range.** Some stocks have inputs far outside what the model saw in training, for example MACD in dollars for very high-priced shares, or very volatile small companies. The dashboard then shows a warning:
+  - the probability is an exaggerated extrapolation and must not be read as confidence;
+  - in testing, the direction was about as often right for these cases as for others.
+- Signal history records only the five evaluated stocks.
 
 ## The nine indicators
 

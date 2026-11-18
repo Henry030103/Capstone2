@@ -46,3 +46,29 @@
 - The first view of each new stock still costs one download plus the feature calculation (about 5–15 s).
 - Before any public deployment, check the data-use permissions for Yahoo Finance (unofficial) and the Nasdaq Trader files.
 - Part B (Bursa Malaysia) is planned.
+
+## Option B verification (18 Nov 2026)
+
+- **Real forecasts and explanations** (SHAP reconstruction error ≤ 1.4e-17):
+
+| Stock | Scope | Forecast | Notes |
+| --- | --- | --- | --- |
+| TSLA | applied | Bearish 51.3% | inputs within range (max 2.4 SD) |
+| SNDK | applied | Bullish 92.5% | MACD 74.5 SD outside the training range, so the warning is shown |
+| AAPL | evaluated | Bearish 51.9% | unchanged |
+
+- **Browser (SNDK):**
+  - "Applied model · next-session forecast" badge;
+  - the evidence line;
+  - the yellow out-of-range warning;
+  - the note that Signal history covers the five evaluated stocks only.
+- **Assistant (SNDK):** asked "Is 92.5% a strong signal?", it answered no. It explained the applied-model scope, the 52.1% test result and the exaggerated extrapolation, and quoted MACD −$168, which was verified against the data.
+- **Tests: 550 passed.** Updates and additions:
+  - unlisted stocks are refused;
+  - prediction scope and the input-range check, including that the check never blocks a forecast;
+  - applied-stock panel and watchlist forecasts;
+  - assistant scope and evidence facts and rules;
+  - evidence figures checked against the saved reports.
+- **Found and fixed during testing:**
+  - the range check could have blocked a forecast if the model had no preprocessing step (it now fails safe);
+  - the About section still described SHAP, history and the assistant as future work.

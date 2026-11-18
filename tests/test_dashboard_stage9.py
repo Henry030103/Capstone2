@@ -12,7 +12,8 @@ from test_dashboard import APP_PATH, synthetic_history, synthetic_metadata
 @pytest.fixture
 def backend(monkeypatch):
     frames = {t: synthetic_history(ticker=t, base=100 + i * 10 + 0.123456789)
-              for i, t in enumerate(["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "TSLA"])}
+              for i, t in enumerate(["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA"])}
+    frames["TSLA"] = long_history("TSLA")          # 80 sessions so the applied model can forecast
     calls = {"first": [], "refresh": []}
 
     def load(ticker):
@@ -39,6 +40,16 @@ def backend(monkeypatch):
     dashboard.load_saved_monitoring.clear()
 
 
+def long_history(ticker: str, count: int = 80):
+    import numpy as np
+    import pandas as pd
+    from src.market_calendar import expected_sessions
+    days = expected_sessions(date(2025, 8, 1), date(2026, 1, 5))[-count:]
+    close = 200 + np.arange(len(days)) * .3 + np.sin(np.arange(len(days)))
+    return pd.DataFrame({"Date": pd.to_datetime(days), "Ticker": ticker, "Open": close - .1, "High": close + 2,
+                         "Low": close - 2, "Close": close, "Volume": 1000.0 + np.arange(len(days))})
+
+
 def run(app=None):
     app = (app if app is not None else AppTest.from_file(str(APP_PATH), default_timeout=60)).run()
     assert not app.exception, [e.message for e in app.exception]
@@ -55,9 +66,9 @@ def test_sidebar_market_exchange_and_full_stock_list(backend):
     assert app.selectbox(key="exchange_filter").options == ["All US exchanges", *universe.EXCHANGES]
     box = stock_box(app)
     assert len(box.options) >= 5000 and box.value == "AAPL"
-    assert box.options[0].startswith("AAPL — Apple Inc. · Nasdaq · ⭐ Prediction available")
-    assert any(option.startswith("TSLA — Tesla") and "Monitoring only" in option for option in box.options)
-    assert "⭐ Prediction available" in " ".join(e.value for e in app.markdown) + " ".join(
+    assert box.options[0].startswith("AAPL — Apple Inc. · Nasdaq · ⭐ Evaluated")
+    assert any(option.startswith("TSLA — Tesla") and "Applied model" in option for option in box.options)
+    assert "⭐ Evaluated" in " ".join(e.value for e in app.markdown) + " ".join(
         str(e.proto.body) for e in app.get("html"))
 
 
@@ -70,14 +81,17 @@ def test_exchange_filter_narrows_list_and_resets_selection(backend):
     assert box.value == universe.stock_options("NYSE")[0]                      # AAPL is not on NYSE
 
 
-def test_monitoring_only_stock_shows_badge_and_no_prediction(backend):
+def test_applied_stock_shows_forecast_with_evidence_and_no_history_record(backend):
     app = run()
     stock_box(app).set_value("TSLA")
     run(app)
     html = " ".join(str(e.proto.body) for e in app.get("html"))
-    assert "Monitoring only" in html
+    assert "Applied model" in html
     assert any(h.value == "Tesla, Inc. · TSLA" for h in app.header)
-    assert any("outside the evaluated stock universe" in i.value for i in app.info)
+    text = " ".join(e.value for e in list(app.markdown) + list(app.caption))
+    assert "PREDICTED DIRECTION" in text and ("Bullish" in text or "Bearish" in text)
+    assert "tested on 50 other US stocks" in text
+    assert "Signal history records the five evaluated stocks only" in text
     assert backend["calls"]["first"] == []                                     # already saved: no download
 
 
@@ -119,9 +133,9 @@ def test_watchlist_toggle_and_overview(backend):
     run(app)
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "TSLA"]
-    assert table.loc[table["Stock"] == "TSLA", "Prediction"].iloc[0] == "Monitoring only"
+    tsla = table.loc[table["Stock"] == "TSLA", "Prediction"].iloc[0]
+    assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla)
     assert table.loc[table["Stock"] == "AAPL", "Prediction"].iloc[0].startswith("⭐")
-    assert "Monitoring only" not in table.loc[table["Stock"] == "NVDA", "Prediction"].iloc[0]
 
 
 def test_watchlist_from_url_ignores_unknown_symbols_and_reports_not_downloaded(backend):

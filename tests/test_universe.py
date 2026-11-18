@@ -126,8 +126,8 @@ def test_selector_helpers():
     assert len(options) >= 5000 and len(set(options)) == len(options)
     nyse = universe.stock_options("NYSE")
     assert "JPM" in nyse and "AAPL" not in nyse
-    assert "⭐ Prediction available" in universe.option_label("AAPL")
-    assert universe.option_label("TSLA").startswith("TSLA — Tesla") and "Monitoring only" in universe.option_label("TSLA")
+    assert "⭐ Evaluated" in universe.option_label("AAPL")
+    assert universe.option_label("TSLA").startswith("TSLA — Tesla") and "Applied model" in universe.option_label("TSLA")
     assert universe.display_symbol("BRK-B") == "BRK.B"
     assert universe.lookup("ZZZZQ") is None and not universe.is_listed("ZZZZQ")
     assert universe.is_evaluated("NVDA") and not universe.is_evaluated("TSLA")

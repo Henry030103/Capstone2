@@ -72,7 +72,7 @@ def _row(ticker: str, expected) -> dict:
     info = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": ""}
     row = {"Stock": info["symbol"], "Company": info["name"], "Exchange": info["exchange"],
            "Last close (USD)": None, "Change %": None, "Data up to": "—", "Status": "Not downloaded yet",
-           "Prediction": "⭐ Open to see" if universe.is_evaluated(ticker) else "Monitoring only"}
+           "Prediction": "Open to see"}
     if not on_demand.has_data(ticker):
         row["Status"] = "Not downloaded yet · open to download"
         return row
@@ -83,10 +83,13 @@ def _row(ticker: str, expected) -> dict:
         row.update({"Last close (USD)": summary["latest_close"], "Change %": summary["change_pct"],
                     "Data up to": summary["latest_date"].isoformat(),
                     "Status": "Up to date" if expected and summary["latest_date"] >= expected else "Needs refresh"})
-        if universe.is_evaluated(ticker):
-            result = prediction.predict_monitoring(frame, ticker, revision, metadata.get("quality_report"))
-            row["Prediction"] = (f"⭐ {result['direction']} {result['probability']:.1%} → {result['target_date']}"
-                                 if result.get("status") != "unavailable" else "⭐ Unavailable")
+        result = prediction.predict_monitoring(frame, ticker, revision, metadata.get("quality_report"))
+        prefix = "⭐ " if universe.is_evaluated(ticker) else ""
+        if result.get("status") == "unavailable":
+            row["Prediction"] = f"{prefix}Unavailable"
+        else:
+            flag = " ⚠ out of range" if (result.get("input_range") or {}).get("extreme") else ""
+            row["Prediction"] = f"{prefix}{result['direction']} {result['probability']:.1%} → {result['target_date']}{flag}"
         if ticker not in DASHBOARD_STOCKS:
             on_demand.touch(ticker)
     except Exception as error:  # noqa: BLE001 - one bad stock must not break the overview
@@ -99,7 +102,9 @@ def render_watchlist_overview() -> None:
     st.caption("MARKET DESK / WATCHLIST")
     st.header("Watchlist")
     st.caption("Your saved stocks at a glance. Click a row to open that stock. The list is kept in this page's web "
-               "address — bookmark the page to keep it. Predictions appear only for the five evaluated stocks (⭐).")
+               "address — bookmark the page to keep it. ⭐ marks the five evaluated stocks; other forecasts use the "
+               "applied model (tested on 50 other US stocks: 52.1% correct). ⚠ means inputs are far outside the "
+               "training range, so that probability is exaggerated.")
     message = st.session_state.pop("_watchlist_message", None)
     if message:
         st.warning(message)

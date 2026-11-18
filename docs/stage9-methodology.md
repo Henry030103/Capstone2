@@ -81,3 +81,27 @@ A stock page header shows the company name and symbol, the exchange, a badge ("�
 A cold first page load took about 15.5 s in a fresh process. About 5.4 s of that was the Stage 3 feature calculation (row-by-row checks) and 2.5 s was building the SHAP explainer. Repeat page runs take about 0.2 s.
 
 The locked feature code was not rewritten, to preserve byte-for-byte reproducibility. Results are cached per stock and data revision instead, and the assistant no longer recalculates them on every question.
+
+## Option B — applied-model forecasts for every listed US stock (added 18 Nov 2026)
+
+**Evidence first.** Before enabling forecasts beyond the five evaluated stocks, a separate generalisation experiment applied the unchanged model to 50 randomly chosen never-seen US stocks (January–November 2026). It scored **52.1% correct** (Macro F1 0.521), against 47.8% for the previous-direction baseline.
+- A pilot model trained on 100 stocks was not meaningfully better.
+- Higher probabilities were not more accurate.
+- See [generalisation-results.md](generalisation-results.md).
+
+**What changed:**
+- **Forecasts for every listed stock.** `prediction.checked_ticker` accepts any stock in the official directory, and `prediction_scope` labels each forecast:
+  - `evaluated` for the five locked-test stocks, shown as ⭐ Evaluated;
+  - `applied` for all others, shown as Applied model.
+- **Unchanged:** the model, its threshold, the features and the locked evaluation.
+- **Explanations.** SHAP explanations work for applied stocks. The stock-identity contribution is labelled "not one of the 5 training stocks".
+- **Evidence shown with each forecast.** Every applied forecast carries `config/applied_model.evidence_sentence()`. These figures are tested against the saved report, so they cannot drift.
+- **Input-range check** (`prediction.input_range`):
+  - Each numerical input is measured in the saved model's own training standard deviations.
+  - If any is more than 8 SD away, the panel warns that the probability is an exaggerated extrapolation.
+  - Example: SNDK's MACD in dollars was 74.5 SD away.
+  - In the holdout test, 8.0% of forecasts had such inputs, and their direction accuracy was similar (51.5% vs 52.2%).
+  - The check never blocks a forecast; if it cannot run, the forecast is marked unchecked.
+- **Signal history** still records only the five evaluated stocks; applied forecasts are shown live.
+- **Labels everywhere.** The stock list, stock header, Watchlist page (with ⚠ for out-of-range inputs), Model information, About section, assistant facts, rules and knowledge guide all use the ⭐ Evaluated / Applied model labels.
+- **Assistant rules.** It must explain applied forecasts with the evidence, warn about extrapolated probabilities, and never call a forecast "strong" or "reliable" because its probability is high.

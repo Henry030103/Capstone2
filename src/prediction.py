@@ -31,13 +31,19 @@ class PredictionUnavailable(ValueError):
 
 
 def checked_ticker(ticker: str) -> str:
+    """The five evaluated stocks and, since Stage 9, any stock in the official US directory."""
     value = str(ticker).strip().upper()
-    if value not in RESEARCH_STOCKS:
-        raise PredictionUnavailable(
-            f"Predictions support only {', '.join(RESEARCH_STOCKS)}. "
-            f"{value or 'The selected ticker'} is outside the evaluated stock universe."
-        )
-    return value
+    if value in RESEARCH_STOCKS:
+        return value
+    from src import universe
+    if value and universe.is_listed(value):
+        return value
+    raise PredictionUnavailable(f"{value or 'The selected ticker'} is not a listed US stock, so no prediction is made.")
+
+
+def prediction_scope(ticker: str) -> str:
+    """'evaluated' for the five locked-test stocks; 'applied' for every other listed stock."""
+    return "evaluated" if str(ticker).strip().upper() in RESEARCH_STOCKS else "applied"
 
 
 def _inside(root: Path, relative: str) -> Path:
@@ -165,6 +171,25 @@ def prepare_latest_input(full_frame: pd.DataFrame, ticker: str, metadata: dict) 
     return row.reset_index(drop=True), latest["Date"].date()
 
 
+def input_range(pipeline: object, row: pd.DataFrame, metadata: dict) -> dict:
+    """How far each numerical input is from the model's training data, in training standard deviations."""
+    from config.applied_model import EXTREME_Z
+    from src.explanations import LABELS
+    try:
+        preprocessing = pipeline.named_steps["preprocessing"]
+        names = list(preprocessing.get_feature_names_out())
+        transformed = np.asarray(preprocessing.transform(row), dtype=float)[0]
+        distances = {feature: float(abs(transformed[names.index(f"numeric__{feature}")]))
+                     for feature in metadata["selected_features"]}
+    except (AttributeError, KeyError, ValueError, TypeError):
+        # A range-check problem must never block a forecast; it is reported as unchecked instead.
+        return {"max_sd": None, "extreme": [], "threshold_sd": EXTREME_Z, "checked": False}
+    extreme = [{"feature": feature, "name": LABELS.get(feature, feature), "sd": round(value, 1)}
+               for feature, value in sorted(distances.items(), key=lambda item: -item[1]) if value > EXTREME_Z]
+    return {"max_sd": round(max(distances.values()), 1), "extreme": extreme, "threshold_sd": EXTREME_Z,
+            "checked": True}
+
+
 def infer_from_row(pipeline: object, row: pd.DataFrame) -> dict:
     """Map probability columns by classes_, including the exact 0.50 tie."""
     classes = np.asarray(pipeline.classes_)
@@ -194,6 +219,8 @@ def _cached_prediction(
     result = infer_from_row(pipeline, row)
     generated = datetime.now(timezone.utc)
     return {**result, "explanation_input": row.iloc[0].to_dict(),
+            "scope": prediction_scope(ticker),
+            "input_range": input_range(pipeline, row, metadata),
             "model_revision": actual_revision,
             "ticker": ticker, "input_date": input_date.isoformat(),
             "target_date": next_session(input_date).isoformat(),

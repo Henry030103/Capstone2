@@ -90,12 +90,24 @@ def test_facts_packet_uses_saved_forecast_and_explanation(fake_model):
     assert assistant.facts_stamp(facts) == "AAPL · data up to 2026-03-02 · model synthetic-v1"
 
 
-def test_monitoring_only_stock_has_no_forecast(fake_model):
-    facts = assistant.build_facts("META", frame("META"), {}, "mon", now=NOW)
-    assert facts["stock"]["prediction_support"].startswith("monitoring only")
-    assert facts["forecast"]["available"] is False and "outside the five evaluated" in facts["forecast"]["reason"]
+def test_unlisted_stock_has_no_forecast(fake_model):
+    facts = assistant.build_facts("ZZZZQ", frame("ZZZZQ"), {}, "mon", now=NOW)
+    assert facts["stock"]["prediction_support"].startswith("not a listed US stock")
+    assert facts["forecast"]["available"] is False and "not a listed US stock" in facts["forecast"]["reason"]
     assert facts["explanation"]["available"] is False
     assert facts["signal_history"]["available"] is False
+
+
+def test_applied_stock_forecast_carries_scope_evidence_and_range_warning(fake_model):
+    result = {**forecast_result(), "ticker": "TSLA", "scope": "applied",
+              "explanation_input": {**forecast_result()["explanation_input"], "Ticker": "TSLA"},
+              "input_range": {"max_sd": 74.5, "extreme": [{"feature": "macd", "name": "MACD (USD)", "sd": 74.5}]}}
+    facts = assistant.build_facts("TSLA", frame("TSLA"), {}, "mon", now=NOW, prediction_result=result)
+    forecast = facts["forecast"]
+    assert forecast["available"] and forecast["scope"] == "applied"
+    assert "tested on 50 other US stocks" in forecast["evidence_for_this_scope"]
+    assert forecast["applied_model_test"]["accuracy"] > 0.52 and forecast["inputs_far_outside_training_range"]
+    assert facts["stock"]["prediction_support"].startswith("applied model")
 
 
 def test_unavailable_prediction_reason_is_passed_through(fake_model):
@@ -532,14 +544,15 @@ def test_facts_for_listed_monitoring_only_stock_use_directory_details(fake_model
     facts = assistant.build_facts("TSLA", frame("TSLA"), {"listed_after_coverage_start": True}, "mon", now=NOW)
     stock = facts["stock"]
     assert stock["company"] == "Tesla, Inc." and stock["exchange"] == "Nasdaq" and stock["market"] == "United States"
-    assert stock["prediction_support"].startswith("monitoring only")
-    assert facts["forecast"]["available"] is False and "outside the five evaluated" in facts["forecast"]["reason"]
+    assert stock["prediction_support"].startswith("applied model")
     assert facts["latest_session"]["history_note"].startswith("listed after 2016")
     assert facts["latest_session"]["saved_trading_sessions"] == 80
 
 
-def test_rules_cover_other_stocks_and_monitoring_only():
+def test_rules_cover_other_stocks_applied_model_and_confidence():
     prompt = assistant.system_prompt()
     assert "ask them to select that stock in the sidebar first" in prompt
     assert "Never describe another stock from memory" in prompt
-    assert "no prediction is made because the model was evaluated on five stocks only" in prompt
+    assert "applied to this stock" in prompt and "not validated for this" in prompt
+    assert "exaggerated" in prompt and 'Never describe a forecast as "strong"' in prompt
+    assert "Applied model" in assistant.guide_text()
