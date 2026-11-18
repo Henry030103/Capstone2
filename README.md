@@ -4,7 +4,7 @@
 
 ## Current scope: Stage 8
 
-Stage 8 adds an **Assistant** tab: a grounded AI chat that explains the selected stock's dashboard (forecast, SHAP explanation, indicators, data dates, signal history and model evaluation). Each answer comes only from a **facts packet** built from the project's saved data, the reviewed [knowledge guide](docs/assistant-guide.md) and fixed rules: no invented facts, no buy/sell/hold advice, no guarantees, and no changes to forecasts. It uses the **Google Gemini API free tier** (`gemini-3.8-flash`, with Flash-Lite backups when Google is busy or a free quota runs out). The model gets no tools. The key lives only in the Git-ignored `.streamlit/secrets.toml` as `GEMINI_API_KEY`; without it the tab shows setup steps and everything else works. Limits: 500 characters per question, a 5-second pause, 20 questions per session and 200 per day. See [Stage 8 methodology](docs/stage8-methodology.md) and [Stage 8 results](docs/stage8-results.md).
+Stage 8 adds a **floating assistant**: a chat icon fixed to the bottom-right corner on every page shows a greeting on hover and, when clicked, opens a chat panel on the right (full screen on phones) with suggested questions and session conversation history. It is a grounded AI chat that explains the selected stock's dashboard (forecast, SHAP explanation, indicators, data dates, signal history and model evaluation). Each answer comes only from a **facts packet** built from the project's saved data, the reviewed [knowledge guide](docs/assistant-guide.md) and fixed rules: no invented facts, no buy/sell/hold advice, no guarantees, and no changes to forecasts. It uses the **Google Gemini API free tier** (`gemini-3.8-flash`, with Flash-Lite backups when Google is busy or a free quota runs out). The model gets no tools. The key lives only in the Git-ignored `.streamlit/secrets.toml` as `GEMINI_API_KEY`; without it the panel shows setup steps and everything else works. Limits: 500 characters per question, a 5-second pause, 20 questions per session and 200 per day. See [Stage 8 methodology](docs/stage8-methodology.md) and [Stage 8 results](docs/stage8-results.md).
 
 ### Previous scope: Stage 7
 
@@ -94,7 +94,7 @@ Stage 4 adds scikit-learn **1.9.1**, SciPy **1.18.1**, joblib **1.6.0**, threadp
 | `src/verify_stage7.py` | Stage 7 real-data verification with protected-file check. |
 | `data/history/` | Local prediction history database (not in Git). |
 | `src/assistant.py` | Stage 8 facts packet, rules, Gemini adapter with backup models, limits and safe errors. |
-| `src/dashboard_assistant.py` | Assistant tab. |
+| `src/dashboard_assistant.py` | Floating assistant: bottom-right launcher, hover greeting, right-side chat panel and session history. |
 | `src/verify_stage8.py` | Real-answer check with fixed and trap questions. |
 | `docs/assistant-guide.md` | Reviewed knowledge guide sent to the assistant. |
 | `.streamlit/secrets.toml` | Local Gemini key and optional assistant settings (not in Git). |

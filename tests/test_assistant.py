@@ -374,52 +374,153 @@ def test_gemini_timeout_and_network_failures():
     assert caught.value.kind == "network"
 
 
-# --------------------------------------------------------------------------- the Assistant tab
+# --------------------------------------------------------------------------- floating assistant widget
 
-TAB_APP = """
+from src import dashboard_assistant as widget
+
+WIDGET_APP = """
 import pandas as pd
-from src.dashboard_assistant import render_assistant
-render_assistant('AAPL', pd.DataFrame(), {}, 'mon')
+import streamlit as st
+from src.dashboard_assistant import render_assistant_widget
+ticker = st.session_state.get("test_ticker", "AAPL")
+frame = pd.DataFrame({"Date": pd.to_datetime(["2026-03-02"]), "Ticker": [ticker], "Close": [100.0]})
+render_assistant_widget(ticker, frame, {}, "mon")
 """
 
 
-def test_tab_without_key_shows_setup_and_no_chat_box():
-    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
+def widget_app():
+    return AppTest.from_string(WIDGET_APP, default_timeout=30).run()
+
+
+def configured(monkeypatch, provider=None):
+    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+    provider = provider or FakeProvider("MACD is $4.21 and pushes toward Bearish.")
+    monkeypatch.setattr(assistant, "make_provider", lambda s: provider)
+    monkeypatch.setattr(assistant, "build_facts", lambda ticker, *a, **k: {
+        "stock": {"ticker": ticker}, "latest_session": {"latest_saved_session": "2026-03-02"},
+        "forecast": {"model_version": "m1"}})
+    return provider
+
+
+def texts(app):
+    return " ".join(e.value for e in list(app.markdown) + list(app.caption)) + " " + " ".join(
+        str(e.proto.body) for e in app.get("html"))
+
+
+def test_conversation_state_logic():
+    state = widget.new_state()
+    first = widget.new_conversation(state)
+    assert widget.new_conversation(state) is first                 # an empty chat is reused
+    widget.follow_stock(first, "AAPL")
+    first["messages"] += [{"role": "user", "text": "Why is AAPL Bearish today?"},
+                          {"role": "assistant", "text": "Because...", "stamp": "s", "model": "m"},
+                          {"role": "assistant", "text": "quota", "error": True}]
+    widget.follow_stock(first, "MSFT")
+    assert first["messages"][-1] == {"role": "note", "text": "Now discussing MSFT"}
+    assert [m["role"] for m in widget.model_history(first)] == ["user", "assistant"]   # no notes or errors
+    second = widget.new_conversation(state)
+    assert second is not first and state["current"] == second["id"]
+    assert widget.past_conversations(state) == [first]            # empty chats are not listed
+    assert widget.title_of(first) == "Why is AAPL Bearish today?"
+    first["messages"][0]["text"] = "x" * 80
+    assert len(widget.title_of(first)) == widget.TITLE_LENGTH and widget.title_of(first).endswith("…")
+
+
+def test_closed_widget_shows_only_launcher_with_hover_greeting():
+    app = widget_app()
+    assert not app.exception
+    assert app.button(key="assistant-launch") is not None
+    html = texts(app)
+    assert "Hi there! How can I help today?" in html and "ma-bubble" in html
+    assert len(app.chat_input) == 0                                # panel closed: no chat box
+
+
+def test_open_panel_without_key_shows_setup_inside_panel():
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
     assert not app.exception
     assert "not set up yet" in " ".join(item.value for item in app.info)
     assert len(app.chat_input) == 0
+    assert app.button(key="assistant-close") is not None
 
 
-def test_tab_answers_with_stamp_and_literal_dollars(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
-    provider = FakeProvider("MACD is $4.21 and pushes toward Bearish.")
-    monkeypatch.setattr(assistant, "make_provider", lambda s: provider)
-    monkeypatch.setattr(assistant, "build_facts", lambda *a, **k: {
-        "stock": {"ticker": "AAPL"}, "latest_session": {"latest_saved_session": "2026-03-02"},
-        "forecast": {"model_version": "m1"}})
-    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
-    assert not app.exception and len(app.chat_input) == 1
-    app.chat_input[0].set_value("Why is AAPL Bearish?").run()
+def test_panel_greeting_suggestion_answer_and_stamp(monkeypatch):
+    provider = configured(monkeypatch)
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
+    html = texts(app)
+    assert "Talking about <b>AAPL</b> · data up to 2026-03-02" in html
+    assert "Decision-support only, not financial advice" in html
+    assert len(app.chat_input) == 1
+    app.button(key="assistant-suggest-0").click().run()          # "Explain this stock's current signal."
     assert not app.exception, [e.message for e in app.exception]
-    markdown = " ".join(item.value for item in app.markdown)
-    assert "Why is AAPL Bearish?" in markdown
-    assert r"\$4.21" in markdown                               # shown as dollars, not as maths
-    captions = " ".join(item.value for item in app.caption)
-    assert "AAPL · data up to 2026-03-02 · model m1" in captions and "AI-generated" in captions
-    assert "1 of 20 questions used" in captions
-    assert FAKE_KEY not in markdown + captions
+    shown = texts(app)
+    assert "Explain this stock" in shown and r"\$4.21" in shown
+    assert "AAPL · data up to 2026-03-02 · model m1 · fake-model" in shown
+    assert "1 of 20 questions used" in shown
+    assert provider.calls and FAKE_KEY not in shown
 
 
-def test_tab_shows_friendly_error_and_stays_usable(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+def test_typed_question_history_new_chat_and_reopen(monkeypatch):
+    configured(monkeypatch)
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
+    app.chat_input(key="assistant-input").set_value("How accurate is this model?").run()
+    assert "How accurate is this model?" in texts(app)
+    app.button(key="assistant-new").click().run()                # fresh chat shows the greeting again
+    assert "Hi there! How can I help today?" in texts(app)
+    app.button(key="assistant-history").click().run()
+    history_text = " ".join(b.label for b in app.button)
+    assert "How accurate is this model?" in history_text and "1 answer" in history_text
+    state = app.session_state[widget.STATE_KEY]
+    first_id = widget.past_conversations(state)[0]["id"]
+    app.button(key=f"assistant-open-{first_id}").click().run()
+    assert "How accurate is this model?" in texts(app) and len(app.chat_input) == 1
+    app.button(key="assistant-close").click().run()
+    assert app.button(key="assistant-launch") is not None and len(app.chat_input) == 0
 
+
+def test_conversation_follows_selected_stock(monkeypatch):
+    configured(monkeypatch)
+    monkeypatch.setitem(assistant.DEFAULTS, "cooldown_seconds", 0)
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
+    app.chat_input(key="assistant-input").set_value("Explain the signal").run()
+    app.session_state["test_ticker"] = "MSFT"
+    app.run()
+    assert "Talking about <b>MSFT</b>" in texts(app)
+    app.chat_input(key="assistant-input").set_value("And now?").run()
+    assert "MSFT · data up to 2026-03-02" in texts(app)
+    messages = widget.current_conversation(app.session_state[widget.STATE_KEY])["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant", "note", "user", "assistant"]
+    assert messages[2]["text"] == "Now discussing MSFT"
+    assert messages[1]["stamp"].startswith("AAPL") and messages[4]["stamp"].startswith("MSFT")
+
+
+def test_cooldown_blocks_rapid_second_question(monkeypatch):
+    configured(monkeypatch)
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
+    app.chat_input(key="assistant-input").set_value("First").run()
+    app.chat_input(key="assistant-input").set_value("Second").run()
+    assert "Please wait" in " ".join(item.value for item in app.warning)
+
+
+def test_friendly_error_is_shown_and_not_kept(monkeypatch):
     class Failing(FakeProvider):
         def generate(self, *args):
             raise assistant.AssistantError("quota", assistant.QUOTA_MESSAGE)
-    monkeypatch.setattr(assistant, "make_provider", lambda s: Failing())
-    monkeypatch.setattr(assistant, "build_facts", lambda *a, **k: {"stock": {"ticker": "AAPL"}})
-    app = AppTest.from_string(TAB_APP, default_timeout=30).run()
-    app.chat_input[0].set_value("Hello?").run()
+    configured(monkeypatch, Failing())
+    app = widget_app()
+    app.button(key="assistant-launch").click().run()
+    app.chat_input(key="assistant-input").set_value("Hello?").run()
     assert not app.exception
     assert "free Gemini usage limit" in " ".join(item.value for item in app.warning)
-    assert len(app.chat_input) == 1
+    state = app.session_state[widget.STATE_KEY]
+    assert widget.current_conversation(state)["messages"] == []   # failed attempt not stored
+
+
+def test_dashboard_no_longer_has_assistant_tab():
+    from pathlib import Path
+    source = Path("src/dashboard.py").read_text(encoding="utf-8")
+    assert '"Assistant"' not in source and "render_assistant_widget(ticker, frame, metadata, revision)" in source

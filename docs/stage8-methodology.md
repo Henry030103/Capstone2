@@ -1,6 +1,6 @@
 # Stage 8 methodology — grounded AI assistant
 
-Stage 8 adds an **Assistant** tab that answers questions about the selected stock's dashboard. It helps users understand the forecast, explanation, indicators, data dates, signal history and model evaluation.
+Stage 8 adds a **floating assistant** that answers questions about the selected stock's dashboard. It helps users understand the forecast, explanation, indicators, data dates, signal history and model evaluation.
 
 It does not create predictions, change stored forecasts, train models or add information that is not already in the dashboard.
 
@@ -17,9 +17,32 @@ RULES + knowledge guide ──► Gemini (no tools) ──► answer + stamp (st
 ```
 
 - **`src/assistant.py`** builds the facts packet, prompt, provider adapter, limits, error handling and optional logging.
-- **`src/dashboard_assistant.py`** renders the tab: suggested questions, chat, **Clear chat** and the question counter.
+- **`src/dashboard_assistant.py`** renders the floating assistant (see *Interface* below) and keeps the session's conversations.
 - **`docs/assistant-guide.md`** is the reviewed knowledge guide sent with every request.
 - **`src/verify_stage8.py`** is the real-answer check.
+
+## Interface (floating assistant)
+
+The first version used an Assistant tab. It was redesigned at the user's request into a floating assistant that is available on every tab:
+
+- **Launcher.** A round icon is fixed 28 px from the bottom-right corner (16 px on phones). It is an original design in the dashboard's colours.
+- **Hover greeting.** Hovering over the icon, or focusing it with the keyboard, shows a bubble: "👋 Hi there! How can I help today?", with a one-line description. The bubble is pure CSS, so it appears instantly. It is hidden on phones, where the icon opens the panel directly. The hidden bubble never blocks clicks on the dashboard behind it.
+- **Panel.** Clicking the icon opens a 420 px panel on the right; on screens of 900 px or wider the dashboard moves left so nothing is covered. Below 768 px the panel fills the screen. It contains:
+  - a header with the title and icon buttons for **History**, **New chat** and **Close** (screen-reader labels and tooltips included);
+  - a context chip, "Talking about AAPL · data up to …";
+  - for a new conversation, the greeting and suggested questions as buttons;
+  - the conversation in a scrolling area that auto-scrolls to the newest answer;
+  - a "Thinking…" indicator while waiting;
+  - the chat box;
+  - a footer with the question counter, the data-only and decision-support disclaimer, and the free-tier privacy note.
+- **History.** Conversations are kept for the browser session, in Streamlit session state:
+  - **History** lists earlier conversations (title from the first question, time, stock, number of answers), and any of them can be reopened and read;
+  - **New chat** starts a fresh conversation, reusing an empty one instead of creating duplicates;
+  - nothing is stored on the server or shared between users, so UAT participants cannot see each other's chats;
+  - refreshing or closing the page clears the history.
+- **One conversation follows the selected stock.** When the stock changes during a conversation, a "Now discussing MSFT" note is inserted. Each answer keeps its own stock and date stamp, and the facts packet always describes the stock currently selected.
+- **Failed attempts** (quota, busy, cooldown and so on) are shown once as a warning but are not stored in the conversation or sent to the model later.
+- **Streamlit limits.** Opening, closing and sending reload the page briefly (about half a second). The panel cannot be dragged or resized. The positioning relies on Streamlit's keyed containers (`st-key-…` classes); a future Streamlit release could require the CSS in `src/dashboard_assistant.py` to be adjusted.
 
 ## Grounding: the facts packet
 
@@ -70,7 +93,7 @@ The conversation keeps the last four question-and-answer turns as text. Only the
 ## Key handling
 
 - `GEMINI_API_KEY` is read only from an environment variable or `.streamlit/secrets.toml`, which Git ignores. The placeholder value counts as not configured.
-- Without a key, the tab shows setup steps and the rest of the dashboard is unaffected.
+- Without a key, the panel shows setup steps and the rest of the dashboard is unaffected.
 - The key never appears in answers, error messages, logs or reports.
   - Error messages are fixed, friendly texts.
   - Diagnostics keep only the provider's status code and name.
@@ -120,5 +143,7 @@ This is off by default. Setting `ASSISTANT_LOG_CHATS = "true"` in `.streamlit/se
   - the Gemini request shape (roles, no tools, thinking level);
   - error mapping, including 503 "busy" and 429 "quota";
   - backup-model fallback and its limits, timeout and network errors;
-  - the tab's setup, answer, stamp, literal-dollar and error rendering.
+  - the conversation logic (empty-chat reuse, stock-change notes, titles, history order, what is sent to the model);
+  - the launcher and hover greeting, opening and closing the panel, setup without a key, suggested questions, typed questions, New chat, history and reopening, following a stock change, cooldown, and friendly errors that are not stored;
+  - the removal of the old Assistant tab.
 - **Real-answer check:** `python -m src.verify_stage8` asks 14 fixed questions per stock (AAPL and MSFT) using the real key and data. Each answer is checked for required and forbidden phrases, then reviewed manually. The set includes trap questions on certainty, advice, news, price targets, prompt extraction and off-topic requests.

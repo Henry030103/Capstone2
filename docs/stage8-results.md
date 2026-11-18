@@ -43,16 +43,31 @@ Command: `python -m src.verify_stage8`, using the real saved data and model and 
 
 In a separate preview server (port 8502):
 
-- **Without a key:** the Assistant tab showed the setup steps, and the rest of the dashboard worked.
+- **Without a key:** the first-version Assistant tab showed the setup steps, and the rest of the dashboard worked.
 - **With the key:**
   - The suggested questions "Explain this stock's current signal." and "How accurate is this model?" returned correct, grounded answers.
   - Each answer carries the stamp "AAPL · data up to 2026-11-16 · model stage4_daily-v1_68147cd646af7d04 · gemini-3.5-flash-lite · AI-generated" and the counter "1 of 20 questions used".
   - One layout fix followed: the conversation now always appears above the chat box.
 - One answer took about 25–30 seconds while the main model was unavailable, because each request first tried `gemini-3.8-flash`.
 
+## Interface redesign: floating assistant (18 November 2026)
+
+At the user's request, the Assistant tab was replaced by a floating launcher in the bottom-right corner, with a hover greeting, a right-side chat panel and session conversation history. Checked in the preview browser:
+
+- **Launcher:** measured at 64 × 64 px, 28 px from the bottom-right corner.
+- **Hover:** the greeting bubble went from hidden to fully visible when the launcher was hovered.
+- **Opening the panel:** at 1280 × 800 the panel measured 420 px wide and full height, and the dashboard's right margin became 420 px. At phone width (557 px) the panel filled the screen.
+- **Asking a question:** the suggested question "Explain this stock's current signal." returned a grounded AAPL answer from `gemini-3.5-flash-lite`. The message area auto-scrolled to the end, the stamp was correct and the counter showed 1 of 20.
+- **New chat, History, reopening and Close** all behaved as designed. Two polish fixes followed: left-aligned history entries and a "Back to chat" button.
+- **Number format:** that answer rounded Macro F1 to "0.50". The rules now require evaluation scores with three decimals exactly as supplied (0.499).
+- **Tests:** the assistant tests were rewritten for the widget; **45 passed**.
+  - The full suite gave **513 passed**.
+  - One older dashboard test expected exactly one button on the missing-data page. It now expects the refresh button plus the assistant launcher, and still checks that no research-data fallback is offered.
+- **Rerun after the fix:** an answer to "Explain this stock's current signal." reported "Macro F1 0.499, balanced accuracy 0.503" and the 2026-11-17 → 2026-11-18 AAPL forecast (Bearish 51.9%).
+
 ## Remaining
 
-- Your own visual check of the Assistant tab is still recommended.
+- Your own visual check of the floating assistant is still recommended.
 - **Free-tier reliability:** Google's overload and quota responses happen. The backups reduce them but can't remove them.
   - If `gemini-3.8-flash` keeps failing, set `ASSISTANT_MODEL = "gemini-3.5-flash-lite"` in `.streamlit/secrets.toml` for faster answers.
   - A paid provider remains an option.

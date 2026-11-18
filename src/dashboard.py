@@ -17,7 +17,7 @@ from src import collection, market_calendar, storage
 from src.dashboard_charts import market_figure, price_figure, volume_figure
 from src.dashboard_indicators import render_indicators
 from src.dashboard_intraday import render_intraday
-from src.dashboard_assistant import render_assistant
+from src.dashboard_assistant import render_assistant_widget
 from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
@@ -300,12 +300,14 @@ def render_monitoring(ticker: str) -> None:
         st.write("Use Refresh market data to collect this stock. Research or another stock is never substituted.")
         with st.expander("About this project"):
             _render_about()
+        render_assistant_widget(ticker, pd.DataFrame(), {}, before_revision)
         return
     except (OSError, ValueError, KeyError, TypeError) as error:
         st.error(f"The saved monitoring dataset for {ticker} could not be used: {error}")
         render_prediction(pd.DataFrame(), ticker, before_revision, {},
                           unavailable_reason=f"The active monitoring input could not be validated: {error}")
         st.caption("No other stock or research dataset has been substituted. Inspect the reports or try a refresh.")
+        render_assistant_widget(ticker, pd.DataFrame(), {}, before_revision)
         return
     first, last = default_date_range(frame, full_history=True)
     try:
@@ -357,9 +359,8 @@ def render_monitoring(ticker: str) -> None:
     # Keep the forecast outside every tab: it belongs immediately after the
     # historical summary and must remain visible when another view is selected.
     render_prediction(frame, ticker, revision, metadata)
-    overview, intraday_view, technical, signal_history, assistant_view, history, details, about = st.tabs(
-        ["Overview", "Intraday", "Technical indicators", "Signal history", "Assistant", "History",
-         "Data quality", "About"],
+    overview, intraday_view, technical, signal_history, history, details, about = st.tabs(
+        ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],
         key="market_tabs", on_change="rerun",
     )
     with overview:
@@ -391,9 +392,6 @@ def render_monitoring(ticker: str) -> None:
     if signal_history.open:
         with signal_history:
             render_signal_history(ticker, frame, revision)
-    if assistant_view.open:
-        with assistant_view:
-            render_assistant(ticker, frame, metadata, revision)
     with history:
         _render_history(selected, selection_message)
     with details:
@@ -404,6 +402,8 @@ def render_monitoring(ticker: str) -> None:
         st.caption("Refresh uses full adjusted history, validation, an update lock, and a five-minute cooldown. Previous valid data and frozen research snapshots are protected.")
     with about:
         _render_about()
+    # Floating assistant: bottom-right launcher and right-side panel, available on every tab.
+    render_assistant_widget(ticker, frame, metadata, revision)
 
 
 def main() -> None:

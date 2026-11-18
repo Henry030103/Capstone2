@@ -313,7 +313,8 @@ def test_missing_monitoring_offers_refresh_without_research_fallback(synthetic_b
     synthetic_backend["frames"].pop("AAPL")
     app = run_app()
     assert any("No saved monitoring dataset" in notice.value for notice in app.warning)
-    assert len(app.button) == 1
+    # Only the refresh action is offered; the floating assistant launcher is present on every page.
+    assert [button.key for button in app.button] == ["refresh_AAPL", "assistant-launch"]
     assert len(app.get("plotly_chart")) == 0
     assert len(app.dataframe) == 0
 
