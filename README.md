@@ -13,7 +13,7 @@ Stage 10 Part A (system testing) is complete. It adds:
 - speed measurements;
 - a fresh-install test.
 
-Nine defects were found and fixed: one High (forecasts failed on a fresh download because Git changed the model files' line endings), two Medium and six Low. See the [Stage 10 test plan](docs/stage10-test-plan.md) and [Stage 10 results](docs/stage10-results.md). Part B, user acceptance testing with 5–10 participants, follows.
+Ten defects were found and fixed: one High (forecasts failed on a fresh download because Git changed the model files' line endings), three Medium and six Low. See the [Stage 10 test plan](docs/stage10-test-plan.md) and [Stage 10 results](docs/stage10-results.md). The Part B user acceptance testing materials are ready in [docs/uat](docs/uat/README.md): a facilitator guide, consent form, task sheet, observer sheet, questionnaire with the System Usability Scale, a results spreadsheet and an analysis script.
 
 ### Stage 9 (Parts A and B)
 

@@ -104,20 +104,39 @@ The plan follows Sections 3.5.3 and 3.5.4 of the proposal and the Stage 10 scope
 | TC-34 | Error analysis: are errors more common for one direction, one stock, or in volatile periods? | `src/error_analysis.py` → `reports/stage10/error_analysis.json` | **New** |
 | TC-35 | Live forecasts recorded before their target session, scored afterwards | `python -m src.history summary` | **New** |
 
-## Part B: user acceptance testing (planned)
+## Part B: user acceptance testing
 
-The materials will be prepared after Part A. They are:
+The materials are ready in [docs/uat](uat/README.md). They are all generated from one definition, `config/uat.py`, by `python -m src.uat_materials`:
 
-- a participant information sheet and consent form;
-- a task script with the proposal's six tasks, plus the risk outlook, a Malaysian stock, the chatbox and the watchlist;
-- an observer sheet that records task completion, task time, errors and comments under participant codes;
-- a questionnaire: the proposal's six items on a 1–5 scale, plus the System Usability Scale (SUS);
-- an analysis script that reports completion rates, medians, ranges and distributions, and the SUS score.
+| File | Contents |
+| --- | --- |
+| [Facilitator guide](uat/README.md) | Ethics and recruitment; the pilot; a setup checklist; the session script with timings and observing rules; data entry; analysis; data protection. |
+| `1-information-and-consent.docx` | Participant information sheet and a consent form with tick boxes. It covers voluntary participation, withdrawal, age 18 or over, no personal financial data, and optional saving of chat questions. |
+| `2-participant-tasks.docx` | 11 tasks. |
+| `3-observer-sheet.docx` | Outcome (Success / With help / Not completed), time and notes for each task, with the success rule printed for each one. One page. |
+| `4-questionnaire.docx` | Background (B1–B2); 10 rating items on a 1–5 scale (R1–R10); the System Usability Scale (S1–S10); 3 open questions. Two pages. |
+| `uat_results_template.xlsx` | Data-entry spreadsheet with drop-down lists and validation. |
+
+**The 11 tasks.**
+
+- T1–T7 cover the proposal's six tasks: select a stock; find the latest-data date; identify the next-trading-day prediction period; interpret the signal and how reliable it is; identify the main SHAP contribution; say whether the output is financial advice. T3 also covers the risk outlook.
+- T8 uses the charts.
+- T9–T11 cover features added since the proposal: a Malaysian stock, the AI assistant and the watchlist.
+
+**The rating items.** R1–R6 are the proposal's six: ease of navigation, clarity of the charts and terms, understanding of the confidence score, usefulness of the explanations, visibility of the data date, and clarity of the responsible-use notice. R7–R10 cover the risk outlook, the assistant, the Malaysian market and user trust.
+
+**Analysis.** `python -m src.uat_analysis data/uat/uat_results.xlsx` reports the pilot and final rounds separately:
+
+- task outcomes, and the median and range of task times;
+- for each rating item, the median, range and distribution of answers;
+- System Usability Scale scores, with their median, mean and range, compared with the published average of 68;
+- comments grouped by theme.
+
+The analysis is tested with made-up sample answers (`tests/test_uat_analysis.py`).
 
 **Sequence:**
 
-1. Pilot with 1–2 people.
-2. Fix any unclear tasks or defects.
-3. Final UAT with 5–10 participants.
-
-University ethics requirements are checked before anyone is recruited.
+1. Ethics check.
+2. Pilot with 1–2 people.
+3. Fixes.
+4. Final UAT with 5–10 participants.

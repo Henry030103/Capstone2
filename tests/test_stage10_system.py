@@ -128,8 +128,12 @@ def test_user_journey_on_real_data(ticker, protected, offline):
     # 4. price chart and the SHAP explanation are available
     assert len(app.get("plotly_chart")) >= 1
     assert any(e.label == "Why this prediction?" for e in app.expander) or "Prediction unavailable" in text
-    # 5. responsible-use wording is present and nothing offers trading
-    assert "not advice" in text or "not investment advice" in text or "not financial advice" in text
+    # 5. the responsible-use notice is visible next to the result (a caption, not hidden in an expander),
+    #    and nothing offers trading
+    from src.dashboard_prediction import RESPONSIBLE_USE_NOTICE
+    assert RESPONSIBLE_USE_NOTICE in [c.value for c in app.caption]
+    hidden = [c.value for e in app.expander for c in e.caption]          # captions inside collapsed sections
+    assert RESPONSIBLE_USE_NOTICE not in hidden
     lower = text.lower()
     assert not any(word in lower for word in ("buy now", "sell now", "place order", "brokerage account"))
     # currency matches the market

@@ -4,3 +4,4 @@ pytest-cov==7.1.0        # code coverage report
 coverage==7.17.3
 pip-audit==2.10.1        # known-vulnerability scan of installed packages
 openpyxl==3.1.5          # writes the known-answer spreadsheets (python -m src.known_answers)
+python-docx==1.2.0       # writes the printable UAT forms (python -m src.uat_materials)

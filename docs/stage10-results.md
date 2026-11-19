@@ -4,8 +4,8 @@ Date: 19 November 2026. The test cases and their IDs are in the [Stage 10 test p
 
 ## Summary
 
-- **Automated tests:** **672** pass, up from 577 at the end of Stage 9. The new tests cover the real-data user journey, security, known answers and accessibility.
-- **Defects found and fixed:** 9, of which 1 was High, 2 Medium and 6 Low.
+- **Automated tests:** **681** pass, up from 577 at the end of Stage 9. The new tests cover the real-data user journey, security, known answers and accessibility.
+- **Defects found and fixed:** 10, of which 1 was High, 3 Medium and 6 Low.
   - The High defect (D-08) affected only new copies of the project: on a fresh download, forecasts were refused. It never affected the working copy on the developer's laptop.
   - No defect gave a wrong output.
 - **Locked research evaluation:** preserved. The model was not changed, the final-test guard was not used, and every protected data and model file was unchanged after each real-data test.
@@ -24,6 +24,7 @@ Date: 19 November 2026. The test cases and their IDs are in the [Stage 10 test p
 | D-07 | Low | Fresh-install test (TC-32) | Installing into a deeply nested folder failed. Windows limits paths to 260 characters, and Streamlit ships some deeply nested files. | The README troubleshooting table now explains the cause and the fix: use a short folder, or enable Windows long paths. The install was repeated in a short folder (below). |
 | D-08 | **High** | Fresh-install test (TC-32) | On a fresh Windows copy from GitHub, Git rewrote the line endings of the saved model's JSON files (LF to CRLF). This changed their SHA-256 checksums, so the dashboard's tamper check correctly refused to load the model and **no forecasts were shown**. The developer's own copy was unaffected. | A `.gitattributes` file now stores `models/` exactly as committed, and gives all other text files LF line endings on every computer. A new fresh clone was tested afterwards (below). |
 | D-09 | Low | Fresh-install test (TC-32) | Two related problems in the on-demand tidy-up. First, with no `data/` folder yet, it did not record that it had run. Second, and more important, `test_cleanup_runs_at_most_daily` and the dashboard page tests could run the real tidy-up on the developer's real `data/monitoring` folder. During one full test run this removed one old, inactive saved version of Maybank's data. Maybank's current version and its backup were untouched and still load (2,661 sessions); the dashboard's own daily tidy-up removes such old versions anyway. | The tidy-up records its run even with no data. The test now uses a temporary folder. A guard in `tests/conftest.py` makes any test that runs the tidy-up without a temporary folder fail. A full run hashing every data and model file before and after showed no change (below). |
+| D-10 | **Medium** | UAT preparation (task T7) | Section 3.5.2 of the proposal requires a responsible-use notice to "remain visible near the main result". The "not advice" wording was only in a tooltip, in the collapsed Forecast details section and on the About tab. | An always-visible notice now sits directly under the forecast on every stock page: "Decision-support information only, not financial advice …". A real-data system test checks that it is shown, and is not inside a collapsed section. |
 
 **Test gap closed.** The coverage report showed that the Signal history tab's display code was only 20% exercised, because Streamlit draws only the tab that is open. New real-data tests now open that tab and use its filters.
 

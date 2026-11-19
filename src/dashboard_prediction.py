@@ -8,6 +8,11 @@ import streamlit as st
 from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTREME_EVIDENCE, evidence_sentence
 from src import markets, prediction, universe
 
+RESPONSIBLE_USE_NOTICE = (
+    "ⓘ Decision-support information only, not financial advice. The risk level and direction are model "
+    "estimates; they do not tell you to buy or sell and cannot guarantee future prices."
+)
+
 
 def _bursa_direction(ticker: str) -> dict | None:
     from config.bursa_evaluation import direction_evidence
@@ -181,6 +186,8 @@ def render_prediction(
                         _save_to_history(result)
                     else:
                         st.caption("Signal history records the five evaluated stocks only; this forecast is shown live.")
+        # Always visible next to the main result (proposal Section 3.5.2; Stage 10 defect D-10).
+        st.caption(RESPONSIBLE_USE_NOTICE)
         from src.dashboard_explanations import render_explanation
         render_explanation(result)
 
