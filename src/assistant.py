@@ -364,18 +364,18 @@ def build_facts(
         if not facts["forecast"].get("available"):
             return {"available": False, "reason": "No usable forecast to explain."}
         from src import explanations as ex
-        from src.dashboard_explanations import _explanation, format_value
+        from src.dashboard_explanations import _explanation, _localise, format_value
         snapshot = {key: result[key] for key in ("ticker", "input_date", "target_date", "model_version",
                                                  "model_revision", "monitoring_revision",
                                                  "explanation_input", "probabilities")}
         snapshot["status"] = "available"
         output = _explanation(ex.canonical(ex.source_reference()), ex.canonical(snapshot))
-        ordered = sorted(output["features"], key=lambda f: -abs(f["contribution"]))
+        ordered = sorted(_localise(output["features"], market), key=lambda f: -abs(f["contribution"]))
         return {"available": True, "method": "SHAP LinearExplainer, contributions in Bullish log-odds",
                 "baseline_log_odds": output["base_value"], "model_score_log_odds": output["score"],
                 "bullish_probability_from_score": output["bullish_probability"],
                 "contributions_largest_first": [
-                    {"indicator": f["name"], "input_value_as_shown_on_dashboard": format_value(f),
+                    {"indicator": f["name"], "input_value_as_shown_on_dashboard": format_value(f, market),
                      "contribution_log_odds": f["contribution"],
                      "pushes_toward": "Bullish" if f["contribution"] > 0 else "Bearish" if f["contribution"] < 0
                      else "neither"} for f in ordered]}
@@ -386,8 +386,9 @@ def build_facts(
         overall = meta.get("final_test_metrics", {}).get("overall", meta.get("final_test_metrics", {}))
         return {"available": True, "model_type": meta.get("model_type"), "model_version": meta.get("model_version"),
                 "supported_stocks": meta.get("supported_tickers"),
-                "final_test_macro_f1": overall.get("macro_f1"),
-                "final_test_balanced_accuracy": overall.get("balanced_accuracy"),
+                # Rounded to three decimals exactly as the dashboard shows them (0.4988 -> 0.499).
+                "final_test_macro_f1": _three(overall.get("macro_f1")),
+                "final_test_balanced_accuracy": _three(overall.get("balanced_accuracy")),
                 "final_test_target_dates": [meta.get("test_coverage", {}).get("target_start"),
                                             meta.get("test_coverage", {}).get("target_end")],
                 "previous_direction_baseline_macro_f1": 0.484824, "always_bullish_baseline_macro_f1": 0.349841,
@@ -413,6 +414,10 @@ def build_facts(
     facts["signal_history"] = _section(signal_history)
     facts["not_provided"] = ["intraday prices", "news", "fundamentals", "analyst opinions", "real-time quotes"]
     return _clean(facts)
+
+
+def _three(value):
+    return round(float(value), 3) if value is not None else None
 
 
 def _listed(ticker: str) -> bool:
@@ -461,7 +466,7 @@ def _exchange(ticker: str) -> str:
 
 
 def facts_stamp(facts: dict) -> str:
-    stock = facts.get("stock", {}).get("ticker", "?")
+    stock = facts.get("stock", {}).get("symbol") or facts.get("stock", {}).get("ticker", "?")
     session = facts.get("latest_session", {}).get("latest_saved_session", "unknown date")
     model = facts.get("forecast", {}).get("model_version") or facts.get("model_evaluation", {}).get("model_version")
     return f"{stock} · data up to {session}" + (f" · model {model}" if model else "")

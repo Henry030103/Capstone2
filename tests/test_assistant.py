@@ -84,7 +84,7 @@ def test_facts_packet_uses_saved_forecast_and_explanation(fake_model):
     assert contributions[0]["pushes_toward"] == "Bearish" and contributions[1]["pushes_toward"] == "Bullish"
     assert facts["latest_session"]["latest_saved_session"] == "2026-03-02"
     assert facts["latest_indicators"]["values"]["Wilder RSI (14) (points)"] is not None
-    assert facts["model_evaluation"]["final_test_macro_f1"] == .498804
+    assert facts["model_evaluation"]["final_test_macro_f1"] == 0.499          # rounded as shown on the dashboard
     assert facts["signal_history"]["recorded"]["total"] == 0
     assert "news" in facts["not_provided"]
     assert assistant.facts_stamp(facts) == "AAPL · data up to 2026-03-02 · model synthetic-v1"

@@ -348,6 +348,8 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
                 result = collection.refresh_monitoring(ticker)
             except Exception as error:
                 result = {"status": "failed", "message": f"Any previous valid monitoring data was kept. Details: {error}"}
+        if markets.is_bursa(ticker):     # show 'MAYBANK', not the internal ticker 'MY.1155'
+            result = {**result, "message": str(result.get("message", "")).replace(ticker, row["symbol"])}
         _show_refresh_result(result)
         if result.get("status") in {"updated", "unchanged"}:
             load_saved_monitoring.clear(ticker, before_revision)
