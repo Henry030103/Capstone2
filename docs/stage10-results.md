@@ -164,7 +164,13 @@ Eight live forecasts are far too few to judge accuracy. They are reported for co
   - **Dashboard application code: 90.2%** (4,594 of 5,092 statements).
   - The remaining 25% belongs to one-off research and verification scripts (training, evaluations, `verify_*`). These are checked by running them and keeping their saved reports.
   - The Signal history display code rose from 20% to 82% after the new tests.
-- **Fresh install:** __FRESH__
+- **Fresh install:** commit `768c113` was cloned from GitHub into a new folder. A new Python 3.13 virtual environment was created and `pip install -r requirements.txt` was run. Results:
+  - `pip check` found no broken requirements;
+  - **the saved model loads and passes its checksum check** (`stage4_daily-v1_68147cd646af7d04`);
+  - **657 tests pass and 0 fail**; the 15 tests that need the local `data/` folder are skipped, as designed;
+  - the whole process took 7 minutes 53 seconds.
+
+  Two earlier attempts found D-07 (Windows path length) and D-08 (model line endings), which are now fixed.
 
 ## Limitations
 
