@@ -91,7 +91,7 @@ def test_applied_stock_shows_forecast_with_evidence_and_no_history_record(backen
     text = " ".join(e.value for e in list(app.markdown) + list(app.caption))
     assert "PREDICTED DIRECTION" in text and ("Bullish" in text or "Bearish" in text)
     assert "tested on 50 other US stocks" in text
-    assert "RELIABILITY" in text and "Low" in text and "about 52 in 100" in text
+    assert "RELIABILITY" in text and "Low" in text and "Correct about 52 of 100 times" in text
     assert "internal score, not a confidence" in text
     assert "Signal history records the five evaluated stocks only" in text
     assert backend["calls"]["first"] == []                                     # already saved: no download
@@ -178,5 +178,5 @@ _unusual_warning({"scope": "applied", "probability": 0.925,
 """).run()
     warning = " ".join(w.value for w in app.warning)
     assert "Unusual stock for this model" in warning
-    assert "even less dependable" in warning and "Ignore the 92.5% model score" in warning
+    assert "even less dependable" in warning and "Ignore the 92.5% model score in Forecast details" in warning
     assert "MACD (USD) 74 standard deviations" in warning

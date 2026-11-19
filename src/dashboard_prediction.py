@@ -58,7 +58,7 @@ def _unusual_warning(result: dict) -> None:
     st.warning(
         f"⚠️ **Unusual stock for this model:** this stock's {names} is far outside the range the model learned "
         f"from, so this forecast is even less dependable. Ignore the {result['probability']:.1%} model score "
-        "below — it is exaggerated.  \n"
+        "in Forecast details — it is exaggerated.  \n"
         f"*Details: {details} from the training data; such cases were "
         f"{EXTREME_EVIDENCE['accuracy_extreme']:.1%} correct in testing.*"
     )
@@ -71,7 +71,7 @@ def _save_to_history(result: dict) -> None:
         saved = history.record_prediction(result, history.RECORDED)
         note = ("Saved to Signal history" if saved["status"] == "saved"
                 else "Already recorded in Signal history")
-        st.caption(f"{note} · its outcome is added after the target session closes.")
+        st.caption(f"{note} · the outcome is added after the target session closes.")
     except history.HistoryError as error:
         st.caption(f"Not added to Signal history: {error}")
     except Exception as error:  # noqa: BLE001 - history must never break the panel
@@ -99,13 +99,9 @@ def render_prediction(
                     f"{result['target_date']}. The target session has already completed. Refresh market data "
                     "to check for a current forecast."
                 )
-            else:
-                st.caption(f"{result['freshness']} · Latest completed session {result['latest_completed_session']}")
             evaluated = result.get("scope", "evaluated") == "evaluated"
             direction = {"Bullish": "Bullish (up)", "Bearish": "Bearish (down)"}.get(result["direction"], result["direction"])
-            tested = ("about 50 in 100 in the locked final test" if evaluated else
-                      f"about {round(EVIDENCE['accuracy'] * 100)} in 100 when tested on "
-                      f"{EVIDENCE['holdout_stocks']} other US stocks")
+            correct = 50 if evaluated else round(EVIDENCE["accuracy"] * 100)
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
                 st.caption("PREDICTED DIRECTION")
@@ -113,32 +109,40 @@ def render_prediction(
             with columns[1]:
                 st.caption("RELIABILITY")
                 st.markdown("### Low")
-                st.caption(f"Right {tested} — only slightly better than guessing.")
+                st.caption(f"Correct about {correct} of 100 times in testing")
             with columns[2]:
                 st.caption("EXCHANGE TRADING DATES")
                 st.write(f"Input trading date: **{result['input_date']}** · Target trading date: **{result['target_date']}**")
             _unusual_warning(result)
-            st.caption(
-                f"Model score: {result['probability']:.1%} {result['direction']} (Bearish "
-                f"{result['probabilities']['Bearish']:.1%} · Bullish {result['probabilities']['Bullish']:.1%}). "
-                "This is an internal score, not a confidence or accuracy level — higher scores were not more often "
-                "right in testing."
-            )
-            st.caption(
-                "The model estimates direction for the next trading session from completed daily data. It predicts "
-                "direction, not movement size, and is decision-support information, not advice."
-            )
-            st.caption(
-                f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
-                f"({result['generation_timezone']}) · Model {result['model_version']} · "
-                + (f"{EVALUATED_LABEL} stock (locked final test, Macro F1 0.499)" if evaluated else
-                   f"{APPLIED_LABEL}: trained on 5 large US tech stocks and applied to this stock")
-            )
-            if result["status"] == "available":
-                if result.get("scope", "evaluated") == "evaluated":
-                    _save_to_history(result)
-                else:
-                    st.caption("Signal history records the five evaluated stocks only; this forecast is shown live.")
+            with st.expander("Forecast details"):
+                if result["status"] != "historical":
+                    st.caption(f"{result['freshness']} · Latest completed session {result['latest_completed_session']}")
+                st.caption(
+                    f"Model score: {result['probability']:.1%} {result['direction']} (Bearish "
+                    f"{result['probabilities']['Bearish']:.1%} · Bullish {result['probabilities']['Bullish']:.1%}). "
+                    "This is an internal score, not a confidence or accuracy level — higher scores were not more often "
+                    "right in testing."
+                )
+                st.caption(
+                    "The model estimates direction for the next trading session from completed daily data. It predicts "
+                    "direction, not movement size, and is decision-support information, not advice."
+                )
+                st.caption(
+                    (f"{EVALUATED_LABEL} stock · locked final test: about 50 of 100 correct (Macro F1 0.499)."
+                     if evaluated else
+                     f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
+                     f"tested on {EVIDENCE['holdout_stocks']} other US stocks ({EVIDENCE['test_period']}); "
+                     "not validated for this specific stock.")
+                )
+                st.caption(
+                    f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
+                    f"({result['generation_timezone']}) · Model {result['model_version']}"
+                )
+                if result["status"] == "available":
+                    if evaluated:
+                        _save_to_history(result)
+                    else:
+                        st.caption("Signal history records the five evaluated stocks only; this forecast is shown live.")
         from src.dashboard_explanations import render_explanation
         render_explanation(result)
 
