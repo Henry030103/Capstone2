@@ -83,9 +83,10 @@ def render_prediction(
     *, unavailable_reason: str | None = None,
 ) -> None:
     with st.container(border=True, key="prediction-panel"):
-        st.subheader("Next-trading-day direction signal")
-        st.caption("Secondary signal: which way the price may move tomorrow. Daily direction is hard to predict, so "
-                   "treat this with caution and rely more on the risk outlook above.")
+        st.subheader("Next Trading Day Direction", anchor=False,
+                     help="A secondary signal: whether the price may close higher or lower on the next trading day. "
+                          "Daily direction is hard to predict (about 52 correct out of 100 in testing), so rely more "
+                          "on the risk outlook above. Decision-support information only, not investment advice.")
         result = {"status": "unavailable", "reason": unavailable_reason} if unavailable_reason else prediction.predict_monitoring(
             full_frame, ticker, revision, monitoring_metadata.get("quality_report"),
         )

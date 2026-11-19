@@ -12,7 +12,7 @@ from src import dashboard, prediction
 
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
-PANEL_TITLE = "Next-trading-day direction signal"
+PANEL_TITLE = "Next Trading Day Direction"
 
 
 def result_for(ticker):

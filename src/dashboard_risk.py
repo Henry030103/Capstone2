@@ -11,41 +11,51 @@ from src import risk, universe
 
 def reliability_text(evaluated_stock: bool) -> str:
     if evaluated_stock:
-        return (f"On the five evaluated stocks the level was right about "
-                f"{round(EVIDENCE['evaluated_five_level_accuracy'] * 100)} in 100 (guessing: 33), because their "
-                "risk changes little.")
-    return (f"Tested on {EVIDENCE['holdout_stocks']} other US stocks ({EVIDENCE['test_period']}): the level was right "
-            f"about {round(EVIDENCE['level_accuracy'] * 100)} in 100 (guessing: 33), and expected move sizes closely "
-            f"matched actual ones (correlation {EVIDENCE['correlation']:.2f}).")
+        return (f"Correct {round(EVIDENCE['evaluated_five_level_accuracy'] * 100)} of 100 times on the five "
+                "evaluated stocks (random guess: 33)")
+    return (f"Correct {round(EVIDENCE['level_accuracy'] * 100)} of 100 times on {EVIDENCE['holdout_stocks']} "
+            "untested US stocks (random guess: 33)")
+
+
+def help_text(outlook: dict | None = None) -> str:
+    low, high = LEVEL_CUTOFFS
+    as_of = f" up to {outlook['as_of']}" if outlook else ""
+    return (
+        "**What this shows:** how much the share price is likely to move on a typical day over the next "
+        f"{HORIZON_SESSIONS} trading days, whether up or down. It does not predict direction.\n\n"
+        f"**Risk levels:** Low — under {low:g}% a day · Medium — {low:g}% to {high:g}% · High — over {high:g}%.\n\n"
+        f"**Method:** based on the last {RECENT_SESSIONS} completed trading days{as_of}. Tested on "
+        f"{EVIDENCE['holdout_stocks']} US stocks the model never saw ({EVIDENCE['test_period']}): risk level correct "
+        f"{round(EVIDENCE['level_accuracy'] * 100)}% of the time; expected and actual move sizes correlated "
+        f"{EVIDENCE['correlation']:.2f}.\n\n"
+        "Decision-support information only, not investment advice."
+    )
 
 
 def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
     with st.container(border=True, key="risk-panel"):
-        st.subheader(f"Risk outlook · next {HORIZON_SESSIONS} trading days")
         try:
             outlook = risk.risk_outlook(frame)
         except risk.RiskUnavailable as error:
+            st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False, help=help_text())
             st.info(f"**Risk outlook unavailable** · {error}")
             return None
+        st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False, help=help_text(outlook))
         evaluated = universe.is_evaluated(ticker)
         columns = st.columns([1, 1, 2], gap="medium", wrap=True)
         with columns[0]:
             st.caption("RISK LEVEL")
             st.markdown(f"### {outlook['level']}")
         with columns[1]:
-            st.caption("EXPECTED DAILY MOVE")
-            st.markdown(f"### ±{outlook['expected_daily_move_pct']:.1f}%")
+            st.caption("TYPICAL DAILY PRICE MOVE")
+            st.markdown(f"### {outlook['expected_daily_move_pct']:.1f}%")
             if outlook["usual_daily_move_pct"] is not None:
-                st.caption(f"Usual for this stock: ±{outlook['usual_daily_move_pct']:.1f}% "
-                           f"({outlook['compared_with_usual']}).")
+                st.caption(f"Up or down · usually {outlook['usual_daily_move_pct']:.1f}% for this stock "
+                           f"({outlook['compared_with_usual']})")
+            else:
+                st.caption("Up or down")
         with columns[2]:
             st.caption("RELIABILITY")
             st.markdown(f"### {reliability_for(evaluated)}")
             st.caption(reliability_text(evaluated))
-        low, high = LEVEL_CUTOFFS
-        st.caption(
-            "Risk means how much the price is likely to swing each day — not whether it goes up or down. "
-            f"Low: under ±{low:g}% a day · Medium: ±{low:g}–{high:g}% · High: over ±{high:g}%. Based on the last "
-            f"{RECENT_SESSIONS} completed sessions (to {outlook['as_of']}); decision-support information, not advice."
-        )
         return outlook
