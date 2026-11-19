@@ -18,8 +18,8 @@ import streamlit as st
 from config.datasets import PROJECT_ROOT
 from config.features import FEATURE_COLUMNS, MIN_HISTORY_SESSIONS, feature_configuration
 from config.stocks import RESEARCH_STOCKS
-from src import market_calendar, storage
-from src.features import compute_features
+from src import market_calendar, markets, storage
+from src.market_data import compute_features
 
 
 MODEL_ROOT = PROJECT_ROOT / "models"
@@ -31,14 +31,15 @@ class PredictionUnavailable(ValueError):
 
 
 def checked_ticker(ticker: str) -> str:
-    """The five evaluated stocks and, since Stage 9, any stock in the official US directory."""
+    """The five evaluated stocks and, since Stage 9, any stock in the US or Bursa Malaysia directory."""
     value = str(ticker).strip().upper()
     if value in RESEARCH_STOCKS:
         return value
     from src import universe
     if value and universe.is_listed(value):
         return value
-    raise PredictionUnavailable(f"{value or 'The selected ticker'} is not a listed US stock, so no prediction is made.")
+    raise PredictionUnavailable(f"{value or 'The selected ticker'} is not a listed US or Bursa Malaysia stock, "
+                                "so no prediction is made.")
 
 
 def prediction_scope(ticker: str) -> str:
@@ -142,8 +143,10 @@ def load_active_metadata() -> dict:
     return metadata
 
 
-def next_session(input_date: date) -> date:
-    sessions = market_calendar.expected_sessions(input_date + timedelta(days=1), input_date + timedelta(days=30))
+def next_session(input_date: date, ticker: str = "") -> date:
+    """The stock's own exchange calendar decides the target trading date."""
+    sessions = markets.expected_sessions(markets.market_for(ticker), input_date + timedelta(days=1),
+                                         input_date + timedelta(days=30))
     if not sessions:
         raise PredictionUnavailable("The exchange calendar could not identify the next trading session.")
     return sessions[0]
@@ -157,7 +160,7 @@ def prepare_latest_input(full_frame: pd.DataFrame, ticker: str, metadata: dict) 
         raise PredictionUnavailable("No saved monitoring history is available.")
     if "Ticker" not in full_frame or set(full_frame["Ticker"].astype(str)) != {ticker}:
         raise PredictionUnavailable("The monitoring history does not belong exclusively to the selected stock.")
-    calculated = compute_features(full_frame)
+    calculated = compute_features(full_frame, ticker)
     latest = calculated.iloc[-1]
     if not bool(latest["FeatureEligible"]):
         detail = str(latest["FeatureIssues"]) or "the latest row failed Stage 3 feature eligibility"
@@ -223,7 +226,7 @@ def _cached_prediction(
             "input_range": input_range(pipeline, row, metadata),
             "model_revision": actual_revision,
             "ticker": ticker, "input_date": input_date.isoformat(),
-            "target_date": next_session(input_date).isoformat(),
+            "target_date": next_session(input_date, ticker).isoformat(),
             "model_version": metadata["model_version"], "model_type": metadata["model_type"],
             "monitoring_revision": monitoring_revision,
             "generated_at_utc": generated.isoformat(),
@@ -231,11 +234,11 @@ def _cached_prediction(
             "generation_timezone": DISPLAY_TIMEZONE}
 
 
-def freshness_status(input_date: date, target_date: date, now: datetime | None = None) -> dict:
+def freshness_status(input_date: date, target_date: date, now: datetime | None = None, ticker: str = "") -> dict:
     instant = datetime.now(timezone.utc) if now is None else now
     if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
         raise PredictionUnavailable("Prediction time must include a timezone.")
-    completed = market_calendar.latest_completed_session(instant)
+    completed = markets.latest_completed_session(markets.market_for(ticker), instant)
     if input_date > completed:
         raise PredictionUnavailable("The latest input session has not completed. No current-session prediction is shown.")
     expired = target_date <= completed
@@ -270,9 +273,10 @@ def predict_monitoring(
         # Withhold incomplete observations before any classifier call. The shared
         # feature function performs canonical date/schema validation afterwards.
         input_date = pd.to_datetime(full_frame["Date"], errors="raise").max().date()
-        freshness_status(input_date, next_session(input_date), now)
+        freshness_status(input_date, next_session(input_date, ticker), now, ticker)
         result = _cached_prediction(full_frame, ticker, monitoring_revision, model_revision())
-        freshness = freshness_status(date.fromisoformat(result["input_date"]), date.fromisoformat(result["target_date"]), now)
+        freshness = freshness_status(date.fromisoformat(result["input_date"]), date.fromisoformat(result["target_date"]),
+                                     now, ticker)
         return {**result, **freshness}
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError) as error:
         return {"status": "unavailable", "ticker": str(ticker), "reason": str(error)}

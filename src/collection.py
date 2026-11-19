@@ -22,6 +22,7 @@ from config.datasets import (
     REFRESH_COOLDOWN_SECONDS,
 )
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
+from src import market_data, markets
 from src.market_calendar import latest_completed_session, expected_sessions
 from src.provider import DOWNLOAD_SETTINGS, download_history
 from src.storage import (
@@ -66,14 +67,14 @@ def _tickers(selected, configured) -> list[str]:
 
 
 def monitoring_ticker(ticker: str) -> str:
-    """Configured dashboard stocks and any stock in the official US directory may be monitored."""
+    """Configured dashboard stocks and any stock in the US or Bursa Malaysia directory may be monitored."""
     value = checked_ticker(ticker)
     if value in DASHBOARD_STOCKS:
         return value
     from src import universe
     if universe.is_listed(value):
         return value
-    raise ValueError(f"{value} is not a listed US stock in the official directory; only listed stocks may be collected.")
+    raise ValueError(f"{value} is not in the US or Bursa Malaysia stock directory; only listed stocks may be collected.")
 
 
 def coverage_start(raw: pd.DataFrame, ticker: str) -> date:
@@ -85,15 +86,17 @@ def coverage_start(raw: pd.DataFrame, ticker: str) -> date:
     """
     if ticker in RESEARCH_STOCKS:
         return RESEARCH_START
+    market = markets.market_for(ticker)
     try:
-        dates = pd.to_datetime(normalize_yfinance(raw, ticker)["Date"]).dt.date
+        local = market_data.local_dates(raw, market) if market is not markets.US else raw
+        dates = pd.to_datetime(normalize_yfinance(local, ticker)["Date"]).dt.date
         earliest = min(day for day in dates if day >= RESEARCH_START)
     except Exception:  # noqa: BLE001 - malformed responses are rejected later by validation
         return RESEARCH_START
-    sessions = expected_sessions(RESEARCH_START, earliest)
+    sessions = markets.expected_sessions(market, RESEARCH_START, earliest)
     if not sessions or earliest <= sessions[0]:
         return RESEARCH_START
-    following = expected_sessions(earliest, earliest + timedelta(days=10))
+    following = markets.expected_sessions(market, earliest, earliest + timedelta(days=10))
     return following[0] if following else earliest
 
 
@@ -110,10 +113,11 @@ def _date_keys(frame: pd.DataFrame) -> set[date]:
     return set(pd.to_datetime(frame["Date"]).dt.date)
 
 
-def _accept_coverage(clean: pd.DataFrame, start: date, end: date, previous=None, *, research=False) -> None:
+def _accept_coverage(clean: pd.DataFrame, start: date, end: date, previous=None, *, research=False,
+                     market: markets.Market = markets.US) -> None:
     if clean.empty:
         raise ValueError("No valid observations remain after validation.")
-    expected = expected_sessions(start, end)
+    expected = markets.expected_sessions(market, start, end)
     if not expected:
         raise ValueError("The exchange calendar supplied no expected sessions.")
     actual = _date_keys(clean)
@@ -136,8 +140,13 @@ def _accept_coverage(clean: pd.DataFrame, start: date, end: date, previous=None,
 def _download_one(ticker: str, end_exclusive: date, root: Path, downloader):
     # At most one provider request sequence is active across commands/UI
     # sessions in this checkout, even when different tickers are selected.
+    symbol = markets.provider_symbol(ticker)
     with FileLock(str(root / ".provider-download.lock"), timeout=0):
-        return downloader(ticker, RESEARCH_START, end_exclusive)
+        raw = downloader(symbol, RESEARCH_START, end_exclusive)
+    if symbol != ticker and isinstance(raw, pd.DataFrame) and isinstance(raw.columns, pd.MultiIndex):
+        # Bursa: Yahoo labels columns '1155.KL'; the saved data uses the internal ticker 'MY.1155'.
+        raw = raw.rename(columns={symbol: ticker})
+    return raw
 
 
 def _failure_audit(directory: Path, attempt_id: str, request: dict, message: str, now: datetime, raw=None, report=None) -> None:
@@ -181,7 +190,8 @@ def refresh_monitoring(
                     remaining = max(1, int(REFRESH_COOLDOWN_SECONDS - elapsed + 0.999))
                     return {"status": "cooldown", "ticker": ticker, "message": f"Please wait {remaining} seconds before refreshing {ticker} again.", "retry_after_seconds": remaining}
             # Fail closed before any provider request when calendar checks fail.
-            expected = latest_completed_session(current_time)
+            market = markets.market_for(ticker)
+            expected = markets.latest_completed_session(market, current_time)
             end_exclusive = expected + timedelta(days=1)
             request = _request([ticker], end_exclusive)
             attempt_id = make_id("monitoring", current_time)
@@ -201,11 +211,11 @@ def refresh_monitoring(
                 if not isinstance(raw, pd.DataFrame) or raw.empty:
                     raise ValueError("The provider returned an empty response.")
                 start = coverage_start(raw, ticker)
-                validation = clean_history(raw, ticker, start, expected, latest_completed=expected)
+                validation = market_data.clean_history(raw, ticker, start, expected, latest_completed=expected)
                 report = validation.report
                 if report.get("status") == "failed" or report.get("blocking_issues"):
                     raise ValueError("Blocking validation failure: " + "; ".join(map(str, report.get("blocking_issues", []))))
-                _accept_coverage(validation.clean, start, expected, previous)
+                _accept_coverage(validation.clean, start, expected, previous, market=market)
                 dates = pd.to_datetime(validation.clean["Date"])
                 latest_available = dates.max().date()
                 warnings = list(report.get("warnings", []))
@@ -217,7 +227,9 @@ def refresh_monitoring(
                     "purpose": "monitoring", "ticker": ticker,
                     "version_id": attempt_id, "provider": "Yahoo Finance via yfinance",
                     "retrieved_at_utc": utc_iso(retrieved_at), "timestamp_timezone": "UTC",
-                    "exchange_timezone": "America/New_York", "calendar": "NASDAQ",
+                    "exchange_timezone": market.timezone, "calendar": market.calendar_name,
+                    "market": market.code, "currency": market.currency,
+                    "provider_symbol": markets.provider_symbol(ticker),
                     "request": request, "adjustment_settings": ADJUSTMENT_SETTINGS,
                     "package_versions": package_versions(), "first_date": dates.min().date().isoformat(),
                     "last_date": latest_available.isoformat(), "latest_available_session": latest_available.isoformat(),

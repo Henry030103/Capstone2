@@ -1,4 +1,4 @@
-"""On-demand monitoring for any listed US stock, with guardrails and tidy-up.
+"""On-demand monitoring for any listed US or Bursa Malaysia stock, with guardrails and tidy-up.
 
 A stock that has never been opened has no saved data. When someone opens it,
 its daily history is downloaded once through the normal collection pipeline
@@ -8,7 +8,7 @@ button, as for every other stock.
 
 Guardrails keep the site responsive and polite to the data provider:
 
-* only symbols in the official US directory can be downloaded;
+* only stocks in the US or Bursa Malaysia directory can be downloaded;
 * at most ``SESSION_NEW_PER_HOUR`` first-time downloads per browser session per hour;
 * at most ``DAILY_NEW_LIMIT`` first-time downloads per day for the whole site;
 * one provider download at a time (the existing provider lock); a busy result

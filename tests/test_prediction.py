@@ -83,7 +83,7 @@ def test_metadata_mismatch_rejected(change, match):
 def test_unlisted_ticker_has_understandable_reason():
     result = prediction.predict_monitoring(history(ticker="ZZZZQ"), "ZZZZQ", "test")
     assert result["status"] == "unavailable"
-    assert "not a listed US stock" in result["reason"]
+    assert "not a listed US or Bursa Malaysia stock" in result["reason"]
 
 
 def test_scope_is_evaluated_for_five_and_applied_for_other_listed_stocks():
