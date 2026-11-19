@@ -75,7 +75,10 @@ def render_explanation(result):
                                  xaxis_title="Contribution to Bullish log-odds",
                                  yaxis=dict(autorange="reversed"), showlegend=False)
             figure.add_vline(x=0, line_color="#9aa6b5", line_width=1)
-            st.plotly_chart(figure, width="stretch", key=f"shap_{result['ticker']}")
+            described = "; ".join(f"{item['name']} {'toward Bullish' if item['contribution'] >= 0 else 'toward Bearish'}"
+                                  for item in shown)
+            st.plotly_chart(figure, width="stretch", key=f"shap_{result['ticker']}",
+                            alt=f"Bar chart of the largest SHAP contributions for {_name(result['ticker'])}: {described}.")
             st.caption("Contributions use log-odds, not percentages. Positive contributions do not "
                        "necessarily make the final prediction Bullish; the baseline and all contributions count.")
             strongest = sorted(output["features"], key=lambda f: -abs(f["contribution"]))

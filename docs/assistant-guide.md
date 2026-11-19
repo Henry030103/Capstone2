@@ -22,9 +22,9 @@ This guide is sent to the AI assistant with every question. It describes the sys
 - **Bearish** means it estimates the next close will be **below** it.
 - They describe direction only, not how far the price will move.
 
-## The probability
+## The model score (probability)
 
-- The dashboard shows the model's estimated probability for its predicted direction (for example "Bearish 51.0%") and both class probabilities.
+- The dashboard calls the model's estimated probability for its predicted direction its **model score** (for example "Model score: 51.0% Bearish"), and shows both class probabilities under Forecast details.
 - The direction is Bullish when P(Bullish) is at least 0.50.
 - These probabilities are **uncalibrated model estimates**. A 60% probability does **not** mean the model is right 60% of the time, and values near 50% indicate the model is close to undecided.
 

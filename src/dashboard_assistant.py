@@ -240,8 +240,13 @@ def _ask(question: str) -> None:
 # --------------------------------------------------------------------------- rendering
 
 def _escape_markdown(text: str) -> str:
-    """Show dollar amounts literally instead of as Streamlit math formulas."""
-    return text.replace("$", r"\$")
+    """Show dollar amounts literally instead of as Streamlit math formulas.
+
+    Markdown images in an answer are shown as text, never loaded: an image link could otherwise
+    make the viewer's browser contact an outside website (Stage 10 security check, defect D-01).
+    Raw HTML is already shown as text because Streamlit's markdown does not render it.
+    """
+    return text.replace("$", r"\$").replace("![", r"!\[")
 
 
 def _avatar(size: str = "") -> str:
