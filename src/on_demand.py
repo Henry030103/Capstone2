@@ -222,6 +222,8 @@ def cleanup(now: datetime | None = None, *, data_root: Path | None = None, dry_r
     report = {"pruned_versions": 0, "removed_stocks": [], "skipped_busy": [], "bytes_before": 0, "bytes_after": 0,
               "dry_run": dry_run}
     if not root.exists():
+        if not dry_run:       # nothing to tidy yet (fresh install); still record the run (Stage 10, D-09)
+            _write_json(state_dir() / "cleanup.json", {"last_run_utc": instant.isoformat(), **report})
         return report
     candidates = []
     for directory in sorted(p for p in root.iterdir() if p.is_dir()):
@@ -265,14 +267,14 @@ def cleanup(now: datetime | None = None, *, data_root: Path | None = None, dry_r
     return report
 
 
-def cleanup_if_due(now: datetime | None = None) -> dict | None:
+def cleanup_if_due(now: datetime | None = None, *, data_root: Path | None = None) -> dict | None:
     """Run the tidy-up at most once a day (called by the dashboard; failures are ignored)."""
     instant = now or datetime.now(timezone.utc)
     last = _read_json(state_dir() / "cleanup.json").get("last_run_utc")
     try:
         if last and instant - datetime.fromisoformat(last) < timedelta(days=1):
             return None
-        return cleanup(instant)
+        return cleanup(instant, data_root=data_root)
     except Exception:  # noqa: BLE001 - tidy-up is best effort
         return None
 

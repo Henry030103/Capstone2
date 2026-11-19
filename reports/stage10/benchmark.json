@@ -1,0 +1,107 @@
+{
+  "measured_at_utc": "2026-11-19T14:17:13.041913+00:00",
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700HX",
+    "logical_processors": 24,
+    "memory_gb": 15.7,
+    "os": "Windows 11 (10.0.26200)",
+    "python": "3.13.17",
+    "streamlit": "1.66.1"
+  },
+  "refresh": {
+    "AAPL": {
+      "status": "unchanged",
+      "seconds": 4.93,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    },
+    "MSFT": {
+      "status": "updated",
+      "seconds": 0.44,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    },
+    "AMZN": {
+      "status": "updated",
+      "seconds": 0.44,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    },
+    "GOOGL": {
+      "status": "updated",
+      "seconds": 0.43,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    },
+    "NVDA": {
+      "status": "updated",
+      "seconds": 0.5,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    },
+    "MY.1155": {
+      "status": "unchanged",
+      "seconds": 0.66,
+      "files_changed": 7,
+      "only_own_folder_changed": true,
+      "other_files_changed": []
+    }
+  },
+  "page_build": {
+    "AAPL": {
+      "cold_first_view": {
+        "runs": 10,
+        "median_seconds": 3.73,
+        "min_seconds": 3.329,
+        "max_seconds": 4.3
+      },
+      "warm_rerun": {
+        "runs": 10,
+        "median_seconds": 0.169,
+        "min_seconds": 0.16,
+        "max_seconds": 0.284
+      }
+    },
+    "MY.1155": {
+      "cold_first_view": {
+        "runs": 10,
+        "median_seconds": 2.42,
+        "min_seconds": 2.35,
+        "max_seconds": 2.801
+      },
+      "warm_rerun": {
+        "runs": 10,
+        "median_seconds": 0.135,
+        "min_seconds": 0.128,
+        "max_seconds": 0.144
+      }
+    }
+  },
+  "forecast_with_explanation": {
+    "AAPL": {
+      "runs": 10,
+      "median_seconds": 2.952,
+      "min_seconds": 2.843,
+      "max_seconds": 3.116
+    },
+    "MY.1155": {
+      "runs": 10,
+      "median_seconds": 2.928,
+      "min_seconds": 2.831,
+      "max_seconds": 3.524
+    }
+  },
+  "chat_reply": {
+    "runs": 34,
+    "median_seconds": 8.82,
+    "min_seconds": 2.07,
+    "max_seconds": 23.75,
+    "source": "stage10_chat_20261119T140441Z",
+    "note": "single answers with no retries; includes Google's network and model time"
+  }
+}

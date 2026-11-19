@@ -2,7 +2,20 @@
 
 **Project title:** An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation
 
-## Current scope: Stage 9 (Parts A and B)
+## Current scope: Stage 10 (testing and evaluation)
+
+Stage 10 Part A (system testing) is complete. It adds:
+
+- end-to-end tests on the real saved data for six stocks, with the network blocked;
+- security, known-answer and accessibility tests;
+- an error analysis of the locked final test;
+- a live chatbox check;
+- speed measurements;
+- a fresh-install test.
+
+Nine defects were found and fixed: one High (forecasts failed on a fresh download because Git changed the model files' line endings), two Medium and six Low. See the [Stage 10 test plan](docs/stage10-test-plan.md) and [Stage 10 results](docs/stage10-results.md). Part B, user acceptance testing with 5–10 participants, follows.
+
+### Stage 9 (Parts A and B)
 
 Stage 9 Part A makes **every listed US company stock** (about 5,900 on Nasdaq, NYSE, NYSE American and other US exchanges, from the official Nasdaq Trader directory) searchable in one combined **search or choose** box. It sits under a **Market** selector (United States) and an **Exchange** filter. A stock's history downloads the first time it is opened, with per-session and daily limits; later updates use Refresh market data. Unused on-demand data is tidied away automatically. The five evaluated stocks (⭐) keep their locked-test results. Every other listed stock receives an **applied-model** forecast from the same saved model, with an evidence note (tested on 50 other US stocks in 2026: 52.1% correct versus a 47.8% baseline; see [generalisation results](docs/generalisation-results.md)). A warning appears when inputs are far outside the training range. Every stock page now leads with a **risk outlook** for the next 20 trading days: Low, Medium or High expected daily moves, with Good tested reliability (67% of levels right on 50 never-seen stocks against 33% by guessing; correlation 0.78). The direction forecast follows as a secondary, low-reliability signal. See [risk outlook results](docs/risk-outlook-results.md). A personal **watchlist** is kept in the page's web address, and a **Watchlist** overview page lists it. See [Stage 9 methodology](docs/stage9-methodology.md) and [Stage 9 results](docs/stage9-results.md).
 
@@ -258,6 +271,22 @@ Run these commands from the project folder:
 & '.\.venv\Scripts\python.exe' -m src.verify_data
 ```
 
+Stage 10 adds optional testing tools (`requirements-dev.txt`). To install them and run the Stage 10 checks:
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m pip install -r '.
+equirements-dev.txt'
+& '.\.venv\Scripts\python.exe' -m pytest -q --cov=src --cov=config
+& '.\.venv\Scripts\python.exe' -m pip_audit
+& '.\.venv\Scripts\python.exe' -m src.error_analysis
+& '.\.venv\Scripts\python.exe' -m src.known_answers AAPL
+& '.\.venv\Scripts\python.exe' -m src.benchmark
+& '.\.venv\Scripts\python.exe' -m src.verify_stage10_chat
+```
+
+- The last command sends 34 questions to Gemini, using your key.
+- The benchmark refreshes six stocks from Yahoo.
+
 `src.verify_data` reloads saved real datasets and checks manifests, hashes, report/data agreement, research date boundaries, completed monitoring sessions, and coverage. It writes `reports/stage2_data_verification.json` without downloading or changing research/monitoring data. Later sessions can make saved monitoring legitimately stale; refresh when appropriate.
 
 Tests use clearly identified synthetic fixtures for column normalization, timezone/calendar edges, invalid OHLCV, duplicates, failed/stale/truncated responses, safe retention/publication, cache invalidation, stock selection, and filtering. Test fixtures are never shown as downloaded data. The completion message identifies which checks actually ran; successful HTTP health or application tests alone do not prove visual rendering.
@@ -295,6 +324,7 @@ Manual browser checklist:
 | --- | --- |
 | `python` or `py` is not recognised | Install the Windows 64-bit Python 3.13 installer from [python.org](https://www.python.org/downloads/windows/), including pip. Reopen VS Code so it sees the updated PATH, or use the full Python path above if it exists. Check `py -3.13 --version` before creating `.venv`. |
 | `.venv\Scripts\python.exe` cannot be found | Check that you opened the correct folder. If the environment is absent, create it using the installation steps above. |
+| `pip install` fails with `OSError: [Errno 2] No such file or directory` and a very long path inside `.venv` | Windows limits paths to 260 characters, and Streamlit contains some deeply nested files. Keep the project in a short folder such as `C:\Final Year Project\Capstone 2`, or ask an administrator to enable Windows long-path support, then delete `.venv` and install again. |
 | A module such as Streamlit, yfinance, or Plotly is missing | Install `requirements.txt` using `.venv\Scripts\python.exe -m pip`, then use that same interpreter to run commands. |
 | `Activate.ps1 cannot be loaded` | Activation is optional. Use the explicit `.venv\Scripts\python.exe` commands above; no execution-policy change is needed. |
 | A quoted executable path is printed instead of running | Include the PowerShell call operator `&` before the quoted executable path. |

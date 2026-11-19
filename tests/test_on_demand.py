@@ -160,7 +160,12 @@ def test_cleanup_skips_a_stock_being_updated(tmp_path):
     assert report["skipped_busy"] == ["TSLA"] and (tmp_path / "monitoring" / "TSLA").exists()
 
 
-def test_cleanup_runs_at_most_daily():
-    first = on_demand.cleanup_if_due(NOW)
+@pytest.mark.parametrize("with_data", [True, False])
+def test_cleanup_runs_at_most_daily(tmp_path, with_data):
+    # A temporary data folder only: the tidy-up must never run on the real data during tests.
+    if with_data:
+        (tmp_path / "monitoring").mkdir()
+    first = on_demand.cleanup_if_due(NOW, data_root=tmp_path)
     assert first is not None
-    assert on_demand.cleanup_if_due(NOW + timedelta(hours=3)) is None
+    assert on_demand.cleanup_if_due(NOW + timedelta(hours=3), data_root=tmp_path) is None
+    assert on_demand.cleanup_if_due(NOW + timedelta(days=1, hours=1), data_root=tmp_path) is not None

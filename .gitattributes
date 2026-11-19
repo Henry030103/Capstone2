@@ -1,0 +1,15 @@
+# Every file must be byte-for-byte identical on every computer (Stage 10, defect D-08).
+# The saved model, its manifests and the frozen research code are verified by SHA-256
+# checksums. Git on Windows would otherwise rewrite line endings (LF -> CRLF) on checkout,
+# change those checksums, and the dashboard would correctly refuse to load the model.
+* text=auto eol=lf
+
+# Checksummed model artefacts: never converted.
+models/** -text
+
+# Binary files
+*.parquet binary
+*.joblib binary
+*.xlsx binary
+*.pdf binary
+*.png binary

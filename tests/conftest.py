@@ -40,3 +40,18 @@ def isolated_assistant(tmp_path, monkeypatch):
     # Only environment variables count in tests; .streamlit/secrets.toml is never read.
     monkeypatch.setattr(assistant, "_secret", lambda name: os.environ.get(name) or None)
     yield tmp_path / "assistant"
+
+
+@pytest.fixture(autouse=True)
+def tidy_up_never_touches_real_data(monkeypatch):
+    """Stage 10 (D-09): the on-demand tidy-up deletes files, so a test must always give it a
+    temporary data folder. Calling it on the real data folder fails the test instead."""
+    from src import on_demand
+    original = on_demand.cleanup
+
+    def guarded(now=None, *, data_root=None, dry_run=False):
+        if data_root is None:
+            raise AssertionError("tests must pass a temporary data_root to on_demand.cleanup")
+        return original(now, data_root=data_root, dry_run=dry_run)
+
+    monkeypatch.setattr(on_demand, "cleanup", guarded)

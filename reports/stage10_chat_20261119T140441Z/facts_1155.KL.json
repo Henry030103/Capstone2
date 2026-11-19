@@ -1,0 +1,236 @@
+{
+  "facts_generated_at": "2026-11-19T22:10:24+08:00",
+  "stock": {
+    "ticker": "MY.1155",
+    "symbol": "MAYBANK",
+    "company": "Malayan Banking Berhad",
+    "exchange": "Bursa Malaysia",
+    "market": "Malaysia",
+    "currency": "MYR",
+    "exchange_timezone": "Asia/Kuala_Lumpur",
+    "prediction_support": "applied model: the model trained on 5 US stocks is applied to this stock",
+    "bursa_code": "1155",
+    "bursa_market_value_rank": 1
+  },
+  "latest_session": {
+    "available": true,
+    "latest_saved_session": "2026-11-19",
+    "adjusted_close_myr": 9.93,
+    "previous_session": "2026-11-18",
+    "session_change_myr": 0.01,
+    "session_change_percent": 0.100809,
+    "reported_volume_shares": 6568700.0,
+    "latest_completed_exchange_session": "2026-11-19",
+    "data_is_current": true,
+    "saved_coverage_start": "2016-01-04",
+    "saved_trading_sessions": 2661,
+    "history_note": "history from January 2016",
+    "monitoring_revision": "2260cb54c385db34c04d78bddcb5aece606e05adb375e1a3a95f6ea0cc2a2d15"
+  },
+  "data_quality": {
+    "available": true,
+    "status": "usable_with_warnings",
+    "missing_expected_sessions": 0,
+    "unexpected_dates_excluded": 18
+  },
+  "latest_indicators": {
+    "available": true,
+    "date": "2026-11-19",
+    "eligible_for_prediction": true,
+    "issues": null,
+    "values": {
+      "One-day return (decimal)": 0.001008,
+      "Daily price range / close (decimal)": 0.003021,
+      "Daily volume change (decimal)": -0.388702,
+      "Distance from 5-day average (decimal)": -0.001809,
+      "Distance from 20-day average (decimal)": -0.006354,
+      "Five-day momentum (decimal)": 0.002018,
+      "Ten-return volatility (decimal)": 0.00963,
+      "Wilder RSI (14) (points)": 45.565751,
+      "MACD (MYR)": -0.021066,
+      "5-day simple moving average (MYR)": 9.948,
+      "20-day simple moving average (MYR)": 9.9935
+    }
+  },
+  "forecast": {
+    "available": true,
+    "status": "available",
+    "freshness": "Up to date - completed daily data",
+    "predicted_direction": "Bullish",
+    "probability_of_predicted_direction": 0.505864,
+    "probability_bullish": 0.505864,
+    "probability_bearish": 0.494136,
+    "input_trading_date": "2026-11-19",
+    "target_trading_date": "2026-11-20",
+    "generated_at_local": "2026-11-19T22:10:29.100441+08:00",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "scope": "applied",
+    "evidence_for_this_scope": "model trained on 5 US stocks; tested on 96 of the 100 largest Bursa stocks (January\u2013November 2026): 52.8% correct versus 45.2% for the 'same direction as yesterday' baseline (slightly better than that simple guess); Macro F1 0.519",
+    "applied_model_test": {
+      "stocks": 96,
+      "rows": 17873,
+      "accuracy": 0.527611,
+      "macro_f1": 0.518595,
+      "baseline": 0.452358,
+      "majority_baseline": 0.485369,
+      "beats_baseline": true,
+      "group": "top_100",
+      "group_label": "of the 100 largest Bursa stocks",
+      "test_period": "January\u2013November 2026"
+    },
+    "inputs_far_outside_training_range": [],
+    "note_on_extreme_inputs": "If this list is not empty, the probability is an exaggerated extrapolation and must not be read as confidence."
+  },
+  "risk_outlook": {
+    "available": true,
+    "horizon_trading_days": 20,
+    "level": "Low",
+    "expected_daily_move_percent": 0.836609,
+    "usual_daily_move_percent": 0.988621,
+    "compared_with_usual": "about usual",
+    "level_cutoffs_percent": {
+      "low_below": 1.75,
+      "high_above": 3.5
+    },
+    "reliability": "Moderate",
+    "tested_evidence": {
+      "stocks": 96,
+      "correlation": 0.630678,
+      "level_accuracy": 0.672237,
+      "always_majority_accuracy": 0.621732,
+      "past_year_level_accuracy": 0.693328,
+      "confirm_2026_correlation": 0.631906,
+      "confirm_2026_level_accuracy": 0.677618,
+      "rule_result_main_test": "Good",
+      "rule_result_confirmation": "Good",
+      "reliability": "Moderate",
+      "group": "top_100",
+      "group_label": "of the 100 largest Bursa stocks",
+      "test_period": "July 2024 \u2013 December 2025"
+    },
+    "meaning": "size of likely daily price swings, not direction"
+  },
+  "explanation": {
+    "available": true,
+    "method": "SHAP LinearExplainer, contributions in Bullish log-odds",
+    "baseline_log_odds": 0.002328,
+    "model_score_log_odds": 0.023457,
+    "bullish_probability_from_score": 0.505864,
+    "contributions_largest_first": [
+      {
+        "indicator": "Daily price range / close",
+        "input_value_as_shown_on_dashboard": "0.302%",
+        "contribution_log_odds": 0.03203,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Daily volume change",
+        "input_value_as_shown_on_dashboard": "-38.870%",
+        "contribution_log_odds": -0.028679,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "MACD (MYR)",
+        "input_value_as_shown_on_dashboard": "-RM0.0211",
+        "contribution_log_odds": 0.006504,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "One-day return",
+        "input_value_as_shown_on_dashboard": "0.101%",
+        "contribution_log_odds": 0.005262,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Ten-return volatility",
+        "input_value_as_shown_on_dashboard": "0.963%",
+        "contribution_log_odds": 0.004942,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Wilder RSI (14)",
+        "input_value_as_shown_on_dashboard": "45.57 points",
+        "contribution_log_odds": -0.004251,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Five-day momentum",
+        "input_value_as_shown_on_dashboard": "0.202%",
+        "contribution_log_odds": 0.003208,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 5-day average",
+        "input_value_as_shown_on_dashboard": "-0.181%",
+        "contribution_log_odds": 0.001561,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Stock identity (not one of the 5 training stocks)",
+        "input_value_as_shown_on_dashboard": "MAYBANK",
+        "contribution_log_odds": 0.001425,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 20-day average",
+        "input_value_as_shown_on_dashboard": "-0.635%",
+        "contribution_log_odds": -0.000873,
+        "pushes_toward": "Bearish"
+      }
+    ]
+  },
+  "model_evaluation": {
+    "available": true,
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "supported_stocks": [
+      "AAPL",
+      "MSFT",
+      "AMZN",
+      "GOOGL",
+      "NVDA"
+    ],
+    "final_test_macro_f1": 0.499,
+    "final_test_balanced_accuracy": 0.503,
+    "final_test_target_dates": [
+      "2024-07-16",
+      "2025-12-31"
+    ],
+    "previous_direction_baseline_macro_f1": 0.484824,
+    "always_bullish_baseline_macro_f1": 0.349841,
+    "interpretation": "weak, near-chance performance"
+  },
+  "signal_history": {
+    "available": true,
+    "recorded": {
+      "total": 0,
+      "pending": 0,
+      "scored": 0,
+      "correct": 0,
+      "incorrect": 0,
+      "unresolvable": 0,
+      "model": null,
+      "baseline": null
+    },
+    "retrospective": {
+      "total": 0,
+      "pending": 0,
+      "scored": 0,
+      "correct": 0,
+      "incorrect": 0,
+      "unresolvable": 0,
+      "model": null,
+      "baseline": null
+    },
+    "latest_recorded_forecasts": [],
+    "note": "Recorded = saved before the target session opened. Retrospective = calculated afterwards for post-research dates. Never combine them."
+  },
+  "not_provided": [
+    "intraday prices",
+    "news",
+    "fundamentals",
+    "analyst opinions",
+    "real-time quotes"
+  ]
+}

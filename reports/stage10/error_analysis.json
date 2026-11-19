@@ -1,0 +1,319 @@
+{
+  "source": {
+    "predictions": "models\\stage4_daily-v1_68147cd646af7d04\\final_test_predictions.parquet",
+    "rows": "data\\research_derived\\stage3_daily-ten-v1_56df41c9f9659bac\\model_ready.parquet",
+    "note": "Descriptive only; the model was not changed and the final-test guard was not used."
+  },
+  "test_period": [
+    "2024-07-15",
+    "2025-12-30"
+  ],
+  "overall": {
+    "rows": 1838,
+    "correct_percent": 49.9,
+    "predicted_bullish_percent": 44.7,
+    "actual_bullish_percent": 53.8
+  },
+  "confusion_matrix_rows_actual_columns_predicted": {
+    "Bearish": {
+      "Bearish": 472,
+      "Bullish": 377
+    },
+    "Bullish": {
+      "Bearish": 544,
+      "Bullish": 445
+    }
+  },
+  "by_actual_direction": {
+    "Bearish": {
+      "rows": 849,
+      "correct_percent": 55.6,
+      "predicted_bullish_percent": 44.4,
+      "actual_bullish_percent": 0.0
+    },
+    "Bullish": {
+      "rows": 989,
+      "correct_percent": 45.0,
+      "predicted_bullish_percent": 45.0,
+      "actual_bullish_percent": 100.0
+    }
+  },
+  "by_predicted_direction": {
+    "Bearish": {
+      "rows": 1016,
+      "correct_percent": 46.5,
+      "predicted_bullish_percent": 0.0,
+      "actual_bullish_percent": 53.5
+    },
+    "Bullish": {
+      "rows": 822,
+      "correct_percent": 54.1,
+      "predicted_bullish_percent": 100.0,
+      "actual_bullish_percent": 54.1
+    }
+  },
+  "by_stock": {
+    "AAPL": {
+      "rows": 367,
+      "correct_percent": 49.6,
+      "predicted_bullish_percent": 30.5,
+      "actual_bullish_percent": 54.8
+    },
+    "AMZN": {
+      "rows": 368,
+      "correct_percent": 48.4,
+      "predicted_bullish_percent": 42.1,
+      "actual_bullish_percent": 53.0
+    },
+    "GOOGL": {
+      "rows": 367,
+      "correct_percent": 45.2,
+      "predicted_bullish_percent": 29.7,
+      "actual_bullish_percent": 54.5
+    },
+    "MSFT": {
+      "rows": 368,
+      "correct_percent": 51.1,
+      "predicted_bullish_percent": 65.8,
+      "actual_bullish_percent": 53.8
+    },
+    "NVDA": {
+      "rows": 368,
+      "correct_percent": 55.2,
+      "predicted_bullish_percent": 55.4,
+      "actual_bullish_percent": 53.0
+    }
+  },
+  "by_volatility_band": {
+    "calm (lowest third)": {
+      "rows": 485,
+      "correct_percent": 48.9,
+      "predicted_bullish_percent": 41.6,
+      "actual_bullish_percent": 55.7
+    },
+    "middle third": {
+      "rows": 760,
+      "correct_percent": 47.6,
+      "predicted_bullish_percent": 42.9,
+      "actual_bullish_percent": 53.2
+    },
+    "volatile (highest third)": {
+      "rows": 593,
+      "correct_percent": 53.6,
+      "predicted_bullish_percent": 49.6,
+      "actual_bullish_percent": 53.1
+    }
+  },
+  "volatility_cut_points_from_training": [
+    0.01154,
+    0.01953
+  ],
+  "by_next_day_move_size": {
+    "under 0.25%": {
+      "rows": 272,
+      "correct_percent": 50.0,
+      "predicted_bullish_percent": 37.5,
+      "actual_bullish_percent": 50.7
+    },
+    "0.25–0.5%": {
+      "rows": 231,
+      "correct_percent": 46.8,
+      "predicted_bullish_percent": 38.1,
+      "actual_bullish_percent": 58.4
+    },
+    "0.5–1%": {
+      "rows": 392,
+      "correct_percent": 53.8,
+      "predicted_bullish_percent": 44.1,
+      "actual_bullish_percent": 51.0
+    },
+    "1–2%": {
+      "rows": 501,
+      "correct_percent": 47.9,
+      "predicted_bullish_percent": 45.5,
+      "actual_bullish_percent": 56.5
+    },
+    "2% or more": {
+      "rows": 442,
+      "correct_percent": 50.2,
+      "predicted_bullish_percent": 52.3,
+      "actual_bullish_percent": 52.7
+    }
+  },
+  "by_model_score_distance_from_50_percent": {
+    "within 1 point of 50%": {
+      "rows": 638,
+      "correct_percent": 46.9,
+      "predicted_bullish_percent": 47.3,
+      "actual_bullish_percent": 56.0
+    },
+    "1–2 points": {
+      "rows": 493,
+      "correct_percent": 51.1,
+      "predicted_bullish_percent": 42.8,
+      "actual_bullish_percent": 52.3
+    },
+    "2–5 points": {
+      "rows": 610,
+      "correct_percent": 51.3,
+      "predicted_bullish_percent": 45.1,
+      "actual_bullish_percent": 52.8
+    },
+    "over 5 points": {
+      "rows": 97,
+      "correct_percent": 54.6,
+      "predicted_bullish_percent": 35.1,
+      "actual_bullish_percent": 53.6
+    }
+  },
+  "by_quarter": {
+    "2024Q3": {
+      "rows": 275,
+      "correct_percent": 50.2,
+      "predicted_bullish_percent": 59.6,
+      "actual_bullish_percent": 52.0
+    },
+    "2024Q4": {
+      "rows": 318,
+      "correct_percent": 48.7,
+      "predicted_bullish_percent": 36.2,
+      "actual_bullish_percent": 57.2
+    },
+    "2025Q1": {
+      "rows": 300,
+      "correct_percent": 53.7,
+      "predicted_bullish_percent": 67.7,
+      "actual_bullish_percent": 48.7
+    },
+    "2025Q2": {
+      "rows": 310,
+      "correct_percent": 49.0,
+      "predicted_bullish_percent": 36.5,
+      "actual_bullish_percent": 54.5
+    },
+    "2025Q3": {
+      "rows": 320,
+      "correct_percent": 46.6,
+      "predicted_bullish_percent": 25.6,
+      "actual_bullish_percent": 55.9
+    },
+    "2025Q4": {
+      "rows": 315,
+      "correct_percent": 51.4,
+      "predicted_bullish_percent": 46.0,
+      "actual_bullish_percent": 54.0
+    }
+  },
+  "largest_moves_predicted_wrongly": [
+    {
+      "Ticker": "NVDA",
+      "Date": "2025-01-24",
+      "TargetDate": "2025-01-27",
+      "P_Bullish": 0.5155,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -16.9682,
+      "volatility_10d": 0.0271,
+      "rsi14": 53.9496
+    },
+    {
+      "Ticker": "AAPL",
+      "Date": "2025-04-02",
+      "TargetDate": "2025-04-03",
+      "P_Bullish": 0.5059,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -9.2456,
+      "volatility_10d": 0.0137,
+      "rsi14": 48.9924
+    },
+    {
+      "Ticker": "GOOGL",
+      "Date": "2025-09-02",
+      "TargetDate": "2025-09-03",
+      "P_Bullish": 0.4834,
+      "Prediction": "Bearish",
+      "TrueLabel": "Bullish",
+      "next_move_percent": 9.1365,
+      "volatility_10d": 0.0132,
+      "rsi14": 70.0573
+    },
+    {
+      "Ticker": "AMZN",
+      "Date": "2025-04-02",
+      "TargetDate": "2025-04-03",
+      "P_Bullish": 0.5006,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -8.9791,
+      "volatility_10d": 0.0212,
+      "rsi14": 43.1439
+    },
+    {
+      "Ticker": "AMZN",
+      "Date": "2024-08-01",
+      "TargetDate": "2024-08-02",
+      "P_Bullish": 0.5127,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -8.7847,
+      "volatility_10d": 0.0167,
+      "rsi14": 45.4177
+    },
+    {
+      "Ticker": "AMZN",
+      "Date": "2025-07-31",
+      "TargetDate": "2025-08-01",
+      "P_Bullish": 0.5076,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -8.2696,
+      "volatility_10d": 0.0094,
+      "rsi14": 66.9834
+    },
+    {
+      "Ticker": "AMZN",
+      "Date": "2025-05-09",
+      "TargetDate": "2025-05-12",
+      "P_Bullish": 0.4921,
+      "Prediction": "Bearish",
+      "TrueLabel": "Bullish",
+      "next_move_percent": 8.07,
+      "volatility_10d": 0.0155,
+      "rsi14": 55.7204
+    },
+    {
+      "Ticker": "NVDA",
+      "Date": "2025-04-02",
+      "TargetDate": "2025-04-03",
+      "P_Bullish": 0.5192,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -7.8065,
+      "volatility_10d": 0.0227,
+      "rsi14": 41.0161
+    },
+    {
+      "Ticker": "NVDA",
+      "Date": "2025-04-03",
+      "TargetDate": "2025-04-04",
+      "P_Bullish": 0.5841,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -7.3576,
+      "volatility_10d": 0.0307,
+      "rsi14": 33.401
+    },
+    {
+      "Ticker": "AAPL",
+      "Date": "2025-04-03",
+      "TargetDate": "2025-04-04",
+      "P_Bullish": 0.5963,
+      "Prediction": "Bullish",
+      "TrueLabel": "Bearish",
+      "next_move_percent": -7.2887,
+      "volatility_10d": 0.0322,
+      "rsi14": 31.9469
+    }
+  ]
+}

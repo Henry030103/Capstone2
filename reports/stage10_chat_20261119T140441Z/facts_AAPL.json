@@ -1,0 +1,256 @@
+{
+  "facts_generated_at": "2026-11-19T22:04:43+08:00",
+  "stock": {
+    "ticker": "AAPL",
+    "symbol": "AAPL",
+    "company": "Apple Inc.",
+    "exchange": "Nasdaq",
+    "market": "United States",
+    "currency": "USD",
+    "exchange_timezone": "America/New_York",
+    "prediction_support": "evaluated stock: included in the locked final test"
+  },
+  "latest_session": {
+    "available": true,
+    "latest_saved_session": "2026-11-18",
+    "adjusted_close_usd": 352.450012,
+    "previous_session": "2026-11-17",
+    "session_change_usd": 0.540009,
+    "session_change_percent": 0.153451,
+    "reported_volume_shares": 34090200.0,
+    "latest_completed_exchange_session": "2026-11-18",
+    "data_is_current": true,
+    "saved_coverage_start": "2016-01-04",
+    "saved_trading_sessions": 2736,
+    "history_note": "history from January 2016",
+    "monitoring_revision": "5db625183b8febeb414e0d649fae47d031fdd90a41a9dd563e3e6edc7bb081f1"
+  },
+  "data_quality": {
+    "available": true,
+    "status": "usable",
+    "missing_expected_sessions": 0,
+    "unexpected_dates_excluded": 0
+  },
+  "latest_indicators": {
+    "available": true,
+    "date": "2026-11-18",
+    "eligible_for_prediction": true,
+    "issues": null,
+    "values": {
+      "One-day return (decimal)": 0.001535,
+      "Daily price range / close (decimal)": 0.014045,
+      "Daily volume change (decimal)": -0.08868,
+      "Distance from 5-day average (decimal)": -0.003416,
+      "Distance from 20-day average (decimal)": 0.014276,
+      "Five-day momentum (decimal)": -0.008189,
+      "Ten-return volatility (decimal)": 0.011913,
+      "Wilder RSI (14) (points)": 56.776777,
+      "MACD (USD)": 3.991883,
+      "5-day simple moving average (USD)": 353.658002,
+      "20-day simple moving average (USD)": 347.489154
+    }
+  },
+  "forecast": {
+    "available": true,
+    "status": "available",
+    "freshness": "Up to date - completed daily data",
+    "predicted_direction": "Bearish",
+    "probability_of_predicted_direction": 0.514166,
+    "probability_bullish": 0.485834,
+    "probability_bearish": 0.514166,
+    "input_trading_date": "2026-11-18",
+    "target_trading_date": "2026-11-19",
+    "generated_at_local": "2026-11-19T22:04:48.653760+08:00",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "model_type": "LogisticRegression",
+    "scope": "evaluated",
+    "evidence_for_this_scope": "locked final test on the five evaluated stocks: Macro F1 0.499",
+    "applied_model_test": {
+      "holdout_stocks": 50,
+      "test_period": "January\u2013November 2026",
+      "accuracy": 0.521121,
+      "macro_f1": 0.521098,
+      "baseline_previous_direction_accuracy": 0.477655
+    },
+    "inputs_far_outside_training_range": [],
+    "note_on_extreme_inputs": "If this list is not empty, the probability is an exaggerated extrapolation and must not be read as confidence."
+  },
+  "risk_outlook": {
+    "available": true,
+    "horizon_trading_days": 20,
+    "level": "Low",
+    "expected_daily_move_percent": 1.734782,
+    "usual_daily_move_percent": 1.570433,
+    "compared_with_usual": "about usual",
+    "level_cutoffs_percent": {
+      "low_below": 1.75,
+      "high_above": 3.5
+    },
+    "reliability": "Moderate",
+    "tested_evidence": {
+      "holdout_stocks": 50,
+      "test_period": "July 2024 \u2013 December 2025",
+      "level_accuracy": 0.666114,
+      "correlation": 0.778263,
+      "evaluated_five_level_accuracy": 0.568
+    },
+    "meaning": "size of likely daily price swings, not direction"
+  },
+  "explanation": {
+    "available": true,
+    "method": "SHAP LinearExplainer, contributions in Bullish log-odds",
+    "baseline_log_odds": 0.002328,
+    "model_score_log_odds": -0.05668,
+    "bullish_probability_from_score": 0.485834,
+    "contributions_largest_first": [
+      {
+        "indicator": "MACD (USD)",
+        "input_value_as_shown_on_dashboard": "$3.9919",
+        "contribution_log_odds": -0.054935,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Stock identity (all ticker columns)",
+        "input_value_as_shown_on_dashboard": "AAPL",
+        "contribution_log_odds": -0.024846,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Daily price range / close",
+        "input_value_as_shown_on_dashboard": "1.404%",
+        "contribution_log_odds": 0.014151,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Daily volume change",
+        "input_value_as_shown_on_dashboard": "-8.868%",
+        "contribution_log_odds": -0.011163,
+        "pushes_toward": "Bearish"
+      },
+      {
+        "indicator": "Five-day momentum",
+        "input_value_as_shown_on_dashboard": "-0.819%",
+        "contribution_log_odds": 0.008141,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "One-day return",
+        "input_value_as_shown_on_dashboard": "0.153%",
+        "contribution_log_odds": 0.004106,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Ten-return volatility",
+        "input_value_as_shown_on_dashboard": "1.191%",
+        "contribution_log_odds": 0.003381,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 5-day average",
+        "input_value_as_shown_on_dashboard": "-0.342%",
+        "contribution_log_odds": 0.001975,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Wilder RSI (14)",
+        "input_value_as_shown_on_dashboard": "56.78 points",
+        "contribution_log_odds": 0.000179,
+        "pushes_toward": "Bullish"
+      },
+      {
+        "indicator": "Distance from 20-day average",
+        "input_value_as_shown_on_dashboard": "1.428%",
+        "contribution_log_odds": 2e-06,
+        "pushes_toward": "Bullish"
+      }
+    ]
+  },
+  "model_evaluation": {
+    "available": true,
+    "model_type": "LogisticRegression",
+    "model_version": "stage4_daily-v1_68147cd646af7d04",
+    "supported_stocks": [
+      "AAPL",
+      "MSFT",
+      "AMZN",
+      "GOOGL",
+      "NVDA"
+    ],
+    "final_test_macro_f1": 0.499,
+    "final_test_balanced_accuracy": 0.503,
+    "final_test_target_dates": [
+      "2024-07-16",
+      "2025-12-31"
+    ],
+    "previous_direction_baseline_macro_f1": 0.484824,
+    "always_bullish_baseline_macro_f1": 0.349841,
+    "interpretation": "weak, near-chance performance"
+  },
+  "signal_history": {
+    "available": true,
+    "recorded": {
+      "total": 3,
+      "pending": 1,
+      "scored": 2,
+      "correct": 1,
+      "incorrect": 1,
+      "unresolvable": 0,
+      "model": {
+        "accuracy": 0.5,
+        "macro_f1": 0.333333,
+        "balanced_accuracy": 0.5
+      },
+      "baseline": {
+        "accuracy": 0.5,
+        "macro_f1": 0.333333,
+        "balanced_accuracy": 0.5
+      }
+    },
+    "retrospective": {
+      "total": 219,
+      "pending": 0,
+      "scored": 219,
+      "correct": 108,
+      "incorrect": 111,
+      "unresolvable": 0,
+      "model": {
+        "accuracy": 0.493151,
+        "macro_f1": 0.480632,
+        "balanced_accuracy": 0.502216
+      },
+      "baseline": {
+        "accuracy": 0.442922,
+        "macro_f1": 0.441513,
+        "balanced_accuracy": 0.441513
+      }
+    },
+    "latest_recorded_forecasts": [
+      {
+        "input_date": "2026-11-18",
+        "target_date": "2026-11-19",
+        "predicted": "Bearish",
+        "status": "pending"
+      },
+      {
+        "input_date": "2026-11-17",
+        "target_date": "2026-11-18",
+        "predicted": "Bearish",
+        "status": "incorrect"
+      },
+      {
+        "input_date": "2026-11-16",
+        "target_date": "2026-11-17",
+        "predicted": "Bearish",
+        "status": "correct"
+      }
+    ],
+    "note": "Recorded = saved before the target session opened. Retrospective = calculated afterwards for post-research dates. Never combine them."
+  },
+  "not_provided": [
+    "intraday prices",
+    "news",
+    "fundamentals",
+    "analyst opinions",
+    "real-time quotes"
+  ]
+}
