@@ -28,7 +28,7 @@ EXCHANGE_TIMEZONE = "America/New_York"
 DISPLAY_TIMEZONES = ("America/New_York", "Asia/Kuala_Lumpur", "UTC")
 CACHE_ROOT = DATA_ROOT / "intraday"
 
-# Core intraday stocks; since Stage 9 any listed US stock is also accepted (see checked_ticker).
+# Core intraday stocks; since Stage 9 any listed US or Bursa Malaysia stock is also accepted (see checked_ticker).
 SUPPORTED_STOCKS = {
     "AAPL": "Apple", "MSFT": "Microsoft", "AMZN": "Amazon",
     "GOOGL": "Alphabet", "NVDA": "NVIDIA",
@@ -39,11 +39,12 @@ def checked_ticker(ticker: str) -> str:
     value = str(ticker).strip().upper()
     if value in SUPPORTED_STOCKS:
         return value
-    # Stage 9: any stock in the official US directory shares the same US regular session.
+    # Stage 9: any stock in the US or Bursa Malaysia directory; each uses its own exchange's regular session.
     from src import universe
     if universe.is_listed(value):
         return value
-    raise ValueError(f"Intraday monitoring supports listed US stocks only; {value or 'this symbol'} is not listed.")
+    raise ValueError(f"Intraday monitoring supports listed US and Bursa Malaysia stocks only; "
+                     f"{value or 'this symbol'} is not listed.")
 
 
 def configuration() -> dict:

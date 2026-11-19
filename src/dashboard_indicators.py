@@ -15,9 +15,10 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 from config.features import FEATURE_COLUMNS, FEATURE_VERSION, MIN_HISTORY_SESSIONS
-from src.dashboard_charts import _style_figure
+from src import markets
+from src.dashboard_charts import _name, _style_figure
 from src.dashboard_theme import PALETTE
-from src.features import compute_features
+from src.market_data import compute_features
 
 
 @st.cache_data(ttl=300, max_entries=24, show_spinner=False)
@@ -34,7 +35,7 @@ def cached_monitoring_features(
         raise ValueError("No saved monitoring history is available for indicators.")
     if "Ticker" not in full_frame or not full_frame["Ticker"].eq(ticker).all():
         raise ValueError("Indicator history does not belong to the selected stock.")
-    return compute_features(full_frame)
+    return compute_features(full_frame, ticker)
 
 
 def select_indicator_period(
@@ -63,6 +64,7 @@ def indicator_figure(
     if not frame["Ticker"].eq(ticker).all():
         raise ValueError("The indicator chart does not belong to the selected stock.")
     history = frame.sort_values("Date").copy()
+    market = markets.market_for(ticker)
     figure = make_subplots(
         rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07,
         row_heights=[0.55, 0.24, 0.21],
@@ -74,18 +76,18 @@ def indicator_figure(
             line=dict(color=color, width=2 if column == "Close" else 1.5),
             connectgaps=False,
             hovertemplate=(
-                f"<b>{escape(ticker)}</b> · %{{x|%Y-%m-%d}}"
+                f"<b>{escape(_name(ticker))}</b> · %{{x|%Y-%m-%d}}"
                 f"<br>{escape(title)}: %{{y:,.4f}} {unit}<extra></extra>"
             ),
         ), row=row, col=1)
 
-    add_line("Close", "Adjusted close", PALETTE["accent"], 1, "USD")
+    add_line("Close", "Adjusted close", PALETTE["accent"], 1, market.currency)
     if show_sma5:
-        add_line("SMA5", "SMA5", "#e9bd71", 1, "USD")
+        add_line("SMA5", "SMA5", "#e9bd71", 1, market.currency)
     if show_sma20:
-        add_line("SMA20", "SMA20", "#ad9cf2", 1, "USD")
+        add_line("SMA20", "SMA20", "#ad9cf2", 1, market.currency)
     add_line("rsi14", "RSI-14", "#ad9cf2", 2, "points")
-    add_line("macd", "MACD (EMA12 − EMA26)", PALETTE["accent"], 3, "USD")
+    add_line("macd", "MACD (EMA12 − EMA26)", PALETTE["accent"], 3, market.currency)
     for reference in (30, 70):
         figure.add_hline(
             y=reference, row=2, col=1, line_dash="dot", line_width=1,
@@ -95,26 +97,28 @@ def indicator_figure(
     figure.add_hline(y=0, row=3, col=1, line_width=1, line_color=PALETTE["muted"])
     _style_figure(figure, history, ticker, height=740)
     figure.update_layout(
-        title=dict(text=f"{escape(ticker)} · Technical indicators", font=dict(size=14)),
+        title=dict(text=f"{escape(_name(ticker))} · Technical indicators", font=dict(size=14)),
         showlegend=True,
         legend=dict(orientation="h", y=-0.11, x=0, font=dict(size=11)),
         margin=dict(l=12, r=20, t=48, b=100),
     )
-    figure.update_yaxes(title_text="Adjusted USD", tickprefix="$", tickformat=",.2f", row=1, col=1)
+    figure.update_yaxes(title_text=f"Adjusted {market.currency}", tickprefix=market.currency_symbol,
+                        tickformat=",.2f", row=1, col=1)
     figure.update_yaxes(title_text="RSI-14", range=[0, 100], tickvals=[0, 30, 50, 70, 100], row=2, col=1)
-    figure.update_yaxes(title_text="MACD (USD)", tickformat=",.2f", nticks=4, row=3, col=1)
+    figure.update_yaxes(title_text=f"MACD ({market.currency})", tickformat=",.2f", nticks=4, row=3, col=1)
     figure.update_xaxes(title_text="Exchange trading date", row=3, col=1)
     return figure
 
 
 def feature_preview(frame: pd.DataFrame) -> pd.DataFrame:
     """A display-only copy; raw ratios and saved precision remain untouched."""
+    currency = markets.market_for(str(frame["Ticker"].iloc[0]) if len(frame) else "").currency
     names = {
         "return_1d": "One-day return (%)", "price_range": "Price range (%)",
         "volume_change": "Volume change (%)", "sma5_distance": "SMA5 distance (%)",
         "sma20_distance": "SMA20 distance (%)", "momentum_5d": "Five-day momentum (%)",
         "volatility_10d": "Ten-day volatility (%)", "rsi14": "RSI-14 (points)",
-        "macd": "MACD (USD)", "bb_position": "Bollinger position (ratio)",
+        "macd": f"MACD ({currency})", "bb_position": "Bollinger position (ratio)",
     }
     preview = frame.loc[:, ["Date", "Ticker", *FEATURE_COLUMNS]].tail(20).iloc[::-1].copy()
     preview["Date"] = pd.to_datetime(preview["Date"]).dt.strftime("%Y-%m-%d")

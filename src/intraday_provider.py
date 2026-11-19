@@ -15,6 +15,7 @@ from yfinance.exceptions import YFRateLimitError
 
 from config.datasets import PROJECT_ROOT
 from config import intraday as policy
+from src import markets
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,7 @@ def fetch_intraday(ticker: str, *, attempts=policy.MAX_ATTEMPTS, sleep=time.slee
     failures = []
     for attempt in range(attempts):
         try:
-            instrument = yf.Ticker(ticker)
+            instrument = yf.Ticker(markets.provider_symbol(ticker))   # 'MY.1155' -> '1155.KL'; US unchanged
             raw = instrument.history(**REQUEST_SETTINGS)
             if not isinstance(raw, pd.DataFrame) or raw.empty:
                 raise IntradayProviderError("The provider returned no intraday observations.")

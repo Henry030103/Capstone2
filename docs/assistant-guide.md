@@ -63,6 +63,7 @@ This guide is sent to the AI assistant with every question. It describes the sys
 ## Forecasts for other US stocks (applied model)
 
 - Since Stage 9, every listed US stock (about 5,900) receives a next-session forecast from the same saved model. Stocks other than the five evaluated ones are labelled **Applied model**.
+- Since Stage 9 Part B, every Bursa Malaysia stock (1,057) can also be opened. Prices are in ringgit (RM), dates follow Bursa's calendar and Malaysia time, and Bursa trades 9:00 am–12:30 pm and 2:30–5:00 pm. Bursa stocks are applied-model stocks. The models were tested separately on Bursa stocks: direction 54.5% correct on 50 random stocks and 52.8% on the 96 largest (baselines 42.7% and 45.2%); risk outlook reliability Moderate. The forecast and risk sections of the facts give the figures for the selected stock's group. A Bursa stock's internal ticker looks like MY.1155; always name it by its symbol (MAYBANK) and company.
 - The model was trained on five large US tech stocks. It was then tested on 50 randomly chosen other US stocks it never saw, using January–November 2026 data:
   - **52.1% correct** (Macro F1 0.521);
   - the simple "same direction as yesterday" baseline was 47.8% correct.

@@ -1,6 +1,6 @@
 """Personal watchlist and Watchlist overview page.
 
-The watchlist is stored in the page's web address (``?watch=AAPL,TSLA``), so it
+The watchlist is stored in the page's web address (``?watch=AAPL,MY.1155``), so it
 is private to each user, survives refreshes and can be bookmarked, and nothing
 is stored on the server. Without the parameter, the five evaluated stocks are
 shown. Opening the overview counts as viewing each listed stock, which keeps
@@ -13,7 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import on_demand, risk, universe
+from src import markets, on_demand, risk, universe
 
 
 WATCH_PARAM = "watch"
@@ -61,18 +61,28 @@ def _open_selected() -> None:
         selection.get("selection", {}).get("rows", []) if isinstance(selection, dict) else [])
     tickers = st.session_state.get("_watchlist_rows", [])
     if rows and rows[0] < len(tickers):
-        st.session_state["selected_stock"] = tickers[rows[0]]
-        st.session_state["exchange_filter"] = "All US exchanges"
+        ticker = tickers[rows[0]]
+        st.session_state["selected_stock"] = ticker
+        if markets.is_bursa(ticker):
+            st.session_state["market"] = "MY"
+            st.session_state["bursa_filter"] = universe.BURSA_FILTERS[1]      # "All Bursa stocks" always contains it
+        else:
+            st.session_state["market"] = "US"
+            st.session_state["exchange_filter"] = "All US exchanges"
         st.session_state["main_view"] = "Stock"
 
 
 def _row(ticker: str, expected) -> dict:
+    """``expected`` maps a market code to its latest completed session (or None)."""
     from src import dashboard, prediction
     from src.dashboard_metrics import latest_session_summary
-    info = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": ""}
-    row = {"Stock": info["symbol"], "Company": info["name"], "Exchange": info["exchange"],
-           "Last close (USD)": None, "Change %": None, "Data up to": "—", "Status": "Not downloaded yet",
+    market = markets.market_for(ticker)
+    info = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": market.exchange_label}
+    symbol = f"{info['symbol']} ({info['code']})" if market is markets.MY and info.get("code") else info["symbol"]
+    row = {"Stock": symbol, "Company": info["name"], "Exchange": info["exchange"],
+           "Last close": "—", "Change %": None, "Data up to": "—", "Status": "Not downloaded yet",
            "Risk (next 20 days)": "—", "Direction tomorrow": "Open to see"}
+    latest_expected = (expected or {}).get(market.code)
     if not on_demand.has_data(ticker):
         row["Status"] = "Not downloaded yet · open to download"
         return row
@@ -80,12 +90,13 @@ def _row(ticker: str, expected) -> dict:
         revision = dashboard._revision(ticker)
         frame, metadata = dashboard.load_saved_monitoring(ticker, revision)
         summary = latest_session_summary(frame)
-        row.update({"Last close (USD)": summary["latest_close"], "Change %": summary["change_pct"],
+        row.update({"Last close": market.money(summary["latest_close"]), "Change %": summary["change_pct"],
                     "Data up to": summary["latest_date"].isoformat(),
-                    "Status": "Up to date" if expected and summary["latest_date"] >= expected else "Needs refresh"})
+                    "Status": ("Up to date" if latest_expected and summary["latest_date"] >= latest_expected
+                               else "Needs refresh")})
         try:
             outlook = risk.risk_outlook(frame)
-            row["Risk (next 20 days)"] = f"{outlook['level']} · ±{outlook['expected_daily_move_pct']:.1f}%/day"
+            row["Risk (next 20 days)"] = f"{outlook['level']} · {outlook['expected_daily_move_pct']:.1f}% a day"
         except risk.RiskUnavailable:
             row["Risk (next 20 days)"] = "Unavailable"
         result = prediction.predict_monitoring(frame, ticker, revision, metadata.get("quality_report"))
@@ -102,22 +113,34 @@ def _row(ticker: str, expected) -> dict:
     return row
 
 
+def _all_options() -> list[str]:
+    options = list(universe.stock_options())
+    try:
+        options += universe.stock_options(universe.BURSA_FILTERS[1])
+    except universe.UniverseError:
+        pass
+    return options
+
+
 def render_watchlist_overview() -> None:
-    from src import market_calendar
     st.caption("MARKET DESK / WATCHLIST")
     st.header("Watchlist")
     st.caption("Your saved stocks at a glance. Click a row to open that stock. The list is kept in this page's web "
                "address — bookmark the page to keep it. Risk (how much the price is likely to swing each day) has "
-               "good tested reliability; the direction signal is low reliability (about 52 in 100). ⭐ marks the five "
-               "evaluated stocks; ⚠ means the stock is unusual for the direction model.")
+               "tested reliability Good for US stocks and Moderate for Bursa stocks; the direction signal is low "
+               "reliability (close to chance). ⭐ marks the five "
+               "evaluated stocks; ⚠ means the stock is unusual for the direction model. US and Bursa Malaysia "
+               "stocks can be mixed; each price is shown in its own currency.")
     message = st.session_state.pop("_watchlist_message", None)
     if message:
         st.warning(message)
     items = get_watchlist()
-    try:
-        expected = market_calendar.latest_completed_session()
-    except Exception:  # noqa: BLE001
-        expected = None
+    expected = {}
+    for market in markets.MARKETS.values():
+        try:
+            expected[market.code] = markets.latest_completed_session(market)
+        except Exception:  # noqa: BLE001 - freshness then shows "Needs refresh" rather than failing
+            expected[market.code] = None
     if not items:
         st.info("Your watchlist is empty. Open a stock and choose ☆ Add to watchlist, or add one below.")
     else:
@@ -127,7 +150,8 @@ def render_watchlist_overview() -> None:
             table, key="watchlist_table", on_select=_open_selected, selection_mode="single-row", hide_index=True,
             width="stretch",
             column_config={
-                "Last close (USD)": st.column_config.NumberColumn(format="$%.2f"),
+                "Last close": st.column_config.TextColumn(help="Adjusted daily close in the stock's own currency "
+                                                               "($ for US stocks, RM for Bursa Malaysia)."),
                 "Change %": st.column_config.NumberColumn(format="%+.2f%%"),
             },
         )
@@ -136,8 +160,9 @@ def render_watchlist_overview() -> None:
     with st.expander("Edit watchlist"):
         add_col, button_col = st.columns([4, 1], vertical_alignment="bottom")
         with add_col:
-            choice = st.selectbox("Add a stock", universe.stock_options(), index=None, key="watchlist_add_choice",
-                                  format_func=universe.option_label, placeholder="Search or choose a stock…")
+            choice = st.selectbox("Add a stock (US or Bursa Malaysia)", _all_options(), index=None,
+                                  key="watchlist_add_choice", format_func=universe.option_label,
+                                  placeholder="Search or choose a stock…")
         with button_col:
             if st.button("Add", key="watchlist_add_button", disabled=choice is None, width="stretch"):
                 _add(choice)

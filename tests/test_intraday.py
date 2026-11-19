@@ -211,7 +211,7 @@ def test_corrupt_current_cache_recovers_previous_without_mutating_either(tmp_pat
 @pytest.mark.parametrize("ticker", ["ZZZZQ", "../AAPL", "", None])
 def test_unsupported_ticker_is_rejected_before_any_write(tmp_path, ticker):
     # Since Stage 9 any listed US stock is accepted; unlisted or malformed symbols are still refused.
-    with pytest.raises(ValueError, match="listed US stocks only"):
+    with pytest.raises(ValueError, match="listed US and Bursa Malaysia stocks only"):
         intraday.refresh_intraday(ticker, now=OPEN, root=tmp_path, fetcher=lambda t: pytest.fail("Must not fetch"))
     assert not list(tmp_path.iterdir())
 

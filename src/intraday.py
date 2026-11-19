@@ -19,8 +19,8 @@ import pandas as pd
 from config import intraday as policy
 from src.intraday_calendar import aware_utc, session_context
 from src.intraday_provider import fetch_intraday, IntradayProviderError, IntradayRateLimitError
+from src import markets
 from src.intraday_validation import COLUMNS, OHLCV, empty_bars, normalize_intraday, upsert_bars
-from src.market_calendar import session_schedule
 from src.storage import atomic_write_json, json_bytes, read_json
 
 
@@ -124,6 +124,13 @@ def freshness(frame: pd.DataFrame, session: dict, now=None) -> dict:
         return {"status": "unavailable", "message": "No valid cached intraday bars are available.", "provisional": False}
     latest = frame.iloc[-1]
     current_date = session["session_date"]
+    if session.get("in_break") and latest["SessionDate"] == current_date:
+        state, message = "break", ("Lunch break (12:30–2:30 pm Malaysia time): Bursa trading resumes at 2:30 pm. "
+                                   "Showing this morning's bars.")
+        return {"status": state, "message": message,
+                "latest_bar_timestamp_utc": latest["Timestamp"].isoformat(),
+                "latest_bar_end_utc": latest["BarEnd"].isoformat(),
+                "provisional": not bool(latest["IsComplete"]), "feed_delay": policy.FEED_DELAY}
     if latest["SessionDate"] < current_date:
         elapsed = (instant - aware_utc(session["market_open_utc"])).total_seconds()
         if session["is_open"] and elapsed <= policy.STALE_AFTER_SECONDS:
@@ -149,7 +156,7 @@ def previous_close_reference(frame: pd.DataFrame) -> dict:
         return unavailable
     latest = frame.iloc[-1]
     day = pd.Timestamp(latest["SessionDate"]).date()
-    schedule = session_schedule(day - timedelta(days=14), day)
+    schedule = markets.session_schedule(markets.market_for(str(latest["Ticker"])), day - timedelta(days=14), day)
     earlier = schedule.loc[pd.to_datetime(schedule.index).date < day]
     if earlier.empty:
         return unavailable
@@ -190,7 +197,7 @@ def _next_time(state: dict, global_state: dict, metadata: dict, session: dict, i
 
 def _result(ticker, directory, root, instant, *, status=None, message=None, requested=False) -> dict:
     frame, metadata, cache_error = _read_cache(directory, ticker)
-    session = session_context(instant)
+    session = session_context(instant, markets.market_for(ticker))
     state, global_state = _state(directory / "state.json"), _state(root / "provider-state.json")
     fresh = freshness(frame, session, instant)
     eligible = _next_time(state, global_state, metadata, session, instant)
@@ -234,7 +241,7 @@ def refresh_intraday(ticker: str, *, automatic=False, now=None, root=None, fetch
     try:
         with FileLock(str(destination / ".request.lock"), timeout=0):
             cached, metadata, _ = _read_cache(directory, ticker)
-            session = session_context(instant)
+            session = session_context(instant, markets.market_for(ticker))
             state = _state(directory / "state.json")
             global_state = _state(destination / "provider-state.json")
             eligible = _next_time(state, global_state, metadata, session, instant)

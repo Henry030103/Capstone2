@@ -14,7 +14,7 @@ import streamlit as st
 
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import collection, market_calendar, on_demand, storage, universe
+from src import collection, market_calendar, markets, on_demand, storage, universe
 from src.dashboard_charts import market_figure, price_figure, volume_figure
 from src.dashboard_indicators import render_indicators
 from src.dashboard_intraday import render_intraday
@@ -47,7 +47,7 @@ def prepare_monitoring_frame(frame: pd.DataFrame, ticker: str) -> pd.DataFrame:
     if result["Date"].isna().any():
         raise ValueError("The saved monitoring dataset contains missing dates.")
     if result["Date"].dt.tz is not None:
-        result["Date"] = result["Date"].dt.tz_convert("America/New_York").dt.tz_localize(None)
+        result["Date"] = result["Date"].dt.tz_convert(markets.market_for(ticker).timezone).dt.tz_localize(None)
     result["Date"] = result["Date"].dt.normalize()
     if result.duplicated(["Ticker", "Date"]).any():
         raise ValueError("The saved monitoring dataset contains duplicate trading dates.")
@@ -167,28 +167,30 @@ def _compact_volume(value: float) -> str:
     return f"{value:,.0f}"
 
 
-def _render_summary(frame: pd.DataFrame) -> None:
+def _render_summary(frame: pd.DataFrame, market: markets.Market = markets.US) -> None:
     summary = latest_session_summary(frame)
     cards = st.columns(4, gap="small", wrap=True)
     with cards[0]:
-        st.metric("Adjusted close (USD)", f"${summary['latest_close']:,.2f}", border=True, height=126)
+        st.metric(f"Adjusted close ({market.currency})", market.money(summary["latest_close"]),
+                  border=True, height=126)
     with cards[1]:
         change, percent = summary["change_usd"], summary["change_pct"]
         if change is None or percent is None:
             st.metric("Session change", "Unavailable", border=True, height=126,
                       help=summary["change_reason"])
         else:
-            signed_amount = f"{'+' if change > 0 else '-' if change < 0 else ''}${abs(change):,.2f}"
+            signed_amount = f"{'+' if change > 0 else '-' if change < 0 else ''}{market.money(abs(change))}"
             delta = f"{percent:+.2f}%" if change != 0 else 0
             st.metric("Session change", signed_amount, delta=delta, border=True, height=126,
                       delta_description="vs previous session",
-                      help=f"Compared with the consecutive Nasdaq session {summary['previous_session']}.")
+                      help=f"Compared with the previous {market.exchange_label} trading session "
+                           f"{summary['previous_session']}.")
     with cards[2]:
         st.metric("Reported volume", _compact_volume(summary["latest_volume"]), border=True, height=126,
                   help=f"{summary['latest_volume']:,.0f} provider-reported shares. No separate volume adjustment.")
     with cards[3]:
         st.metric("Latest trading date", summary["latest_date"].isoformat(), border=True, height=126,
-                  help="New York exchange date of the latest stored completed daily session.")
+                  help=f"{market.city} exchange date of the latest stored completed daily session.")
     st.caption(
         "Latest stored completed session · Cards always describe the full saved history, "
         "independently of the chart period. Volume is reported in shares."
@@ -198,6 +200,7 @@ def _render_summary(frame: pd.DataFrame) -> None:
 
 
 def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
+    city = markets.market_for(ticker).city
     period_column, view_column = st.columns([5, 2], gap="medium", wrap=True)
     with period_column:
         preset = st.radio("Chart period", PERIODS, index=PERIODS.index("1Y"), horizontal=True,
@@ -212,7 +215,7 @@ def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
         selected_range = st.date_input(
             "Trading-date range", value=initial, min_value=first, max_value=last,
             key=f"custom_range_{ticker}_{revision}", format="YYYY-MM-DD",
-            help="Choose both endpoints. Dates are inclusive and refer to New York trading dates.",
+            help=f"Choose both endpoints. Dates are inclusive and refer to {city} trading dates.",
         )
     else:
         selected_range = quick_date_range(frame, preset)
@@ -222,14 +225,15 @@ def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
     return selected, message, view
 
 
-def _render_history(selected: pd.DataFrame, selection_message: str | None) -> None:
+def _render_history(selected: pd.DataFrame, selection_message: str | None,
+                    market: markets.Market = markets.US) -> None:
     st.subheader("Historical data")
     if selection_message:
         st.info(selection_message)
         return
     st.caption(
-        f"Same period as Overview · {len(selected):,} daily rows selected. "
-        "Previewing the newest 100 rows. Prices are adjusted USD; volume is provider-reported shares."
+        f"Same period as Overview · {len(selected):,} daily rows selected. Previewing the newest 100 rows. "
+        f"Prices are adjusted {market.currency}; volume is provider-reported shares."
     )
     with st.container(key="history-preview"):
         st.dataframe(
@@ -239,7 +243,7 @@ def _render_history(selected: pd.DataFrame, selection_message: str | None) -> No
             column_config={
                 "Date": st.column_config.DateColumn("Trading date", format="YYYY-MM-DD"),
                 "Ticker": st.column_config.TextColumn("Ticker"),
-                **{name: st.column_config.NumberColumn(f"{name} (USD, adjusted)", format="%.4f")
+                **{name: st.column_config.NumberColumn(f"{name} ({market.currency}, adjusted)", format="%.4f")
                    for name in ("Open", "High", "Low", "Close")},
                 "Volume": st.column_config.NumberColumn("Volume (shares)", format="localized"),
             },
@@ -252,7 +256,8 @@ def _render_about() -> None:
     st.markdown(f"**{PROJECT_TITLE}**")
     st.write(
         "A final-year project building an understandable stock-market decision-support framework. Market desk "
-        "provides validated daily monitoring for every listed US stock, adjusted price and volume charts, "
+        "provides validated daily monitoring for every listed US stock and every Bursa Malaysia stock, adjusted "
+        "price and volume charts, "
         "technical indicators, next-session direction forecasts with SHAP explanations, separate intraday bars, "
         "data-quality reports, a recorded signal history with outcomes, a personal watchlist and a grounded AI "
         "assistant."
@@ -263,11 +268,13 @@ def _render_about() -> None:
         "test on 50 other stocks in 2026 found 52.1% correct versus 47.8% for a simple baseline. Research "
         "snapshots cover 2016–2025 and remain frozen when monitoring data refreshes."
     )
+    st.write(bursa_about_text())
     st.info(
         "Forecasts are close to chance and are decision-support information only: they describe an estimated "
         "direction, not advice, and cannot guarantee market outcomes."
     )
-    st.caption("Stage 9 · All US stocks, applied-model forecasts, watchlist and assistant · Yahoo Finance via yfinance")
+    st.caption("Stage 9 · All US and Bursa Malaysia stocks, applied-model forecasts, watchlist and assistant · "
+               "Yahoo Finance via yfinance")
 
 
 def _first_view_download(ticker: str) -> bool:
@@ -309,16 +316,17 @@ def render_monitoring(ticker: str) -> None:
 
 def _render_monitoring_body(ticker: str, context: dict) -> None:
     """Read saved daily data; intraday requests live only in the active fragment."""
-    row = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": "US"}
+    market = markets.market_for(ticker)
+    row = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": market.exchange_label}
     header, actions = st.columns([5, 2], vertical_alignment="center", gap="medium", wrap=True)
     with header:
-        st.caption(f"MARKET DESK / UNITED STATES · {row['exchange'].upper()}")
-        st.header(f"{row['name']} · {row['symbol']}")
+        st.caption(f"MARKET DESK / {market.label.upper()} · {row['exchange'].upper()}")
+        code = f" · {row['code']}" if market is markets.MY and row.get("code") else ""
+        st.header(f"{row['name']} · {row['symbol']}{code}")
         if universe.is_evaluated(ticker):
             status_row("⭐ Evaluated · next-session forecast", "Included in the locked final test", "fresh")
         else:
-            status_row("Applied model · next-session forecast", "Model trained on 5 stocks; tested on 50 other US "
-                       "stocks (52.1% correct, baseline 47.8%)", "neutral")
+            status_row("Applied model · next-session forecast", applied_model_note(ticker), "neutral")
     with actions:
         refresh_clicked = st.button(
             "Refresh market data", key=f"refresh_{ticker}", type="primary", width="stretch",
@@ -335,7 +343,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         before_revision = "unreadable"
         st.warning(f"The saved monitoring pointer could not be read: {error}")
     if refresh_clicked:
-        with st.spinner(f"Refreshing {ticker}: downloading and validating daily history..."):
+        with st.spinner(f"Refreshing {row['symbol']}: downloading and validating daily history..."):
             try:
                 result = collection.refresh_monitoring(ticker)
             except Exception as error:
@@ -363,7 +371,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         return
     first, last = default_date_range(frame, full_history=True)
     try:
-        expected = market_calendar.latest_completed_session()
+        expected = markets.latest_completed_session(market)
         expected_text = expected.isoformat()
     except Exception as error:
         expected, expected_text = None, "Unavailable"
@@ -373,7 +381,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         )
     state = "fresh" if expected is not None and last == expected else "stale" if expected is not None else "neutral"
     label = "Up to date · Completed daily data" if state == "fresh" else "Saved data needs a refresh" if state == "stale" else "Saved daily data · Freshness unverified"
-    status_row(label, f"{row['exchange']} · USD · Latest available {last.isoformat()}", state)
+    status_row(label, f"{row['exchange']} · {market.currency} · Latest available {last.isoformat()}", state)
     st.caption(
         f"Last successful retrieval: {retrieval_time_utc(metadata.get('retrieved_at_utc'))}  ·  "
         f"Latest expected completed session: {expected_text}"
@@ -402,7 +410,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     elif metadata.get("warnings") or (isinstance(quality, dict) and quality.get("warnings")):
         st.caption("Data-quality review flags are recorded. See the Data quality tab.")
     try:
-        _render_summary(frame)
+        _render_summary(frame, market)
     except ValueError as error:
         st.error(f"The latest stored session could not be used: {error}")
         render_prediction(frame, ticker, revision, metadata,
@@ -423,15 +431,17 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
                 st.info(selection_message)
             else:
                 selected_first, selected_last = selected["Date"].min().date(), selected["Date"].max().date()
-                st.caption(f"{selected_first.isoformat()} – {selected_last.isoformat()} · {len(selected):,} daily sessions · Adjusted prices in USD")
+                st.caption(f"{selected_first.isoformat()} – {selected_last.isoformat()} · {len(selected):,} daily "
+                           f"sessions · Adjusted prices in {market.currency}")
                 st.plotly_chart(
                     market_figure(selected, ticker, view), width="stretch", theme=None, key=f"market_{ticker}",
-                    alt=f"{ticker} adjusted daily price and aligned reported-volume charts for the selected period.",
+                    alt=f"{row['symbol']} adjusted daily price and aligned reported-volume charts for the selected period.",
                     config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True,
                             "responsive": True, "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"]},
                 )
                 st.caption(
-                    "Adjusted OHLC in USD · Green: close ≥ open; red: close < open. Exact values are in History. Price and volume share dates and zoom."
+                    f"Adjusted OHLC in {market.currency} · Green: close ≥ open; red: close < open. Exact values are "
+                    "in History. Price and volume share dates and zoom."
                     if view == "Candlestick" else
                     "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset."
                 )
@@ -446,7 +456,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         with signal_history:
             render_signal_history(ticker, frame, revision)
     with history:
-        _render_history(selected, selection_message)
+        _render_history(selected, selection_message, market)
     with details:
         st.subheader("Data quality")
         _render_quality(metadata)
@@ -457,57 +467,87 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         _render_about()
 
 
-MARKETS = {"US": "United States · USD"}
+MARKETS = {"US": "United States · USD", "MY": "Malaysia (Bursa) · MYR"}
 EXCHANGE_FILTERS = ("All US exchanges", *universe.EXCHANGES)
+BURSA_FILTERS = universe.BURSA_FILTERS
 
 
 def _clock(stamp: pd.Timestamp) -> str:
     """'4:00 pm' (portable: Windows strftime has no %-I)."""
-    return f"{stamp:%I:%M %p}".lstrip("0").replace("AM", "am").replace("PM", "pm")
+    return markets.clock(stamp)
 
 
-def market_status(now: datetime | None = None) -> str:
-    """'Open · closes 4:00 pm New York' style status for the US market."""
-    instant = now or datetime.now(timezone.utc)
-    try:
-        local = instant.astimezone(ZoneInfo("America/New_York"))
-        schedule = market_calendar.session_schedule(local.date(), local.date())
-        if not schedule.empty:
-            opens = pd.Timestamp(schedule.iloc[0]["market_open"]).tz_convert("America/New_York")
-            closes = pd.Timestamp(schedule.iloc[0]["market_close"]).tz_convert("America/New_York")
-            if opens <= pd.Timestamp(instant) < closes:
-                return f"Open · closes {_clock(closes)} New York time"
-            if pd.Timestamp(instant) < opens:
-                return f"Closed · opens {_clock(opens)} New York time"
-        upcoming = market_calendar.expected_sessions(local.date() + timedelta(days=1), local.date() + timedelta(days=10))
-        return f"Closed · next session {upcoming[0]:%a %d %b}" if upcoming else "Closed"
-    except Exception:  # noqa: BLE001 - status text is informational only
-        return "Market status unavailable"
+def market_status(now: datetime | None = None, market: markets.Market = markets.US) -> str:
+    """'Open · closes 4:00 pm New York time' style status (lunch break included for Bursa)."""
+    return markets.market_status(market, now)
+
+
+def applied_model_note(ticker: str) -> str:
+    """Header note for applied-model stocks: the evidence for this stock's own market."""
+    if markets.is_bursa(ticker):
+        from config.bursa_evaluation import direction_evidence
+        evidence = direction_evidence(universe.bursa_rank(ticker))
+        if evidence is None:
+            return "Model trained on 5 US stocks; not yet tested on Bursa Malaysia stocks"
+        return (f"Model trained on 5 US stocks; tested on {evidence['stocks']} {evidence['group_label']} "
+                f"({evidence['accuracy'] * 100:.1f}% correct, baseline {evidence['baseline'] * 100:.1f}%)")
+    return "Model trained on 5 stocks; tested on 50 other US stocks (52.1% correct, baseline 47.8%)"
+
+
+def bursa_about_text() -> str:
+    return (
+        "Bursa Malaysia stocks use the same validated pipeline with Bursa's own trading calendar (holidays "
+        "and a 12:30–2:30 pm lunch break), Malaysia time and prices in ringgit (RM). The direction model and "
+        "risk outlook were built on US stocks and are applied unchanged; a separate test on Bursa stocks "
+        "measures how well they work there, and each stock page shows that result."
+    )
+
+
+def _remember_market_choice() -> None:
+    """Switching market restores the stock last viewed in that market."""
+    chosen = st.session_state.get("market", "US")
+    current = st.session_state.get("selected_stock")
+    if current:
+        st.session_state[f"_last_stock_{'MY' if markets.is_bursa(current) else 'US'}"] = current
+    st.session_state["selected_stock"] = st.session_state.get(f"_last_stock_{chosen}")
 
 
 def _stock_selector() -> str:
-    """Market → exchange → one combined 'search or choose' box over every listed US stock."""
-    st.selectbox("Market", list(MARKETS), format_func=MARKETS.get, key="market",
-                 help="Malaysia (Bursa Malaysia) will be added in the next part of this stage.")
-    st.caption(f"US market · {market_status()}")
-    exchange = st.selectbox("Exchange", EXCHANGE_FILTERS, key="exchange_filter")
+    """Market → filter → one combined 'search or choose' box over every stock in that market."""
+    market_code = st.selectbox(
+        "Market", list(MARKETS), format_func=MARKETS.get, key="market", on_change=_remember_market_choice,
+        help="United States: every listed US stock. Malaysia: every stock on Bursa Malaysia.")
+    market = markets.MARKETS[market_code]
+    st.caption(f"{market.exchange_label} · {market_status(market=market)}")
+    if market is markets.MY:
+        choice = st.selectbox("Show", BURSA_FILTERS, key="bursa_filter",
+                              help="Top 100: the largest Bursa companies by market value. All: every Bursa stock.")
+    else:
+        exchange = st.selectbox("Exchange", EXCHANGE_FILTERS, key="exchange_filter")
+        choice = None if exchange == EXCHANGE_FILTERS[0] else exchange
     try:
-        options = universe.stock_options(None if exchange == EXCHANGE_FILTERS[0] else exchange)
+        options = universe.stock_options(choice)
     except universe.UniverseError:
-        options = list(DASHBOARD_STOCKS)
+        options = [] if market is markets.MY else list(DASHBOARD_STOCKS)
     if not options:
         options = list(DASHBOARD_STOCKS)
     if st.session_state.get("selected_stock") not in options:
         st.session_state["selected_stock"] = options[0]
+    example = "MAYBANK, 1155 or Malayan Banking" if market is markets.MY else "TSLA or Tesla"
     ticker = st.selectbox(
         "Stock", options, key="selected_stock", format_func=universe.option_label,
         placeholder="Search or choose a stock…",
-        help="Type a symbol or company name (for example TSLA or Tesla), or scroll the list. ⭐ marks the five "
-             "evaluated stocks from the locked final test; every other stock uses the applied model.",
+        help=f"Type a symbol, code or company name (for example {example}), or scroll the list. ⭐ marks the five "
+             "evaluated US stocks from the locked final test; every other stock uses the applied model.",
     )
     try:
-        _, info = universe.directory()
-        st.caption(f"{len(options):,} stocks · US directory {info.get('copy', 'saved copy')} "
+        if market is markets.MY:
+            _, info = universe.bursa_directory()
+            source = "Bursa list"
+        else:
+            _, info = universe.directory()
+            source = "US directory"
+        st.caption(f"{len(options):,} stocks · {source} {info.get('copy', 'saved copy')} "
                    f"({str(info.get('fetched_at_utc', ''))[:10] or 'snapshot'})")
     except universe.UniverseError:
         st.caption("Stock directory unavailable; showing configured stocks only.")
@@ -526,16 +566,18 @@ def main() -> None:
         view = st.segmented_control("View", ["Stock", "Watchlist"], key="main_view", default="Stock",
                                     help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks.")
         ticker = _stock_selector()
-        st.caption("Yahoo Finance via yfinance · Adjusted USD prices · Provider-reported share volume")
+        st.caption("Yahoo Finance via yfinance · Adjusted prices in each market's currency · Provider-reported "
+                   "share volume")
         st.divider()
         st.markdown("**Saved daily history**")
-        st.caption("Daily inputs use completed US exchange sessions. A stock is downloaded the first time it is "
-                   "opened; later updates use Refresh market data. Intraday shows separate, periodically requested "
-                   "regular-session bars with unverified feed delay.")
+        st.caption("Daily inputs use completed sessions on each stock's own exchange (US or Bursa Malaysia). A stock "
+                   "is downloaded the first time it is opened; later updates use Refresh market data. Intraday shows "
+                   "separate, periodically requested regular-session bars with unverified feed delay.")
         with st.expander("Research scope"):
             st.write(", ".join(RESEARCH_STOCKS))
-            st.caption("These five stocks were used to train and test the model (locked final test). Other "
-                       "listed US stocks receive applied-model forecasts, tested separately on 50 other stocks.")
+            st.caption("These five US stocks were used to train and test the model (locked final test). Every "
+                       "other stock, including Bursa Malaysia stocks, receives applied-model forecasts, tested "
+                       "separately on other US and Bursa stocks.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
     if view == "Watchlist":
         render_watchlist_overview()

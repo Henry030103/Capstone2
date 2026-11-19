@@ -6,7 +6,29 @@ import pandas as pd
 import streamlit as st
 
 from config.risk_model import EVIDENCE, HORIZON_SESSIONS, LEVEL_CUTOFFS, RECENT_SESSIONS, reliability_for
-from src import risk, universe
+from src import markets, risk, universe
+
+
+def _bursa_evidence(ticker: str) -> dict | None:
+    from config.bursa_evaluation import risk_evidence
+    return risk_evidence(universe.bursa_rank(ticker))
+
+
+def reliability_label(ticker: str) -> str:
+    if markets.is_bursa(ticker):
+        evidence = _bursa_evidence(ticker)
+        return evidence["reliability"] if evidence else "Not yet tested"
+    return reliability_for(universe.is_evaluated(ticker))
+
+
+def reliability_caption(ticker: str) -> str:
+    if markets.is_bursa(ticker):
+        evidence = _bursa_evidence(ticker)
+        if not evidence:
+            return "Not yet tested on Bursa Malaysia stocks"
+        return (f"Correct {round(evidence['level_accuracy'] * 100)} of 100 times on {evidence['stocks']} "
+                f"{evidence['group_label']} (random guess: 33)")
+    return reliability_text(universe.is_evaluated(ticker))
 
 
 def reliability_text(evaluated_stock: bool) -> str:
@@ -17,17 +39,24 @@ def reliability_text(evaluated_stock: bool) -> str:
             "untested US stocks (random guess: 33)")
 
 
-def help_text(outlook: dict | None = None) -> str:
+def help_text(outlook: dict | None = None, ticker: str = "") -> str:
     low, high = LEVEL_CUTOFFS
     as_of = f" up to {outlook['as_of']}" if outlook else ""
+    tested = (f"Tested on {EVIDENCE['holdout_stocks']} US stocks the model never saw ({EVIDENCE['test_period']}): "
+              f"risk level correct {round(EVIDENCE['level_accuracy'] * 100)}% of the time; expected and actual move "
+              f"sizes correlated {EVIDENCE['correlation']:.2f}.")
+    if markets.is_bursa(ticker):
+        evidence = _bursa_evidence(ticker)
+        tested = (f"Built on US stocks and applied unchanged to Bursa Malaysia. Tested on {evidence['stocks']} "
+                  f"{evidence['group_label']} ({evidence['test_period']}): risk level correct "
+                  f"{round(evidence['level_accuracy'] * 100)}% of the time; expected and actual move sizes correlated "
+                  f"{evidence['correlation']:.2f}." if evidence else
+                  "Built on US stocks; not yet tested on Bursa Malaysia stocks.")
     return (
         "**What this shows:** how much the share price is likely to move on a typical day over the next "
         f"{HORIZON_SESSIONS} trading days, whether up or down. It does not predict direction.\n\n"
         f"**Risk levels:** Low — under {low:g}% a day · Medium — {low:g}% to {high:g}% · High — over {high:g}%.\n\n"
-        f"**Method:** based on the last {RECENT_SESSIONS} completed trading days{as_of}. Tested on "
-        f"{EVIDENCE['holdout_stocks']} US stocks the model never saw ({EVIDENCE['test_period']}): risk level correct "
-        f"{round(EVIDENCE['level_accuracy'] * 100)}% of the time; expected and actual move sizes correlated "
-        f"{EVIDENCE['correlation']:.2f}.\n\n"
+        f"**Method:** based on the last {RECENT_SESSIONS} completed trading days{as_of}. {tested}\n\n"
         "Decision-support information only, not investment advice."
     )
 
@@ -37,11 +66,12 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
         try:
             outlook = risk.risk_outlook(frame)
         except risk.RiskUnavailable as error:
-            st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False, help=help_text())
+            st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False,
+                         help=help_text(ticker=ticker))
             st.info(f"**Risk outlook unavailable** · {error}")
             return None
-        st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False, help=help_text(outlook))
-        evaluated = universe.is_evaluated(ticker)
+        st.subheader(f"Risk Outlook — Next {HORIZON_SESSIONS} Trading Days", anchor=False,
+                     help=help_text(outlook, ticker))
         columns = st.columns([1, 1, 2], gap="medium", wrap=True)
         with columns[0]:
             st.caption("RISK LEVEL")
@@ -56,6 +86,6 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
                 st.caption("Up or down")
         with columns[2]:
             st.caption("RELIABILITY")
-            st.markdown(f"### {reliability_for(evaluated)}")
-            st.caption(reliability_text(evaluated))
+            st.markdown(f"### {reliability_label(ticker)}")
+            st.caption(reliability_caption(ticker))
         return outlook

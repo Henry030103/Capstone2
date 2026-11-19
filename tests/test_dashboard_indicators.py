@@ -69,7 +69,7 @@ def test_cache_recomputes_for_monitoring_revision_formula_version_and_input(monk
     full = synthetic_monitoring()
     calls = []
 
-    def calculate(frame):
+    def calculate(frame, ticker=None):
         calls.append(float(frame["Close"].iloc[-1]))
         return frame.assign(marker=len(calls))
 

@@ -12,7 +12,7 @@ import math
 
 import pandas as pd
 
-from src import market_calendar
+from src import markets
 
 
 PERIODS = ("1M", "3M", "6M", "YTD", "1Y", "All", "Custom")
@@ -78,7 +78,8 @@ def _number(value) -> float | None:
 def latest_session_summary(frame: pd.DataFrame) -> dict:
     """Describe the latest stored session, independently of chart filtering.
 
-    Daily change requires the immediately preceding expected Nasdaq session.
+    Daily change requires the immediately preceding expected session on the
+    stock's own exchange (Nasdaq calendar for US stocks, Bursa for Malaysian).
     The previous available row is deliberately not used when that session is
     missing. A calendar failure leaves the price/volume/date visible, while
     withholding change rather than guessing a weekday comparison.
@@ -100,7 +101,8 @@ def latest_session_summary(frame: pd.DataFrame) -> dict:
         "change_reason": None,
     }
     try:
-        sessions = market_calendar.expected_sessions(latest_date - timedelta(days=30), latest_date)
+        market = markets.market_for(str(history["Ticker"].iloc[0]) if "Ticker" in history else "")
+        sessions = markets.expected_sessions(market, latest_date - timedelta(days=30), latest_date)
         if latest_date not in sessions or sessions.index(latest_date) == 0:
             result["change_reason"] = "The preceding trading session could not be verified from the exchange calendar."
             return result

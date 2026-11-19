@@ -14,11 +14,22 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 from config.intraday import INTERVAL, REFRESH_SECONDS
-from src import intraday
+from src import intraday, markets
 from src.dashboard_theme import PALETTE
 
 
 TIMEZONES = ("America/New_York", "Asia/Kuala_Lumpur", "UTC")
+
+
+def _timezones(ticker: str) -> tuple[str, ...]:
+    """The stock's own exchange time zone is listed (and selected) first."""
+    own = markets.market_for(ticker).timezone
+    return (own, *[zone for zone in TIMEZONES if zone != own])
+
+
+def _name(ticker: str) -> str:
+    from src.dashboard_charts import _name as display_name
+    return display_name(ticker)
 RANGES = ("Latest session", "Last five available sessions")
 
 
@@ -59,8 +70,9 @@ def intraday_figure(frame: pd.DataFrame, ticker: str, view: str, display_timezon
     labels = timestamps.dt.strftime("%Y-%m-%d %H:%M %Z (%z)").tolist()
     ends = pd.to_datetime(frame["BarEnd"], utc=True).dt.tz_convert(display_timezone).dt.strftime("%Y-%m-%d %H:%M %Z (%z)")
     complete = frame["IsComplete"].map({True: "Completed interval", False: "Provisional as retrieved"})
-    hover = [f"<b>{escape(ticker)}</b> · Bar begins {start}<br>Bar ends {end}<br>{status}"
-             f"<br>Unadjusted O ${o:,.4f} · H ${h:,.4f} · L ${l:,.4f} · C ${c:,.4f}"
+    sym, currency, name = markets.market_for(ticker).currency_symbol, markets.market_for(ticker).currency, _name(ticker)
+    hover = [f"<b>{escape(name)}</b> · Bar begins {start}<br>Bar ends {end}<br>{status}"
+             f"<br>Unadjusted O {sym}{o:,.4f} · H {sym}{h:,.4f} · L {sym}{l:,.4f} · C {sym}{c:,.4f}"
              f"<br>Volume {v:,.0f} shares"
              for start,end,status,o,h,l,c,v in zip(labels,ends,complete,frame["Open"],frame["High"],frame["Low"],frame["Close"],frame["Volume"])]
     figure = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.045, row_heights=[.74,.26])
@@ -102,9 +114,9 @@ def intraday_figure(frame: pd.DataFrame, ticker: str, view: str, display_timezon
     figure.update_layout(template="plotly_dark",paper_bgcolor=PALETTE["chart"],plot_bgcolor=PALETTE["chart"],
                          font=dict(family="Arial, sans-serif",size=12,color=PALETTE["text"]),height=480,
                          margin=dict(l=12,r=16,t=36,b=35),showlegend=False,hovermode="x",dragmode="zoom",
-                         title=dict(text=f"{ticker} · Intraday price and volume",font=dict(size=14)),
+                         title=dict(text=f"{escape(name)} · Intraday price and volume",font=dict(size=14)),
                          xaxis_rangeslider_visible=False,uirevision=revision)
-    figure.update_yaxes(title_text="Unadjusted USD",row=1,col=1,gridcolor=PALETTE["border"])
+    figure.update_yaxes(title_text=f"Unadjusted {currency}",row=1,col=1,gridcolor=PALETTE["border"])
     figure.update_yaxes(title_text="Shares",row=2,col=1,gridcolor=PALETTE["border"],
                        type="linear",rangemode="tozero",autorange=True,fixedrange=False)
     figure.update_xaxes(showgrid=False,title_text=f"Bar beginning · {display_timezone}",row=2,col=1)
@@ -121,6 +133,7 @@ def _pause(ticker: str) -> None:
 
 
 def _render_result(result: dict, ticker: str, display_range: str, view: str, display_timezone: str) -> None:
+    market = markets.market_for(ticker)
     metadata = result.get("metadata", {}) or {}
     session = result.get("session", {}) or {}
     freshness = result.get("freshness", {}) or {}
@@ -147,9 +160,11 @@ def _render_result(result: dict, ticker: str, display_range: str, view: str, dis
     st.caption(f"Display timezone: {display_timezone} · Last successful retrieval: {_time_text(metadata.get('retrieved_at_utc'),display_timezone)}")
     eligible = result.get("next_eligible_refresh_at_utc")
     st.caption(f"Next eligible refresh: {_time_text(eligible,display_timezone) if eligible else 'Provider/session policy determines the next request'} · Provider request this cycle: {'yes' if result.get('requested') else 'no'}")
+    if session.get("in_break"):
+        st.info("Bursa Malaysia lunch break (12:30–2:30 pm Malaysia time). Trading resumes at 2:30 pm.")
     if freshness.get("status") == "stale":
         st.warning(str(freshness.get("message", "The latest intraday observation is stale for the current regular session.")))
-    elif freshness.get("message"):
+    elif freshness.get("message") and freshness.get("status") != "break":   # the lunch-break notice is shown above
         st.caption(str(freshness["message"]))
     if frame.empty:
         st.info("Intraday data unavailable. Use Refresh intraday or enable auto-refresh to request the selected stock.")
@@ -158,7 +173,7 @@ def _render_result(result: dict, ticker: str, display_range: str, view: str, dis
     columns = st.columns([1,2],gap="medium",wrap=True)
     with columns[0]:
         st.caption("LATEST AVAILABLE INTRADAY BAR CLOSE")
-        st.markdown(f"### ${float(latest['Close']):,.4f}")
+        st.markdown(f"### {market.money(float(latest['Close']), 4)}")
     with columns[1]:
         st.write(f"Bar beginning: **{_time_text(latest['Timestamp'],display_timezone)}**")
         st.caption(f"Bar end: {_time_text(latest['BarEnd'],display_timezone)} · {'Completed interval' if bool(latest['IsComplete']) else 'Provisional as retrieved'}")
@@ -171,14 +186,14 @@ def _render_result(result: dict, ticker: str, display_range: str, view: str, dis
                             "displayModeBar":True,"doubleClick":"reset"})
     st.caption("Double-click the chart or choose Reset axes to restore the full price/volume view, including zero shares.")
     basis = metadata.get("price_basis", "provider_unadjusted")
-    basis_label = "Provider unadjusted OHLC · USD" if basis == "provider_unadjusted" else str(basis)
+    basis_label = f"Provider unadjusted OHLC · {market.currency}" if basis == "provider_unadjusted" else str(basis)
     st.caption(f"{len(frame):,} actual bars · {frame['SessionDate'].nunique()} available regular session(s) · {basis_label}")
     st.caption("Intraday prices use a separate unadjusted basis from the adjusted daily charts.")
     reference = result.get("previous_close") or {}
     if reference.get("available"):
         st.write(
             f"Change from the previous regular session's final five-minute bar close "
-            f"({reference['session_date']}): **{float(reference['change']):+,.4f} USD "
+            f"({reference['session_date']}): **{float(reference['change']):+,.4f} {market.currency} "
             f"({float(reference['percent']):+.2f}%)**"
         )
         st.caption("The reference uses the same intraday provider and price basis. A final five-minute bar close is not the official exchange closing-auction price.")
@@ -203,16 +218,19 @@ def _render_result(result: dict, ticker: str, display_range: str, view: str, dis
 
 def render_intraday(ticker: str, company: str) -> None:
     """Controls live outside the fragment so Pause triggers an immediate rerun."""
-    st.subheader(f"Intraday · {company} ({ticker})")
+    st.subheader(f"Intraday · {company} ({_name(ticker)})")
     st.caption("Intraday updates do not update the daily prediction model’s inputs.")
-    st.caption(f"Five-minute bars · Eligible refresh every {REFRESH_SECONDS} seconds · Delay not verified · Regular sessions only")
+    hours = (" · Bursa hours 9:00 am–12:30 pm and 2:30–5:00 pm Malaysia time" if markets.is_bursa(ticker)
+             else "")
+    st.caption(f"Five-minute bars · Eligible refresh every {REFRESH_SECONDS} seconds · Delay not verified · "
+               f"Regular sessions only{hours}")
     controls = st.columns([1,1,1],gap="medium",wrap=True)
     with controls[0]:
         display_range = st.segmented_control("Intraday range",RANGES,default=RANGES[0],key=f"intraday_range_{ticker}",persist_state="session")
     with controls[1]:
         view = st.segmented_control("Intraday chart",("Line","Candlestick"),default="Line",key=f"intraday_view_{ticker}",persist_state="session")
     with controls[2]:
-        display_timezone = st.selectbox("Intraday display timezone",TIMEZONES,key=f"intraday_timezone_{ticker}",persist_state="session")
+        display_timezone = st.selectbox("Intraday display timezone",_timezones(ticker),key=f"intraday_timezone_{ticker}",persist_state="session")
     auto = st.toggle("Auto-refresh intraday",value=False,key=f"intraday_auto_{ticker}",persist_state="session",
                      help="Only this selected stock polls while Intraday is active. Switch off or press Pause to stop future polling; an in-flight bounded request may finish.")
     st.button("Pause intraday auto-refresh",key=f"intraday_pause_{ticker}",disabled=not auto,on_click=_pause,args=(ticker,))

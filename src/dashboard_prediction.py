@@ -6,7 +6,37 @@ import pandas as pd
 import streamlit as st
 
 from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTREME_EVIDENCE, evidence_sentence
-from src import prediction
+from src import markets, prediction, universe
+
+
+def _bursa_direction(ticker: str) -> dict | None:
+    from config.bursa_evaluation import direction_evidence
+    return direction_evidence(universe.bursa_rank(ticker))
+
+
+def _correct_out_of_100(ticker: str, evaluated: bool) -> int | None:
+    if evaluated:
+        return 50
+    if markets.is_bursa(ticker):
+        evidence = _bursa_direction(ticker)
+        return round(evidence["accuracy"] * 100) if evidence else None
+    return round(EVIDENCE["accuracy"] * 100)
+
+
+def _evidence_caption(ticker: str, evaluated: bool, correct: int | None) -> str:
+    if evaluated:
+        return f"{EVALUATED_LABEL} stock · locked final test: about 50 of 100 correct (Macro F1 0.499)."
+    if markets.is_bursa(ticker):
+        evidence = _bursa_direction(ticker)
+        if not evidence:
+            return f"{APPLIED_LABEL} · trained on 5 large US tech stocks; not yet tested on Bursa Malaysia stocks."
+        return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
+                f"tested on {evidence['stocks']} {evidence['group_label']} ({evidence['test_period']}), versus "
+                f"{round(evidence['baseline'] * 100)} for the simple 'same direction as yesterday' guess; "
+                "not validated for this specific stock.")
+    return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
+            f"tested on {EVIDENCE['holdout_stocks']} other US stocks ({EVIDENCE['test_period']}); "
+            "not validated for this specific stock.")
 
 
 def _coverage_text(coverage: dict) -> str:
@@ -38,6 +68,16 @@ def render_model_information(metadata: dict) -> None:
             f"Macro F1 **{EVIDENCE['macro_f1']:.3f}** (previous-direction baseline "
             f"{EVIDENCE['baseline_previous_direction_accuracy']:.1%}). Higher probabilities were not more accurate."
         )
+        from config.bursa_evaluation import EVIDENCE as BURSA
+        if BURSA:
+            r50, t100 = BURSA["random_50"]["direction"], BURSA["top_100"]["direction"]
+            st.write(
+                f"**{APPLIED_LABEL} (Bursa Malaysia stocks):** tested separately on Bursa stocks, "
+                f"{BURSA['direction_test_period']}: {r50['stocks']} randomly chosen stocks — accuracy "
+                f"**{r50['accuracy']:.1%}**, Macro F1 **{r50['macro_f1']:.3f}** (baseline {r50['baseline']:.1%}); "
+                f"the {t100['stocks']} largest stocks — accuracy **{t100['accuracy']:.1%}**, Macro F1 "
+                f"**{t100['macro_f1']:.3f}** (baseline {t100['baseline']:.1%})."
+            )
         st.caption(
             "These are saved research results, separate from the probability above. "
             "The final test is never recomputed by the dashboard. The locked final test covers the five evaluated "
@@ -85,7 +125,7 @@ def render_prediction(
     with st.container(border=True, key="prediction-panel"):
         st.subheader("Next Trading Day Direction", anchor=False,
                      help="A secondary signal: whether the price may close higher or lower on the next trading day. "
-                          "Daily direction is hard to predict (about 52 correct out of 100 in testing), so rely more "
+                          "Daily direction is hard to predict (close to chance in testing), so rely more "
                           "on the risk outlook above. Decision-support information only, not investment advice.")
         result = {"status": "unavailable", "reason": unavailable_reason} if unavailable_reason else prediction.predict_monitoring(
             full_frame, ticker, revision, monitoring_metadata.get("quality_report"),
@@ -101,7 +141,8 @@ def render_prediction(
                 )
             evaluated = result.get("scope", "evaluated") == "evaluated"
             direction = {"Bullish": "Bullish (up)", "Bearish": "Bearish (down)"}.get(result["direction"], result["direction"])
-            correct = 50 if evaluated else round(EVIDENCE["accuracy"] * 100)
+            correct = _correct_out_of_100(ticker, evaluated)
+            bursa = _bursa_direction(ticker) if markets.is_bursa(ticker) else None
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
                 st.caption("PREDICTED DIRECTION")
@@ -109,7 +150,10 @@ def render_prediction(
             with columns[1]:
                 st.caption("RELIABILITY")
                 st.markdown("### Low")
-                st.caption(f"Correct about {correct} of 100 times in testing")
+                st.caption(f"Correct about {correct} of 100 times in testing" if correct is not None
+                           else "Not yet tested on Bursa Malaysia stocks")
+                if bursa and not bursa["beats_baseline"]:
+                    st.caption("No better than the simple 'same direction as yesterday' guess on Bursa stocks")
             with columns[2]:
                 st.caption("EXCHANGE TRADING DATES")
                 st.write(f"Input trading date: **{result['input_date']}** · Target trading date: **{result['target_date']}**")
@@ -127,13 +171,7 @@ def render_prediction(
                     "The model estimates direction for the next trading session from completed daily data. It predicts "
                     "direction, not movement size, and is decision-support information, not advice."
                 )
-                st.caption(
-                    (f"{EVALUATED_LABEL} stock · locked final test: about 50 of 100 correct (Macro F1 0.499)."
-                     if evaluated else
-                     f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
-                     f"tested on {EVIDENCE['holdout_stocks']} other US stocks ({EVIDENCE['test_period']}); "
-                     "not validated for this specific stock.")
-                )
+                st.caption(_evidence_caption(ticker, evaluated, correct))
                 st.caption(
                     f"Generated: {pd.Timestamp(result['generated_at_local']):%Y-%m-%d %H:%M:%S %z} "
                     f"({result['generation_timezone']}) · Model {result['model_version']}"

@@ -18,15 +18,24 @@ def _explanation(reference_json, snapshot_json):
     return ex.explain_prediction(_context(reference_json), json.loads(snapshot_json))
 
 
-def format_value(item):
+def format_value(item, market=None):
+    from src import markets
+    market = market or markets.US
     feature, value = item["feature"], item["value"]
     if feature in ("Ticker", "Other"):
         return str(value)
     if feature == "rsi14":
         return f"{value:.2f} points"
     if feature == "macd":
-        return f"${value:.4f}"
+        return market.money(value, 4)
     return f"{value:.3%}"
+
+
+def _localise(features, market):
+    """Show money-valued feature names in the stock's own currency (MACD (MYR) for Bursa stocks)."""
+    from src.dashboard_charts import _name
+    return [{**item, "name": item["name"].replace("(USD)", f"({market.currency})"),
+             **({"value": _name(item["value"])} if item["feature"] == "Ticker" else {})} for item in features]
 
 
 def render_explanation(result):
@@ -43,7 +52,11 @@ def render_explanation(result):
             )}
             snapshot["status"] = "available"  # Freshness is displayed separately below.
             output = _explanation(reference_json, ex.canonical(snapshot))
-            st.caption(f"{result['ticker']} · Input {result['input_date']} → Target {result['target_date']} "
+            from src import markets
+            from src.dashboard_charts import _name
+            market = markets.market_for(result["ticker"])
+            output = {**output, "features": _localise(output["features"], market)}
+            st.caption(f"{_name(result['ticker'])} · Input {result['input_date']} → Target {result['target_date']} "
                        f"· {result['model_version']}")
             if result.get("status") == "historical" or result.get("is_stale"):
                 st.warning("This explains the historical/outdated prediction shown above.")
@@ -54,7 +67,7 @@ def render_explanation(result):
                 x=[item["contribution"] for item in shown],
                 y=[item["name"] for item in shown], orientation="h",
                 marker_color=["#46d9b0" if item["contribution"] >= 0 else "#ff7777" for item in shown],
-                customdata=[format_value(item) for item in shown],
+                customdata=[format_value(item, market) for item in shown],
                 hovertemplate="%{y}<br>Input: %{customdata}<br>Contribution: %{x:.6f} log-odds<extra></extra>",
             ))
             figure.update_layout(template="plotly_dark", height=380,
@@ -71,13 +84,13 @@ def render_explanation(result):
                 if items:
                     item = items[0]
                     st.write(f"Strongest push toward {direction}: **{item['name']}** "
-                             f"(input {format_value(item)}).")
+                             f"(input {format_value(item, market)}).")
             st.caption(f"Baseline {output['base_value']:.6f} + contributions "
                        f"{output['score'] - output['base_value']:+.6f} = "
                        f"{output['score']:.6f} Bullish log-odds. "
                        f"Corresponding model P(Bullish): {output['bullish_probability']:.2%}.")
             st.dataframe(pd.DataFrame([{
-                "Feature": f["name"], "Input value": format_value(f),
+                "Feature": f["name"], "Input value": format_value(f, market),
                 "Contribution (log-odds)": f["contribution"],
             } for f in output["features"]]), hide_index=True, width="stretch")
             st.caption("These are explanations of the model, not causes of market movements. "

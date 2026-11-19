@@ -62,7 +62,7 @@ def stock_box(app):
 
 def test_sidebar_market_exchange_and_full_stock_list(backend):
     app = run()
-    assert app.selectbox(key="market").options == ["United States · USD"]
+    assert app.selectbox(key="market").options == ["United States · USD", "Malaysia (Bursa) · MYR"]
     assert app.selectbox(key="exchange_filter").options == ["All US exchanges", *universe.EXCHANGES]
     box = stock_box(app)
     assert len(box.options) >= 5000 and box.value == "AAPL"
@@ -139,7 +139,7 @@ def test_watchlist_toggle_and_overview(backend):
     assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla) and "low reliability" in tsla
     assert table.loc[table["Stock"] == "AAPL", "Direction tomorrow"].iloc[0].startswith("⭐")
     risk_value = table.loc[table["Stock"] == "TSLA", "Risk (next 20 days)"].iloc[0]
-    assert risk_value.split(" ")[0] in {"Low", "Medium", "High"} and "%/day" in risk_value
+    assert risk_value.split(" ")[0] in {"Low", "Medium", "High"} and "% a day" in risk_value
 
 
 def test_watchlist_from_url_ignores_unknown_symbols_and_reports_not_downloaded(backend):

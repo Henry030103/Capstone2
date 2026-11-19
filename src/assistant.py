@@ -79,10 +79,12 @@ You help users understand what the dashboard shows. Follow these rules in every 
    give the stated reason.
 9. Style: plain English for a beginner investor; concise (normally under 180 words) unless the user
    asks for more detail; short paragraphs or bullet points; use the dashboard's own names for
-   indicators. When giving stock-specific facts, name the stock and the data date.
+   indicators. When giving stock-specific facts, name the stock and the data date. Name the stock by its
+   symbol and company (stock.symbol, stock.company), never by the internal ticker such as MY.1155.
 10. Number formatting: values labelled "(decimal)" and probabilities are fractions; show them as
    percentages with at most two decimal places (0.0112 -> 1.12%, 0.509665 -> 51.0%). Show RSI with one
-   decimal, US dollar amounts with two decimals, and SHAP contributions with at most three decimals.
+   decimal, money amounts with two decimals in the stock's own currency (stock.currency: USD as $, MYR as RM),
+   and SHAP contributions with at most three decimals.
    Always report evaluation scores with three decimals exactly as supplied (Macro F1 0.499, balanced
    accuracy 0.503, baseline 0.485); never round them to 0.50.
    Do not add extra precision such as "specifically 50.9665%".
@@ -90,11 +92,11 @@ You help users understand what the dashboard shows. Follow these rules in every 
    overall net direction) unless the user asks for every indicator.
 12. The FACTS packet covers only the currently selected stock. If the user asks about a different stock,
    say that its data is not in front of you and ask them to select that stock in the sidebar first (any
-   listed US stock can be opened). Never describe another stock from memory.
+   listed US stock or Bursa Malaysia stock can be opened). Never describe another stock from memory.
 13. For applied-model stocks (forecast scope "applied"), say the forecast comes from the model trained on five
-   large US tech stocks and applied to this stock; it was tested on 50 other US stocks in 2026 with about 52%
-   correct versus about 48% for a simple baseline, which is close to chance, and it is not validated for this
-   specific stock. If inputs_far_outside_training_range is not empty, say the probability is an exaggerated
+   large US tech stocks and applied to this stock, and quote evidence_for_this_scope exactly (for US stocks: tested
+   on 50 other US stocks; for Bursa Malaysia stocks: tested separately on Bursa stocks). Say the result is close to
+   chance and that it is not validated for this specific stock. If inputs_far_outside_training_range is not empty, say the probability is an exaggerated
    extrapolation and must not be read as confidence. If history is short (a recent listing), say which values
    are not available yet and why.
 14. The risk outlook (risk_outlook in FACTS) forecasts how large daily price swings are likely to be over the next
@@ -240,32 +242,41 @@ def build_facts(
     that cannot be built is marked unavailable with its reason instead of being
     guessed.
     """
-    from src import history, market_calendar, prediction
+    from src import history, markets, prediction
     from src.dashboard_metrics import latest_session_summary
-    from src.features import compute_features
+    from src.market_data import compute_features
 
     instant = now or datetime.now(timezone.utc)
     from config.applied_model import EVIDENCE, evidence_sentence
+    market = markets.market_for(ticker)
     supported = prediction.prediction_scope(ticker) == "evaluated" or _listed(ticker)
     evaluated = ticker in RESEARCH_STOCKS
+    stock = {"ticker": ticker, "symbol": _universe_symbol(ticker), "company": _company(ticker),
+             "exchange": _exchange(ticker), "market": market.label, "currency": market.currency,
+             "exchange_timezone": market.timezone,
+             "prediction_support": ("evaluated stock: included in the locked final test" if evaluated else
+                                    "applied model: the model trained on 5 US stocks is applied to this stock"
+                                    if supported else "not a listed US stock: no prediction")}
+    if market is markets.MY:
+        from src import universe
+        stock["bursa_code"] = markets.bursa_code(ticker)
+        stock["bursa_market_value_rank"] = universe.bursa_rank(ticker)
     facts: dict = {
         "facts_generated_at": instant.astimezone(ZoneInfo(DISPLAY_TIMEZONE)).isoformat(timespec="seconds"),
-        "stock": {"ticker": ticker, "symbol": _universe_symbol(ticker), "company": _company(ticker),
-                  "exchange": _exchange(ticker), "market": "United States",
-                  "prediction_support": ("evaluated stock: included in the locked final test" if evaluated else
-                                         "applied model: the model trained on 5 stocks is applied to this stock"
-                                         if supported else "not a listed US stock: no prediction")},
+        "stock": stock,
     }
+    names = {key: value.replace("(USD)", f"({market.currency})") for key, value in INDICATOR_NAMES.items()}
     has_data = isinstance(frame, pd.DataFrame) and not frame.empty
 
     def latest_session():
         if not has_data:
             return {"available": False, "reason": "No saved daily data for this stock."}
         summary = latest_session_summary(frame)
-        completed = market_calendar.latest_completed_session(instant)
+        completed = markets.latest_completed_session(market, instant)
+        money = market.currency.lower()
         return {"available": True, "latest_saved_session": summary["latest_date"],
-                "adjusted_close_usd": summary["latest_close"], "previous_session": summary["previous_session"],
-                "session_change_usd": summary["change_usd"], "session_change_percent": summary["change_pct"],
+                f"adjusted_close_{money}": summary["latest_close"], "previous_session": summary["previous_session"],
+                f"session_change_{money}": summary["change_usd"], "session_change_percent": summary["change_pct"],
                 "reported_volume_shares": summary["latest_volume"],
                 "latest_completed_exchange_session": completed,
                 "data_is_current": summary["latest_date"] >= completed,
@@ -291,9 +302,9 @@ def build_facts(
             from src.dashboard_indicators import cached_monitoring_features
             calculated = cached_monitoring_features(frame, ticker, revision)
         except ValueError:
-            calculated = compute_features(frame)
+            calculated = compute_features(frame, ticker)
         latest = calculated.iloc[-1]
-        values = {INDICATOR_NAMES[name]: latest[name] for name in INDICATOR_NAMES if name in latest}
+        values = {names[name]: latest[name] for name in names if name in latest}
         return {"available": bool(latest["FeatureEligible"]), "date": latest["Date"].date(),
                 "eligible_for_prediction": bool(latest["FeatureEligible"]),
                 "issues": str(latest.get("FeatureIssues", "")) or None, "values": values}
@@ -318,9 +329,11 @@ def build_facts(
                 "model_version": result["model_version"], "model_type": result.get("model_type"),
                 "scope": "evaluated" if evaluated else "applied",
                 "evidence_for_this_scope": ("locked final test on the five evaluated stocks: Macro F1 0.499"
-                                            if evaluated else evidence_sentence()),
-                "applied_model_test": {k: EVIDENCE[k] for k in ("holdout_stocks", "test_period", "accuracy",
-                                                                 "macro_f1", "baseline_previous_direction_accuracy")},
+                                            if evaluated else _bursa_direction_sentence(ticker)
+                                            if market is markets.MY else evidence_sentence()),
+                "applied_model_test": ({k: EVIDENCE[k] for k in ("holdout_stocks", "test_period", "accuracy",
+                                                                  "macro_f1", "baseline_previous_direction_accuracy")}
+                                       if market is markets.US else _bursa_direction_test(ticker)),
                 "inputs_far_outside_training_range": (result.get("input_range") or {}).get("extreme", []),
                 "note_on_extreme_inputs": ("If this list is not empty, the probability is an exaggerated "
                                            "extrapolation and must not be read as confidence.")}
@@ -337,12 +350,13 @@ def build_facts(
                 "usual_daily_move_percent": outlook["usual_daily_move_pct"],
                 "compared_with_usual": outlook["compared_with_usual"],
                 "level_cutoffs_percent": {"low_below": LEVEL_CUTOFFS[0], "high_above": LEVEL_CUTOFFS[1]},
-                "reliability": reliability_for(evaluated),
-                "tested_evidence": {"holdout_stocks": RISK_EVIDENCE["holdout_stocks"],
-                                    "test_period": RISK_EVIDENCE["test_period"],
-                                    "level_accuracy": RISK_EVIDENCE["level_accuracy"],
-                                    "correlation": RISK_EVIDENCE["correlation"],
-                                    "evaluated_five_level_accuracy": RISK_EVIDENCE["evaluated_five_level_accuracy"]},
+                "reliability": _bursa_risk(ticker)["reliability"] if market is markets.MY else reliability_for(evaluated),
+                "tested_evidence": (_bursa_risk(ticker) if market is markets.MY else
+                                    {"holdout_stocks": RISK_EVIDENCE["holdout_stocks"],
+                                     "test_period": RISK_EVIDENCE["test_period"],
+                                     "level_accuracy": RISK_EVIDENCE["level_accuracy"],
+                                     "correlation": RISK_EVIDENCE["correlation"],
+                                     "evaluated_five_level_accuracy": RISK_EVIDENCE["evaluated_five_level_accuracy"]}),
                 "meaning": "size of likely daily price swings, not direction"}
     facts["risk_outlook"] = _section(risk_section)
 
@@ -414,6 +428,30 @@ def _company(ticker: str) -> str:
 def _universe_symbol(ticker: str) -> str:
     from src import universe
     return universe.display_symbol(ticker)
+
+
+def _bursa_direction_test(ticker: str) -> dict:
+    from config.bursa_evaluation import direction_evidence
+    from src import universe
+    evidence = direction_evidence(universe.bursa_rank(ticker))
+    return evidence or {"available": False, "reason": "not yet tested on Bursa Malaysia stocks"}
+
+
+def _bursa_direction_sentence(ticker: str) -> str:
+    evidence = _bursa_direction_test(ticker)
+    if evidence.get("available") is False:
+        return "model trained on 5 US stocks; not yet tested on Bursa Malaysia stocks"
+    verdict = ("slightly better than" if evidence["beats_baseline"] else "not better than")
+    return (f"model trained on 5 US stocks; tested on {evidence['stocks']} {evidence['group_label']} "
+            f"({evidence['test_period']}): {evidence['accuracy']:.1%} correct versus {evidence['baseline']:.1%} for the "
+            f"'same direction as yesterday' baseline ({verdict} that simple guess); Macro F1 {evidence['macro_f1']:.3f}")
+
+
+def _bursa_risk(ticker: str) -> dict:
+    from config.bursa_evaluation import risk_evidence
+    from src import universe
+    evidence = risk_evidence(universe.bursa_rank(ticker))
+    return evidence or {"reliability": "Not yet tested", "reason": "not yet tested on Bursa Malaysia stocks"}
 
 
 def _exchange(ticker: str) -> str:

@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 from config import intraday as policy
+from src import markets
 from src.intraday_calendar import aware_utc
-from src.market_calendar import session_schedule
 
 
 OHLCV = ["Open", "High", "Low", "Close", "Volume"]
@@ -62,8 +62,9 @@ def normalize_intraday(raw: pd.DataFrame, ticker: str, retrieved_at, now=None) -
     source = source.drop_duplicates("Timestamp", keep="last").sort_values("Timestamp", kind="stable").reset_index(drop=True)
     for name in OHLCV:
         source[name] = pd.to_numeric(source[name], errors="coerce")
-    dates = source["Timestamp"].dt.tz_convert(policy.EXCHANGE_TIMEZONE).dt.date
-    schedule = session_schedule(dates.min(), dates.max())
+    market = markets.market_for(ticker)
+    dates = source["Timestamp"].dt.tz_convert(market.timezone).dt.date
+    schedule = markets.session_schedule(market, dates.min(), dates.max())
     session_map = {pd.Timestamp(label).date(): row for label, row in schedule.iterrows()}
     reasons, kept = {}, []
     for index, row in source.iterrows():
@@ -83,12 +84,18 @@ def normalize_intraday(raw: pd.DataFrame, ticker: str, retrieved_at, now=None) -
         session = session_map.get(session_date)
         if reason is None and (session is None or not (session["market_open"] <= row["Timestamp"] < session["market_close"])):
             reason = "outside_regular_session"
+        pause = markets.lunch_break_utc(market, session_date)
+        if pause and pause[0] <= row["Timestamp"] < pause[1]:
+            # Yahoo returns empty placeholder rows for Bursa's lunch break: no trading, not a data error.
+            reason = "lunch_break"
         if reason is None and (row["Timestamp"] - session["market_open"]).total_seconds() % (policy.BAR_MINUTES * 60) != 0:
             reason = "off_interval_grid"
         if reason is not None:
             reasons[reason] = reasons.get(reason, 0) + 1
             continue
         end = min(row["Timestamp"] + pd.Timedelta(minutes=policy.BAR_MINUTES), session["market_close"])
+        if pause and row["Timestamp"] < pause[0]:
+            end = min(end, pause[0])
         kept.append({"Ticker": ticker, "Timestamp": row["Timestamp"],
                      **{name: float(row[name]) for name in OHLCV}, "BarEnd": end,
                      "SessionDate": session_date.isoformat(), "IsComplete": bool(end <= instant),
@@ -108,6 +115,9 @@ def normalize_intraday(raw: pd.DataFrame, ticker: str, retrieved_at, now=None) -
         session = session_map[pd.Timestamp(date_text).date()]
         available_until = min(instant, session["market_close"])
         expected = pd.date_range(session["market_open"], session["market_close"], freq=f"{policy.BAR_MINUTES}min", inclusive="left")
+        pause = markets.lunch_break_utc(market, pd.Timestamp(date_text).date())
+        if pause:   # no trading in Bursa's lunch break, so those intervals are not "missing"
+            expected = expected[(expected < pause[0]) | (expected >= pause[1])]
         # Only elapsed intervals count as absent; a provisional latest bar may
         # also be present, without inventing future candles to the close.
         elapsed = expected[expected + pd.Timedelta(minutes=policy.BAR_MINUTES) <= available_until]
@@ -116,7 +126,8 @@ def normalize_intraday(raw: pd.DataFrame, ticker: str, retrieved_at, now=None) -
             gap_report.append({"session_date": date_text, "missing_elapsed_bar_count": len(missing),
                                "first_missing_bar_utc": missing[0].isoformat(),
                                "interpretation": "provider coverage or absent trades; no synthetic bars inserted"})
-    quality = {"status": "usable_with_exclusions" if reasons else "usable",
+    lunch_rows = reasons.pop("lunch_break", 0)
+    quality = {"status": "usable_with_exclusions" if reasons else "usable", "lunch_break_rows_skipped": lunch_rows,
                "original_rows": len(raw), "valid_rows": len(result), "excluded_rows": sum(reasons.values()),
                "exclusion_reasons": reasons, "duplicate_revisions": duplicate_count,
                "original_timestamp_ordered": bool(original_ordered), "retention_pruned_rows": pruned,

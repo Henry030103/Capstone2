@@ -13,7 +13,14 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+from src import markets
 from src.dashboard_theme import PALETTE
+
+
+def _name(ticker: str) -> str:
+    """Display symbol: 'AAPL', or 'MAYBANK' for the internal Bursa ticker 'MY.1155'."""
+    from src import universe
+    return universe.display_symbol(ticker) if markets.is_bursa(ticker) else ticker
 
 
 def _chart_history(frame: pd.DataFrame, ticker: str) -> pd.DataFrame:
@@ -32,13 +39,14 @@ def _chart_history(frame: pd.DataFrame, ticker: str) -> pd.DataFrame:
 
 
 def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
+    market = markets.market_for(ticker)
     return go.Scatter(
         x=frame["Date"], y=frame["Close"], mode="lines",
-        name=f"{ticker} adjusted close", line=dict(color=PALETTE["accent"], width=2),
+        name=f"{_name(ticker)} adjusted close", line=dict(color=PALETTE["accent"], width=2),
         connectgaps=False, customdata=frame[["Volume"]].to_numpy(),
         hovertemplate=(
-            f"<b>{escape(ticker)}</b> · %{{x|%Y-%m-%d}}"
-            "<br>Adjusted close: $%{y:,.4f} USD"
+            f"<b>{escape(_name(ticker))}</b> · %{{x|%Y-%m-%d}}"
+            f"<br>Adjusted close: {market.currency_symbol}%{{y:,.4f}} {market.currency}"
             "<br>Reported volume: %{customdata[0]:,.0f} shares<extra></extra>"
         ),
     )
@@ -46,16 +54,18 @@ def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
 
 def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
     hover = []
+    market = markets.market_for(ticker)
+    sym, cur = market.currency_symbol, market.currency
     for row in frame.itertuples(index=False):
         body = float(row.Close) - float(row.Open)
         direction = "above open" if body > 0 else "below open" if body < 0 else "unchanged from open"
         hover.append(
-            f"<b>{escape(ticker)}</b> · {pd.Timestamp(row.Date).strftime('%Y-%m-%d')}"
-            f"<br>Adjusted open: ${row.Open:,.4f} USD"
-            f"<br>Adjusted high: ${row.High:,.4f} USD"
-            f"<br>Adjusted low: ${row.Low:,.4f} USD"
-            f"<br>Adjusted close: ${row.Close:,.4f} USD"
-            f"<br>Close vs open: {body:+,.4f} USD ({direction})"
+            f"<b>{escape(_name(ticker))}</b> · {pd.Timestamp(row.Date).strftime('%Y-%m-%d')}"
+            f"<br>Adjusted open: {sym}{row.Open:,.4f} {cur}"
+            f"<br>Adjusted high: {sym}{row.High:,.4f} {cur}"
+            f"<br>Adjusted low: {sym}{row.Low:,.4f} {cur}"
+            f"<br>Adjusted close: {sym}{row.Close:,.4f} {cur}"
+            f"<br>Close vs open: {body:+,.4f} {cur} ({direction})"
             f"<br>Reported volume: {row.Volume:,.0f} shares"
         )
     return go.Candlestick(
@@ -69,10 +79,10 @@ def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
 
 def _volume_trace(frame: pd.DataFrame, ticker: str) -> go.Bar:
     return go.Bar(
-        x=frame["Date"], y=frame["Volume"], name=f"{ticker} reported volume",
+        x=frame["Date"], y=frame["Volume"], name=f"{_name(ticker)} reported volume",
         marker=dict(color=PALETTE["accent"], opacity=0.5, line=dict(width=0)),
         hovertemplate=(
-            f"<b>{escape(ticker)}</b> · %{{x|%Y-%m-%d}}"
+            f"<b>{escape(_name(ticker))}</b> · %{{x|%Y-%m-%d}}"
             "<br>Provider-reported volume: %{y:,.0f} shares<extra></extra>"
         ),
     )
@@ -118,9 +128,11 @@ def market_figure(frame: pd.DataFrame, ticker: str, view: str = "Line") -> go.Fi
     figure.add_trace(_line_trace(history, ticker) if view == "Line" else _candle_trace(history, ticker), row=1, col=1)
     figure.add_trace(_volume_trace(history, ticker), row=2, col=1)
     _style_figure(figure, history, ticker, height=580)
-    price_label = "Adjusted close (USD)" if view == "Line" else "Adjusted OHLC (USD)"
-    figure.update_layout(title=dict(text=f"{escape(ticker)} · {price_label}", font=dict(size=14)))
-    figure.update_yaxes(title_text=price_label, tickprefix="$", tickformat=",.2f", row=1, col=1)
+    market = markets.market_for(ticker)
+    price_label = (f"Adjusted close ({market.currency})" if view == "Line"
+                   else f"Adjusted OHLC ({market.currency})")
+    figure.update_layout(title=dict(text=f"{escape(_name(ticker))} · {price_label}", font=dict(size=14)))
+    figure.update_yaxes(title_text=price_label, tickprefix=market.currency_symbol, tickformat=",.2f", row=1, col=1)
     figure.update_yaxes(title_text="Volume (shares)", tickformat=".3s", rangemode="tozero", nticks=3, row=2, col=1)
     figure.update_xaxes(title_text="Exchange trading date", row=2, col=1)
     return figure
@@ -131,8 +143,10 @@ def price_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
     history = _chart_history(frame, ticker)
     figure = go.Figure(_line_trace(history, ticker))
     _style_figure(figure, history, ticker, height=400)
-    figure.update_layout(title=dict(text=f"{escape(ticker)} adjusted closing price", font=dict(size=14)))
-    figure.update_yaxes(title_text="Adjusted close (USD)", tickprefix="$", tickformat=",.2f")
+    market = markets.market_for(ticker)
+    figure.update_layout(title=dict(text=f"{escape(_name(ticker))} adjusted closing price", font=dict(size=14)))
+    figure.update_yaxes(title_text=f"Adjusted close ({market.currency})", tickprefix=market.currency_symbol,
+                        tickformat=",.2f")
     figure.update_xaxes(title_text="Exchange trading date")
     return figure
 
@@ -142,7 +156,7 @@ def volume_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
     history = _chart_history(frame, ticker)
     figure = go.Figure(_volume_trace(history, ticker))
     _style_figure(figure, history, ticker, height=280)
-    figure.update_layout(title=dict(text=f"{escape(ticker)} daily reported volume", font=dict(size=14)))
+    figure.update_layout(title=dict(text=f"{escape(_name(ticker))} daily reported volume", font=dict(size=14)))
     figure.update_yaxes(title_text="Volume (provider-reported shares)", tickformat=".3s", rangemode="tozero")
     figure.update_xaxes(title_text="Exchange trading date")
     return figure

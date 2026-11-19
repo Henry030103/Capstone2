@@ -163,10 +163,18 @@ def current_conversation(state: dict) -> dict | None:
     return next((c for c in state["conversations"] if c["id"] == state.get("current")), None)
 
 
+def _shown(ticker: str) -> str:
+    """Display symbol: 'MAYBANK' for the internal Bursa ticker 'MY.1155'; US tickers unchanged."""
+    if not ticker or not str(ticker).upper().startswith("MY."):
+        return ticker
+    from src import universe
+    return universe.display_symbol(ticker)
+
+
 def follow_stock(conversation: dict, ticker: str) -> None:
     """Note a stock change inside an ongoing conversation."""
     if conversation["messages"] and conversation.get("ticker") and conversation["ticker"] != ticker:
-        conversation["messages"].append({"role": "note", "text": f"Now discussing {ticker}"})
+        conversation["messages"].append({"role": "note", "text": f"Now discussing {_shown(ticker)}"})
     conversation["ticker"] = ticker
 
 
@@ -283,7 +291,7 @@ def _launcher(ticker: str) -> None:
         st.html(
             '<div class="ma-bubble" role="tooltip">'
             '<p class="ma-bubble-title">👋 Hi there! How can I help today?</p>'
-            f'<p class="ma-bubble-text">I can explain {escape(ticker)}\'s forecast, what drives it, the indicators, '
+            f'<p class="ma-bubble-text">I can explain {escape(_shown(ticker))}\'s forecast, what drives it, the indicators, '
             'data dates and how the model was evaluated. Where would you like to start?</p></div>'
         )
         st.button("Open the Market desk assistant", key="assistant-launch", icon=":material/forum:",
@@ -315,7 +323,7 @@ def _history_view() -> None:
         answered = sum(m["role"] == "assistant" and not m.get("error") for m in conversation["messages"])
         created = conversation["created"].replace("T", " ")[:16]
         current = " · current" if conversation["id"] == state["current"] else ""
-        st.button(f"{title_of(conversation)}  \n{created} · {conversation.get('ticker') or ''} · "
+        st.button(f"{title_of(conversation)}  \n{created} · {_shown(conversation.get('ticker') or '')} · "
                   f"{answered} answer{'s' if answered != 1 else ''}{current}",
                   key=f"assistant-open-{conversation['id']}", on_click=_resume, args=(conversation["id"],),
                   width="stretch")
@@ -325,7 +333,7 @@ def _history_view() -> None:
 def _greeting(ticker: str) -> None:
     st.html(
         f'<div class="ma-greeting">{_avatar("large")}<h3>👋 Hi there! How can I help today?</h3>'
-        f'<p>I explain what the dashboard shows for <b>{escape(ticker)}</b>: the next-session forecast, why the '
+        f'<p>I explain what the dashboard shows for <b>{escape(_shown(ticker))}</b>: the next-session forecast, why the '
         'model leans that way, indicator values, data dates, signal history and how the model was tested.</p></div>'
     )
     for index, question in enumerate(assistant.SUGGESTED_QUESTIONS):
@@ -346,14 +354,14 @@ def render_assistant_widget(ticker: str, frame: pd.DataFrame, metadata: dict, re
         if state["view"] == "history":
             _history_view()
             return
-        st.html(f'<span class="ma-chip">Talking about <b>{escape(ticker)}</b> · data up to '
+        st.html(f'<span class="ma-chip">Talking about <b>{escape(_shown(ticker))}</b> · data up to '
                 f'{escape(_data_date(frame))}</span>')
         if not settings.configured:
             st.info(SETUP_STEPS)
             return
         conversation = current_conversation(state) or new_conversation(state)
         messages_box = st.container(height=460, key="assistant-messages", autoscroll=True, border=False)
-        typed = st.chat_input(f"Ask about {ticker}'s forecast, indicators or data…",
+        typed = st.chat_input(f"Ask about {_shown(ticker)}'s forecast, indicators or data…",
                               max_chars=settings.max_question_chars, key="assistant-input")
         question = typed or state.pop("pending", None)
         state["pending"] = None

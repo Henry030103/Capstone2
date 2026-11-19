@@ -73,7 +73,7 @@ def test_calendar_failure_withholds_daily_change_only(monkeypatch):
     def failed_schedule(*args):
         raise RuntimeError("Synthetic calendar failure")
 
-    monkeypatch.setattr(metrics.market_calendar, "expected_sessions", failed_schedule)
+    monkeypatch.setattr(metrics.markets.market_calendar, "expected_sessions", failed_schedule)
     result = metrics.latest_session_summary(synthetic_history(["2026-01-02", "2026-01-05"]))
     assert result["latest_date"] == date(2026, 1, 5)
     assert result["latest_close"] == 101
