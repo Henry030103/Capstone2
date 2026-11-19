@@ -95,12 +95,12 @@ def page_times(ticker: str) -> dict:
         app = AppTest.from_file(str(APP), default_timeout=300)
         app.run()
         if ticker != "AAPL":
-            app.selectbox(key="market").set_value("MY" if ticker.startswith("MY.") else "US")
-            app.run()
-            app.selectbox(key="selected_stock").set_value(ticker)
+            # Maybank is the default Malaysian stock, so the market switch itself is its first view.
+            app.selectbox(key="market").set_value("MY")
             started = time.perf_counter()
             app.run()
             cold.append(time.perf_counter() - started)
+            assert app.selectbox(key="selected_stock").value == ticker
         else:
             started = time.perf_counter()
             st.cache_data.clear()
