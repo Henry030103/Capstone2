@@ -55,3 +55,19 @@ def tidy_up_never_touches_real_data(monkeypatch):
         return original(now, data_root=data_root, dry_run=dry_run)
 
     monkeypatch.setattr(on_demand, "cleanup", guarded)
+
+
+@pytest.fixture(autouse=True)
+def no_real_first_view_downloads(monkeypatch):
+    """Stage 11: configured stocks are now downloaded on first view when no data is saved. Tests
+    must never reach Yahoo, so a first-view download only runs with a fake downloader or a
+    temporary data folder; otherwise it is refused like an unavailable provider."""
+    from src import on_demand
+    original = on_demand.first_download
+
+    def guarded(ticker, session, *, now=None, data_root=None, downloader=None):
+        if downloader is None or data_root is None:
+            raise on_demand.OnDemandError("test", "Downloads are disabled in tests.")
+        return original(ticker, session, now=now, data_root=data_root, downloader=downloader)
+
+    monkeypatch.setattr(on_demand, "first_download", guarded)

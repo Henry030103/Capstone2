@@ -1,0 +1,54 @@
+{
+  "checked_at_utc": "2026-11-22T04:34:50.896696+00:00",
+  "temporary_data_root": "C:\\Users\\HPVICT~1\\AppData\\Local\\Temp\\capstone_cold_yy5l5vfd",
+  "research_data_present": false,
+  "stocks_downloaded": [
+    "monitoring/AAPL",
+    "monitoring/MY.1155"
+  ],
+  "results": {
+    "AAPL": {
+      "header": [
+        "Apple Inc. \u00b7 AAPL"
+      ],
+      "price_in_currency": true,
+      "risk_level": true,
+      "direction": true,
+      "notice_visible": true,
+      "explanation_expander": true,
+      "explanation_works": true
+    },
+    "MY.1155": {
+      "header": [
+        "Malayan Banking Berhad \u00b7 MAYBANK \u00b7 1155"
+      ],
+      "price_in_currency": true,
+      "risk_level": true,
+      "direction": true,
+      "notice_visible": true,
+      "explanation_expander": true,
+      "explanation_works": true
+    }
+  },
+  "seconds": {
+    "first view AAPL": 37.18,
+    "AAPL tab Overview": 0.32,
+    "AAPL tab Intraday": 1.04,
+    "AAPL tab Technical indicators": 9.81,
+    "AAPL tab Signal history": 0.54,
+    "AAPL tab History": 0.46,
+    "AAPL tab Data quality": 0.46,
+    "AAPL tab About": 0.46,
+    "first view MAYBANK": 13.86,
+    "MAYBANK tab Overview": 0.42,
+    "MAYBANK tab Intraday": 0.83,
+    "MAYBANK tab Technical indicators": 9.39,
+    "MAYBANK tab Signal history": 0.37,
+    "MAYBANK tab History": 0.39,
+    "MAYBANK tab Data quality": 0.39,
+    "MAYBANK tab About": 0.36,
+    "watchlist": 0.19
+  },
+  "peak_memory_mb": 299.6,
+  "problems": []
+}

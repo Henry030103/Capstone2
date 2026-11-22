@@ -70,25 +70,101 @@ def source_reference():
     if sha256(checks_path) != manifest["files"]["input_checksums.json"]["sha256"]:
         raise ValueError("The saved training-input checksum record changed.")
     checks = json.loads(checks_path.read_text(encoding="utf-8"))
-    root = (PROJECT_ROOT / "data" / "research_derived").resolve()
+    root = research_root()
     stage3 = (root / metadata["stage3_id"]).resolve()
     if not stage3.is_relative_to(root) or stage3 == root:
         raise ValueError("Invalid Stage 3 source directory.")
     train = stage3 / "partitions" / "train.parquet"
     expected = checks["files"]["partitions/train.parquet"]
-    actual = sha256(train)
-    if actual != expected["sha256"]:
-        raise ValueError("Original training partition checksum mismatch; explanation withheld.")
+    source = {"training_path": str(train)}
+    if train.exists():
+        actual = sha256(train)
+        if actual != expected["sha256"]:
+            raise ValueError("Original training partition checksum mismatch; explanation withheld.")
+    else:
+        # Deployment copies have no research data (Stage 11): use the packaged background sample,
+        # which records the checksum of the training partition it was selected from.
+        package = _verified_package(metadata["stage3_id"], expected)
+        actual = package["training_sha256"]
+        source = {"background_path": str(background_dir() / BACKGROUND_FILE),
+                  "background_sha256": package["background_sha256"]}
     return {
         "method": METHOD_VERSION, "model_revision": revision,
-        "model_version": metadata["model_version"],
-        "training_path": str(train), "training_sha256": actual,
+        "model_version": metadata["model_version"], **source, "training_sha256": actual,
         "training_rows": expected["rows"], "stage3_id": metadata["stage3_id"],
         "research_snapshot": metadata["research_snapshot"],
         "input_checksums_sha256": sha256(checks_path),
         "background_size": BACKGROUND_SIZE, "seed": SEED,
         "software_versions": software_versions(),
     }
+
+
+BACKGROUND_FILE = "background.parquet"
+BACKGROUND_MANIFEST = "background.json"
+
+
+def research_root() -> Path:
+    from config.datasets import DATA_ROOT
+    return (DATA_ROOT / "research_derived").resolve()
+
+
+def background_dir() -> Path:
+    """Packaged SHAP background (Stage 11): lets deployments without research data explain forecasts."""
+    from config.datasets import PROJECT_ROOT
+    return PROJECT_ROOT / "models" / "explanation_background"
+
+
+def _verified_package(stage3_id: str, expected: dict) -> dict:
+    folder = background_dir()
+    try:
+        package = json.loads((folder / BACKGROUND_MANIFEST).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ValueError("Neither the training partition nor the packaged explanation background is "
+                         "available; explanation withheld.") from None
+    if (package.get("stage3_id") != stage3_id or package.get("training_sha256") != expected["sha256"]
+            or package.get("training_rows") != expected["rows"]):
+        raise ValueError("The packaged explanation background was not made from this model's training data.")
+    if package.get("background_size") != BACKGROUND_SIZE or package.get("seed") != SEED:
+        raise ValueError("The packaged explanation background used different sampling settings.")
+    if sha256(folder / BACKGROUND_FILE) != package.get("background_sha256"):
+        raise ValueError("Packaged explanation background checksum mismatch; explanation withheld.")
+    return package
+
+
+def _packaged_background(reference, columns):
+    folder = Path(reference["background_path"]).parent
+    package = json.loads((folder / BACKGROUND_MANIFEST).read_text(encoding="utf-8"))
+    if sha256(reference["background_path"]) != reference["background_sha256"]:
+        raise ValueError("Packaged explanation background changed; reload the page.")
+    frame = pd.read_parquet(reference["background_path"])
+    if list(frame.columns) != list(columns) or len(frame) != len(package["background_row_ids"]):
+        raise ValueError("Packaged explanation background has an unexpected shape.")
+    return frame, list(package["background_row_ids"])
+
+
+def package_background() -> dict:
+    """Write the background sample from the real training partition (run once, then commit)."""
+    from src import prediction
+    reference = source_reference()
+    if "training_path" not in reference:
+        raise ValueError("The original training partition is needed to package the background.")
+    _, metadata, _ = prediction.load_active_model()
+    training = pd.read_parquet(reference["training_path"])
+    background, row_ids = select_background(training, metadata["input_columns"])
+    folder = background_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    background.to_parquet(folder / BACKGROUND_FILE, index=False)
+    pd.testing.assert_frame_equal(pd.read_parquet(folder / BACKGROUND_FILE), background)   # exact round trip
+    package = {
+        "purpose": "SHAP background sample for deployments without research data (Stage 11)",
+        "method": METHOD_VERSION, "stage3_id": reference["stage3_id"],
+        "training_sha256": reference["training_sha256"], "training_rows": reference["training_rows"],
+        "background_size": BACKGROUND_SIZE, "seed": SEED, "columns": list(background.columns),
+        "background_row_ids": row_ids, "background_sha256": sha256(folder / BACKGROUND_FILE),
+    }
+    (folder / BACKGROUND_MANIFEST).write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8",
+                                              newline="\n")
+    return package
 
 
 def select_background(training, columns, size=BACKGROUND_SIZE, seed=SEED):
@@ -141,14 +217,20 @@ def build_context(reference):
     if source_reference() != reference:
         raise ValueError("Explanation sources changed; reload the page.")
     pipeline, metadata, revision = prediction.load_active_model()
-    training = pd.read_parquet(reference["training_path"])
-    if len(training) != reference["training_rows"]:
-        raise ValueError("Unexpected training-partition row count.")
-    background, row_ids = select_background(training, metadata["input_columns"])
+    if "background_path" in reference:
+        background, row_ids = _packaged_background(reference, metadata["input_columns"])
+        sampling = ("packaged copy of the lowest SHA-256(seed:RowId) ranks from original train.parquet "
+                    "(its checksum recorded in the package)")
+    else:
+        training = pd.read_parquet(reference["training_path"])
+        if len(training) != reference["training_rows"]:
+            raise ValueError("Unexpected training-partition row count.")
+        background, row_ids = select_background(training, metadata["input_columns"])
+        sampling = "lowest SHA-256(seed:RowId) ranks from original train.parquet"
     context = linear_context(pipeline, metadata, background)
     provenance = {
         **reference, "actual_background_rows": len(background),
-        "sampling": "lowest SHA-256(seed:RowId) ranks from original train.parquet",
+        "sampling": sampling,
         "background_row_ids": row_ids,
         "background_records": background.to_dict(orient="records"),
         "transformed_feature_names": context["names"],
@@ -233,3 +315,10 @@ def top_features(features, count=6):
         shown.append({"feature": "Other", "name": "Other features", "value": "See full table",
                       "contribution": float(sum(f["contribution"] for f in ordered[count:]))})
     return shown
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] != ["package"]:
+        raise SystemExit("usage: python -m src.explanations package")
+    print(json.dumps({k: v for k, v in package_background().items() if k != "background_row_ids"}, indent=2))

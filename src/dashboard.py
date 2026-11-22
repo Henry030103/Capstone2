@@ -342,6 +342,13 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     except (OSError, ValueError) as error:
         before_revision = "unreadable"
         st.warning(f"The saved monitoring pointer could not be read: {error}")
+    first_view_key = f"_first_view_tried_{ticker}"
+    if (ticker in DASHBOARD_STOCKS and before_revision == "missing" and not refresh_clicked
+            and not st.session_state.get(first_view_key)):
+        # A fresh install or hosted copy has no saved data even for the configured stocks (Stage 11):
+        # download them on first view too, once per visit; Refresh market data remains available.
+        st.session_state[first_view_key] = True
+        _first_view_download(ticker)
     if refresh_clicked:
         with st.spinner(f"Refreshing {row['symbol']}: downloading and validating daily history..."):
             try:

@@ -399,3 +399,31 @@ def test_saved_data_validation_requires_unique_selected_stock_dates():
 def test_retrieval_timestamp_is_explicitly_utc_and_rejects_ambiguity():
     assert dashboard.retrieval_time_utc("2026-01-05T17:00:00-05:00") == "2026-01-05 22:00:00 UTC"
     assert "no timezone" in dashboard.retrieval_time_utc("2026-01-05T17:00:00")
+
+
+def test_configured_stock_without_data_is_downloaded_once_on_first_view(synthetic_backend, monkeypatch):
+    """Stage 11 cold start: a fresh install or hosted copy has no saved data for AAPL either."""
+    from src import on_demand
+    saved = synthetic_backend["frames"].pop("AAPL")
+    calls = []
+
+    def first_download(ticker, session, **kwargs):
+        calls.append(ticker)
+        synthetic_backend["frames"][ticker] = saved
+        return {"status": "updated", "ticker": ticker, "message": "ok"}
+
+    monkeypatch.setattr(on_demand, "first_download", first_download)
+    app = run_app()
+    assert calls == ["AAPL"]
+    assert not any("No saved monitoring dataset" in notice.value for notice in app.warning)
+    assert len(app.get("plotly_chart")) == 1
+    app.run()                                    # later page updates do not download again
+    assert calls == ["AAPL"]
+
+
+def test_failed_first_view_download_of_configured_stock_keeps_the_refresh_offer(synthetic_backend):
+    synthetic_backend["frames"].pop("AAPL")      # the shared test guard refuses the download
+    app = run_app()
+    assert any("Downloads are disabled in tests" in notice.value for notice in app.warning)
+    assert any("No saved monitoring dataset" in notice.value for notice in app.warning)
+    assert any(button.key == "refresh_AAPL" for button in app.button)
