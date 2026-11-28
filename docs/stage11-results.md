@@ -216,3 +216,36 @@ The hosted copy was checked again after the 11.4 and 11.5 pushes:
 | Chatbox | The first question got "Gemini is temporarily unavailable" (Google busy; the panel handled it cleanly). Asked again a minute later, it answered: Maybank RSI-14 67.2 on 27 Nov, matching the Technical indicators chart (67.19), with RSI described as a reference level, not a buy or sell signal |
 
 **Note for the report and the demonstration:** the free Gemini tier is occasionally busy. The app shows a clear message and the rest of the dashboard is unaffected; asking again usually works.
+
+## 11.6 Demonstration, final verification and release candidate (28 November 2026)
+
+### Demonstration script
+
+[Demonstration script](demo-script.md): a 12–15 minute running order in ten sections (risk outlook first, the direction forecast with its honest reliability, the explanation, signal history, any US stock, Malaysia, watchlist, the assistant including a refused advice question, behind the scenes, close). It includes:
+
+- preparation the day before and 30 minutes before (wake the online app, start the laptop copy as a fallback, pre-open Technical indicators);
+- a **fallback for each failure**: online app asleep or broken, no internet (the laptop copy works offline on saved data; skip the two steps that need the network), Gemini busy, a download refused, the laptop failing (screenshots on phone or USB);
+- short answers to likely examiner questions, each pointing to its evidence.
+
+### Readiness check
+
+`python -m src.demo_check [--online]` reads, never changes, and reports OK, WARN or FAIL for: the saved model (checksums), saved prices for the five evaluated stocks and Maybank, a forecast with its explanation, the forecast history, the last daily job, the newest backup, the Gemini key (never shown), whether the online snapshot is behind the laptop, and optionally whether the online app answers. 10 new tests (`tests/test_demo_check.py`) use temporary files only.
+
+First run: 7 OK and 1 WARN; Maybank's saved prices ended on 19 November. Maybank was refreshed with the normal Refresh (6 new sessions, to 27 November), and the re-run was **8 of 8 OK**. With `--online` the hosted app answered (HTTP 303 to sign-in, as expected for a private app).
+
+### Final verification
+
+| Check | Result |
+| --- | --- |
+| Full test suite (laptop) | **707 passed** |
+| Fresh clone from GitHub into an empty folder, new environment, pinned packages | Installed cleanly; **670 passed, 19 skipped** (the skips need real downloaded data or the optional Word/Excel tools); the model loaded with its checksums verified |
+| Online app | Checked page by page earlier the same evening (see "Online re-check" above) |
+| Secrets | No key-like strings in any commit; `data/` and `.streamlit/secrets.toml` not tracked |
+
+### Release
+
+The code is tagged **`v1.0-rc1`** (release candidate). The final **`v1.0`** tag is planned for no later than 3 January 2027, after:
+
+1. the first scheduled daily job runs (Monday 30 November, 7 pm) and is confirmed in `data/logs/daily_job.jsonl`;
+2. user acceptance testing (Stage 10 Part B) and any fixes it leads to;
+3. a last `demo_check --online`, full test run and online check.

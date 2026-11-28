@@ -142,6 +142,10 @@ If the laptop was off at 7 pm, it runs when the laptop is next on. To run it by 
 
 To pause or remove the job: Start menu → **Task Scheduler** → Task Scheduler Library → "Capstone2 daily forecasts" → Disable or Delete.
 
+### Before a demonstration
+
+Run `.venv\Scripts\python.exe -m src.demo_check --online` and follow the [demo script](demo-script.md).
+
 ### Weekly: back up the data
 
 ```powershell
@@ -238,6 +242,7 @@ Other checks:
 
 | Command | Checks |
 | --- | --- |
+| `python -m src.demo_check [--online]` | Readiness before a demonstration: model, saved prices, forecast and explanation, history, daily job, backup, key (never shown), snapshot, and optionally the online app. Reads only |
 | `python -m src.cold_start_check` | Starts the app on an empty temporary data folder and downloads real data, as a host would (needs internet) |
 | `python -m src.verify_stage10_chat` | 36 live questions to the assistant, including 16 trick questions (needs the key) |
 | `python -m src.benchmark` | Page and forecast timings |
