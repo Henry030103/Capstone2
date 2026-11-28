@@ -75,3 +75,6 @@ Desktop.ini
 # Stage 11: committed snapshot of the forecast history, used by hosted copies
 !/deploy/
 !/deploy/history_snapshot.sqlite3
+
+# Browser-automation scratch files
+/.playwright-mcp/

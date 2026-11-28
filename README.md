@@ -2,6 +2,8 @@
 
 **Project title:** An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation
 
+**Guides:** [User guide](docs/user-guide.md) (how to use the dashboard, with screenshots) · [Handover and maintenance guide](docs/handover-guide.md) (setup, routine jobs, online copy, backup, troubleshooting) · [Data use and privacy](docs/data-use-and-privacy.md) · [Stage 11 deployment results](docs/stage11-results.md).
+
 ## Current scope: Stage 10 (testing and evaluation)
 
 Stage 10 Part A (system testing) is complete. It adds:

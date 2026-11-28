@@ -189,3 +189,14 @@ The full statement is [Data use and privacy](data-use-and-privacy.md). It covers
 - **About tab.** A short "Data and privacy" paragraph points to the full statement.
 
 697 automated tests pass.
+
+## 11.5 User guide and handover guide (28 November 2026)
+
+- **[User guide](user-guide.md)** for users, UAT participants and examiners, in plain language with seven screenshots of the real dashboard (taken 28 November, saved in `docs/images/user-guide/`). It covers opening the app, choosing a stock, reading the risk outlook and direction forecast, the explanation, every tab, the watchlist, the assistant (with the Gemini privacy warning), refreshing data, what the dashboard can and cannot tell you, common problems and a glossary.
+- **[Handover and maintenance guide](handover-guide.md)** for whoever maintains the system: how the parts fit together, setup on a new computer, the six rules that protect the research results, routine jobs (daily recording, weekly backup, online snapshot, stock lists, yearly Bursa holiday review), the online copy, the Gemini key and assistant settings, backup and restore, testing, common changes, troubleshooting and known limitations.
+
+**Checks:**
+
+- every relative link in both guides points to an existing file;
+- the commands in the handover guide were run and work: `src.history summary`, `src.backup --help`, `pip_audit --version`;
+- every figure in the screenshots matches the dashboard at the time; the assistant's answer in the screenshot quoted the locked test exactly (Macro F1 0.499, balanced accuracy 0.503, baselines 0.485 and 0.350).
