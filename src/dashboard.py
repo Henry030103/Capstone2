@@ -273,7 +273,14 @@ def _render_about() -> None:
         "Forecasts are close to chance and are decision-support information only: they describe an estimated "
         "direction, not advice, and cannot guarantee market outcomes."
     )
-    st.caption("Stage 9 · All US and Bursa Malaysia stocks, applied-model forecasts, watchlist and assistant · "
+    st.markdown(
+        "**Data and privacy.** Prices come from Yahoo Finance through yfinance, which is intended for personal use, "
+        "so this copy is private and does not redistribute data. The dashboard has no accounts and stores no "
+        "personal information. Questions typed into the assistant are sent to Google's Gemini free tier, which may "
+        "use them to improve its products, so do not type personal information. Full statement: "
+        "docs/data-use-and-privacy.md."
+    )
+    st.caption("Stages 9–11 · All US and Bursa Malaysia stocks, applied-model forecasts, watchlist and assistant · "
                "Yahoo Finance via yfinance")
 
 

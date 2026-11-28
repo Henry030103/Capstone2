@@ -81,6 +81,7 @@ def _bullets(document: Document, items: list[str]) -> None:
 
 def information_and_consent() -> Document:
     d = _document()
+    d.styles["Normal"].font.size = Pt(10.5)        # the information sheet fits on one page
     d.add_heading("Participant information sheet", level=1)
     d.add_paragraph(STUDY_TITLE).runs[0].italic = True
     d.add_paragraph("Researcher: [Your name], [Programme], [University]. Supervisor: [Supervisor's name]. "
@@ -98,7 +99,9 @@ def information_and_consent() -> Document:
           "Fill in a short questionnaire (about 8 minutes). The whole session takes about 30–40 minutes."]),
         ("Do I have to take part?",
          ["No. Taking part is voluntary. You can stop at any time without giving a reason, and you can ask for "
-          "your answers to be removed until the analysis begins."]),
+          "your answers to be removed until the analysis begins.",
+          "No risks beyond normal computer use are expected. You do not need any money, account or personal "
+          "information to take part."]),
         ("What information is collected?",
          ["Your experience with stocks and technical indicators, whether you completed each task, how long it "
           "took, notes on any difficulties, your ratings and your written comments.",
@@ -107,7 +110,10 @@ def information_and_consent() -> Document:
           "I will NOT collect your email address, account details, trading history, investment amounts or "
           "brokerage information.",
           "If you agree below, the questions you type to the dashboard's assistant and its answers are saved "
-          "without your name, so I can check the assistant's answers."]),
+          "without your name, so I can check the assistant's answers.",
+          "The assistant uses Google's Gemini service (free tier). Your questions are sent to Google, which may use "
+          "them to improve its products, and they may be read by Google's reviewers without your account details. "
+          "Please do not type any personal information into the assistant."]),
         ("How will the results be used?",
          ["Only combined results (for example '7 of 8 participants completed this task') appear in my "
           "final-year report. No one can be identified from them.",
@@ -115,9 +121,6 @@ def information_and_consent() -> Document:
         ("Is the dashboard giving financial advice?",
          ["No. It shows decision-support information only. Its forecasts are model estimates that are often "
           "wrong, and nothing in this study is a recommendation to buy or sell anything."]),
-        ("Are there any risks?",
-         ["No risks beyond normal computer use are expected. You do not need any money, account or personal "
-          "information to take part."]),
     ]
     for title, paragraphs in sections:
         d.add_heading(title, level=2)
@@ -135,6 +138,8 @@ def information_and_consent() -> Document:
         "I agree that my anonymous answers may be included in combined results in the researcher's final-year "
         "report.",
         "I understand that the dashboard gives decision-support information only, not financial advice.",
+        "I understand that questions I type to the assistant are sent to Google's Gemini service, and I will not "
+        "type personal information into it.",
         "(Optional) I agree that my questions to the dashboard's assistant and its answers may be saved without "
         "my name.",
     ]

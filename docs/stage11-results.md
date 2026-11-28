@@ -166,3 +166,26 @@ All 82 pinned packages were first checked to have ready-made Linux builds for Py
 | Chatbox | Answered "Explain this stock's current signal" for Maybank, with model `gemini-3.5-flash-lite`. Every figure matched the page; it used the "model score" wording; Bursa evidence quoted exactly |
 
 **To give access**, use Share → Invite and add email addresses. Viewers sign in with that email.
+
+## 11.4 Data use and privacy (28 November 2026)
+
+The full statement is [Data use and privacy](data-use-and-privacy.md). It covers:
+
+- each data source's terms, and how the project complies;
+- what the dashboard stores (no accounts and no personal data);
+- responsible use;
+- UAT data handling.
+
+**Findings from the terms checked:**
+
+- **Yahoo Finance via yfinance** is intended for personal use. That is why the hosted copy is private, and why price data is never committed or offered for download. A public release would need a licensed data provider; this is recorded as a limitation for the report.
+- **The Gemini free tier** may use submitted questions to improve Google's products, and human reviewers may read them. The assistant sends only the dashboard's own facts and the user's question. The chat panel already warned "do not type personal information".
+
+**Changes:**
+
+- **UAT information sheet.** A new paragraph explains that assistant questions go to Google's Gemini free tier and must not contain personal information.
+- **Consent form.** A new tick box covers the same point.
+- **Layout.** The information sheet's text is 10.5 pt, and the risks sentence moved into "Do I have to take part?", so the form still fits on two pages.
+- **About tab.** A short "Data and privacy" paragraph points to the full statement.
+
+697 automated tests pass.
