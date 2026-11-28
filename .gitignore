@@ -71,3 +71,7 @@ Desktop.ini
 # Committed reference data (official US stock directory snapshot)
 !/reference/
 !/reference/*.csv
+
+# Stage 11: committed snapshot of the forecast history, used by hosted copies
+!/deploy/
+!/deploy/history_snapshot.sqlite3

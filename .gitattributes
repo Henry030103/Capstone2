@@ -13,3 +13,6 @@ models/** -text
 *.xlsx binary
 *.pdf binary
 *.png binary
+
+# Windows command scripts need Windows line endings
+*.cmd text eol=crlf

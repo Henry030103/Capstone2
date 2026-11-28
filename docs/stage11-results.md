@@ -81,3 +81,63 @@ The first time the Technical indicators tab is opened for a stock, it takes abou
 The cause is the frozen Stage 3 feature calculation, which takes 6.5 s over Apple's 2,736 sessions. Stage 3's fingerprint rules forbid changing that code. A faster, separately tested copy could be added later if user testing shows the wait is a problem.
 
 The Technical indicators tab is not used in the UAT tasks.
+
+## 11.3 Forecast history, daily recording and backup (28 November 2026)
+
+### Daily recording on the laptop
+
+`python -m src.daily_job` (wrapper `scripts\daily_job.cmd`) runs three steps for the five evaluated stocks:
+
+1. It refreshes their daily data (the normal Refresh, with its cooldown).
+2. It scores earlier forecasts whose target session has completed.
+3. It records the next-session forecasts.
+
+The history saves a forecast only if its target session has **not** opened yet, so a late run cannot add a forecast after the fact. Each run adds one line to `data/logs/daily_job.jsonl`.
+
+**Scheduled task.** It is registered as **"Capstone2 daily forecasts"** in Windows Task Scheduler:
+
+- weekdays at **7:00 pm Malaysia time**, which is after the US close (4–5 am) and before the next US open (9:30–10:30 pm);
+- if the laptop was off at 7 pm, it runs as soon as the laptop is back on;
+- it is allowed on battery.
+
+The first scheduled run is Monday 30 November 2026.
+
+**First run by hand (Saturday 28 November):**
+
+- forecasts for Monday 30 November were recorded for MSFT, AMZN, GOOGL and NVDA (AAPL's had already been saved when its page was viewed);
+- the live record now holds **14 forecasts: 9 scored (4 correct) and 5 pending**.
+
+To pause or remove the schedule, open Task Scheduler and find "Capstone2 daily forecasts".
+
+### Forecast history online
+
+The online copy starts with no saved data. On first start it copies `deploy/history_snapshot.sqlite3`, a snapshot of the laptop's history, so Signal history is not empty. The rules:
+
+- **An existing history database is never replaced.** The laptop's own database, and any test database, are never touched by the snapshot.
+- **Refreshing the online history:**
+  1. run `python -m src.history snapshot` on the laptop;
+  2. commit and push;
+  3. in Streamlit, choose **Manage app → Reboot app**.
+- **The current snapshot (28 November)** holds 1,109 forecasts: 1,095 retrospective and 14 recorded.
+- **The laptop is the authoritative record.** Forecasts recorded online are lost when the hosted app restarts, because Community Cloud does not keep files.
+
+### Backup and restore
+
+`python -m src.backup` covers the `data/` folder, which is never on GitHub:
+
+| Command | What it does |
+| --- | --- |
+| `create [--to FOLDER]` | Zips `data/` (default folder `Documents\Capstone2 backups`) with a manifest of every file's SHA-256, then re-reads the zip and checks every file. Secrets are never included. |
+| `verify <zip>` | Checks a backup against its manifest. |
+| `restore <zip> [--replace]` | Checks the backup first. It restores only into an empty or missing `data/` folder. With `--replace`, the current folder is renamed `data.before-restore-<time>` (kept, never deleted). Every restored file is checked again. |
+
+**First real backup (28 November):** `capstone2-data-20261128-103247.zip`, 740 files, 50.5 MB, checked successfully.
+
+**Tests** (`tests/test_backup_and_daily_job.py`, temporary folders only):
+
+- restored files are byte-identical to the originals, and lock files are skipped;
+- existing data is never overwritten without `--replace`, and with it the old data is kept aside;
+- damaged and foreign zips are refused, and an empty folder is reported as having nothing to back up;
+- the daily job keeps going when one stock fails, and reports it;
+- the snapshot starts a new database but never replaces an existing one;
+- the snapshot command copies the history.

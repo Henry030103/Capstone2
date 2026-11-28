@@ -31,7 +31,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from config.datasets import DATA_ROOT
+from config.datasets import DATA_ROOT, PROJECT_ROOT
 from config.stocks import RESEARCH_STOCKS
 from src import market_calendar
 
@@ -39,6 +39,9 @@ from src import market_calendar
 HISTORY_SCHEMA_VERSION = 1
 DATABASE_ENV = "CAPSTONE_HISTORY_DB"
 DEFAULT_DATABASE = DATA_ROOT / "history" / "predictions.sqlite3"
+# Stage 11: a hosted copy starts with no saved data. On its first start it copies this committed
+# snapshot of the laptop's history (python -m src.history snapshot). An existing database is never replaced.
+SNAPSHOT_PATH = PROJECT_ROOT / "deploy" / "history_snapshot.sqlite3"
 BUSY_TIMEOUT_SECONDS = 10
 RECORDED, RETROSPECTIVE = "recorded", "retrospective"
 KINDS = (RECORDED, RETROSPECTIVE)
@@ -106,10 +109,22 @@ def database_path(path: Path | str | None = None) -> Path:
     return Path(override) if override else DEFAULT_DATABASE
 
 
+def _seed_from_snapshot(target: Path) -> None:
+    """Default database only: start a new (hosted) copy from the committed history snapshot."""
+    if target.exists() or not SNAPSHOT_PATH.exists():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(f"file:{SNAPSHOT_PATH.as_posix()}?mode=ro", uri=True)) as source, \
+            closing(sqlite3.connect(target)) as destination:
+        source.backup(destination)
+
+
 def connect(path: Path | str | None = None) -> sqlite3.Connection:
     """Open (creating if needed) the history database and check its schema version."""
     target = database_path(path)
     try:
+        if path is None and not os.environ.get(DATABASE_ENV):
+            _seed_from_snapshot(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(target, timeout=BUSY_TIMEOUT_SECONDS)
     except (OSError, sqlite3.Error) as error:
@@ -504,13 +519,26 @@ def command_backfill(tickers: list[str], path=None) -> dict:
     return report
 
 
+def command_snapshot(path=None, target: Path | None = None) -> dict:
+    """Copy the history into deploy/ so the next deployment starts from it (then commit and push)."""
+    target = Path(target or SNAPSHOT_PATH)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(".tmp")
+    with closing(connect(path)) as source, closing(sqlite3.connect(temporary)) as destination:
+        source.backup(destination)
+    temporary.replace(target)
+    rows = load_history(path=target)
+    return {"snapshot": str(target), "forecasts": len(rows),
+            "recorded": int((rows["kind"] == RECORDED).sum()) if len(rows) else 0}
+
+
 def command_summary(path=None) -> dict:
     return {kind: summarize(load_history(kind=kind, path=path)) for kind in KINDS}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Stage 7 prediction history commands.")
-    parser.add_argument("command", choices=["record", "resolve", "backfill", "summary"])
+    parser.add_argument("command", choices=["record", "resolve", "backfill", "summary", "snapshot"])
     parser.add_argument("--ticker", action="append", help="Limit to one evaluated stock (repeatable).")
     arguments = parser.parse_args(argv)
     tickers = [t.upper() for t in arguments.ticker] if arguments.ticker else list(RESEARCH_STOCKS)
@@ -518,7 +546,8 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         parser.error(f"History supports only {', '.join(RESEARCH_STOCKS)}; not {', '.join(unknown)}.")
     commands = {"record": lambda: command_record(tickers), "resolve": lambda: command_resolve(tickers),
-                "backfill": lambda: command_backfill(tickers), "summary": command_summary}
+                "backfill": lambda: command_backfill(tickers), "summary": command_summary,
+                "snapshot": command_snapshot}
     report = commands[arguments.command]()
     print(json.dumps({"database": str(database_path()), arguments.command: report}, indent=2, default=str))
     failed = any(isinstance(v, dict) and v.get("status") == "failed" for v in report.values())
