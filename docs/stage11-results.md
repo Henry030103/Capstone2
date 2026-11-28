@@ -200,3 +200,19 @@ The full statement is [Data use and privacy](data-use-and-privacy.md). It covers
 - every relative link in both guides points to an existing file;
 - the commands in the handover guide were run and work: `src.history summary`, `src.backup --help`, `pip_audit --version`;
 - every figure in the screenshots matches the dashboard at the time; the assistant's answer in the screenshot quoted the locked test exactly (Macro F1 0.499, balanced accuracy 0.503, baselines 0.485 and 0.350).
+
+### Online re-check after 11.4 and 11.5 (28 November 2026, evening)
+
+The hosted copy was checked again after the 11.4 and 11.5 pushes:
+
+| Check | Result |
+| --- | --- |
+| Apple | Up to date (27 Nov), $358.54, risk Medium (1.8%), direction Bearish (Low), the notice visible; identical to the laptop |
+| "Why this prediction?" | Same explanation as the laptop: base value and contributions reconstruct P(Bullish) 47.34% |
+| All seven tabs | Render with no error boxes |
+| About tab | Shows the new "Data and privacy" paragraph (11.4 change is live) |
+| Signal history | 4 recorded AAPL forecasts, 1 pending, 2 of 3 correct; the same as the laptop |
+| Maybank | Up to date (27 Nov), RM10.34, risk Low with Bursa evidence, direction Bearish (about 53 of 100) |
+| Chatbox | The first question got "Gemini is temporarily unavailable" (Google busy; the panel handled it cleanly). Asked again a minute later, it answered: Maybank RSI-14 67.2 on 27 Nov, matching the Technical indicators chart (67.19), with RSI described as a reference level, not a buy or sell signal |
+
+**Note for the report and the demonstration:** the free Gemini tier is occasionally busy. The app shows a clear message and the rest of the dashboard is unaffected; asking again usually works.
