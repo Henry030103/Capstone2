@@ -141,3 +141,28 @@ The online copy starts with no saved data. On first start it copies `deploy/hist
 - the daily job keeps going when one stock fails, and reports it;
 - the snapshot starts a new database but never replaces an existing one;
 - the snapshot command copies the history.
+
+## 11.2 Online (28 November 2026)
+
+**Deployed** to Streamlit Community Cloud at `https://capstone2-stockmarketdesk.streamlit.app`:
+
+- from the private GitHub repository, branch `main`, file `app.py`, with Python 3.13;
+- the Gemini key is held only in the host's Secrets settings;
+- a new key was created and the old, exposed key deleted.
+
+All 82 pinned packages were first checked to have ready-made Linux builds for Python 3.13.
+
+**Access: private.** "Make this app public" is off, so only invited, signed-in viewers can open it. Opening the link without signing in showed Streamlit's sign-in page, as intended.
+
+**Online check, signed in through the browser pane:**
+
+| Check | Result |
+| --- | --- |
+| First view of Apple | Downloaded automatically (11.1 fix). $358.54, session 27 Nov; risk Medium (1.8%, Moderate); direction Bearish for 30 Nov (Low); the notice is visible |
+| "Why this prediction?" | Works from the packaged background: strongest Bullish push is price range, strongest Bearish push is MACD; base value and contributions reconstruct P(Bullish) 47.34% |
+| All seven tabs | Overview, Intraday, Technical indicators, Signal history, History, Data quality and About all render; no error boxes |
+| Signal history | Seeded from the snapshot: AAPL 4 recorded forecasts (3 scored, 1 pending), the same as the laptop |
+| Malaysia → Maybank | Downloaded on first view; RM10.34; risk Low (1.0%) with Bursa evidence "67 of 100 on 96 of the 100 largest Bursa stocks"; direction Bearish (Low, about 53 of 100) |
+| Chatbox | Answered "Explain this stock's current signal" for Maybank, with model `gemini-3.5-flash-lite`. Every figure matched the page; it used the "model score" wording; Bursa evidence quoted exactly |
+
+**To give access**, use Share → Invite and add email addresses. Viewers sign in with that email.
