@@ -30,6 +30,8 @@ def get_watchlist() -> list[str]:
 
 def set_watchlist(items: list[str]) -> None:
     st.query_params[WATCH_PARAM] = ",".join(dict.fromkeys(items))[:2000]
+    from src import dashboard_account          # saves to the signed-in user's account when accounts are on
+    dashboard_account.sync_watchlist(list(dict.fromkeys(items)))
 
 
 def _add(ticker: str) -> None:

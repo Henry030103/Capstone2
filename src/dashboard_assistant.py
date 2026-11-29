@@ -200,6 +200,14 @@ def _state() -> dict:
     return st.session_state[STATE_KEY]
 
 
+def _sign_in_hint() -> str:
+    try:
+        from src import dashboard_account
+        return " (sign in for more)" if dashboard_account.is_guest() else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _limits() -> assistant.SessionLimits:
     if "assistant_limits" not in st.session_state:
         st.session_state["assistant_limits"] = assistant.SessionLimits()
@@ -387,7 +395,8 @@ def render_assistant_widget(ticker: str, frame: pd.DataFrame, metadata: dict, re
                     conversation["messages"].extend([user_message, reply])
                 _show(reply)
         st.html(
-            f'<p class="ma-footer">{_limits().count} of {settings.session_question_limit} questions used · '
+            f'<p class="ma-footer">{_limits().count} of {settings.session_question_limit} questions used'
+            f'{_sign_in_hint()} · '
             'Answers use only the dashboard\'s saved data · Decision-support only, not financial advice · '
             'Gemini free tier: do not type personal information.</p>'
         )

@@ -14,6 +14,7 @@ import streamlit as st
 
 from src import company_financials as cf
 from src import company_profile
+from src.dashboard_account import require_member
 from src.dashboard_theme import PALETTE
 
 REVENUE_COLOUR = "#565b64"
@@ -119,6 +120,8 @@ def waterfall_figure(steps: list[dict], currency: str) -> go.Figure:
 
 
 def render_financials(ticker: str) -> None:
+    if not require_member("Financial charts"):
+        return
     data = cf.financials(ticker)
     available = [basis for basis in ("annual", "quarterly") if data.get(basis)]
     st.subheader("Financials", anchor=False)

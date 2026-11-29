@@ -43,6 +43,20 @@ def isolated_assistant(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def accounts_off_unless_a_test_turns_them_on(monkeypatch):
+    """Optional accounts must never read a developer's real secrets.toml or reach Supabase in tests."""
+    from src import accounts
+    monkeypatch.setattr(accounts, "_secret", lambda name: os.environ.get(name) or None)
+    for name in ("AUTH_ENABLED", "SUPABASE_URL", "SUPABASE_ANON_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test tried to reach the real account service")
+    monkeypatch.setattr(accounts, "_http", refuse)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def tidy_up_never_touches_real_data(monkeypatch):
     """Stage 10 (D-09): the on-demand tidy-up deletes files, so a test must always give it a
     temporary data folder. Calling it on the real data folder fails the test instead."""

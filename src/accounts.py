@@ -1,0 +1,298 @@
+"""Optional user accounts (sign up, sign in, saved watchlist and preferences) through Supabase.
+
+OFF by default. It switches on only when AUTH_ENABLED is true AND SUPABASE_URL and
+SUPABASE_ANON_KEY are set (environment variable or .streamlit/secrets.toml). With it off the
+dashboard behaves exactly as before: no login box, nothing stored about users.
+
+Security notes
+* Passwords go only to Supabase over HTTPS. This app never stores, logs or returns them.
+* Supabase keeps a salted hash of the password; the app only ever holds a short-lived access
+  token and a refresh token in the visitor's own Streamlit session (never in the page address).
+* Saved data lives in one table, ``user_settings``, protected by row-level security so each
+  signed-in user can read and write only their own row (see docs/supabase-setup.sql).
+* Server replies are treated as untrusted: the watchlist and preferences are re-validated.
+* The anon key is a public client key by design; the service-role key is never used here.
+
+Everything that talks to the network goes through ``_http`` so tests can replace it.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import time
+from dataclasses import dataclass
+
+TIMEOUT_SECONDS = 10
+MIN_PASSWORD, MAX_PASSWORD = 8, 72
+MAX_EMAIL = 254
+MAX_WATCHLIST = 30
+GUEST_SESSION_LIMIT = 5              # assistant questions per visit before signing in (members: normal limit)
+REFRESH_MARGIN_SECONDS = 60
+SETTINGS_TABLE = "user_settings"
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+TICKER_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
+PERIODS = ("1M", "3M", "6M", "YTD", "1Y", "All")
+VIEWS = ("Line", "Candlestick")
+MARKET_CODES = ("US", "MY")
+
+
+class AccountError(Exception):
+    """A problem to show the user. ``message`` is always safe to display (no secrets)."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+# --------------------------------------------------------------------------- configuration
+
+def _secret(name: str):
+    value = os.environ.get(name)
+    if value not in (None, ""):
+        return value
+    try:
+        import streamlit as st
+        return st.secrets.get(name)
+    except Exception:  # noqa: BLE001 - no secrets file just means "not configured"
+        return None
+
+
+def _boolean(value) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def config() -> tuple[str, str] | None:
+    """(project URL, anon key) when accounts are fully configured, else None."""
+    if not _boolean(_secret("AUTH_ENABLED")):
+        return None
+    url = str(_secret("SUPABASE_URL") or "").strip().rstrip("/")
+    key = str(_secret("SUPABASE_ANON_KEY") or "").strip()
+    if not url.startswith("https://") or not key or key.startswith("paste-"):
+        return None
+    return url, key
+
+
+def is_enabled() -> bool:
+    return config() is not None
+
+
+# --------------------------------------------------------------------------- validation
+
+def validate_email(email: str) -> str:
+    cleaned = str(email or "").strip().lower()
+    if not cleaned or len(cleaned) > MAX_EMAIL or not EMAIL_PATTERN.match(cleaned):
+        raise AccountError("bad_email", "Enter a valid email address.")
+    return cleaned
+
+
+def validate_password(password: str) -> str:
+    text = str(password or "")
+    if len(text) < MIN_PASSWORD:
+        raise AccountError("bad_password", f"Use a password of at least {MIN_PASSWORD} characters.")
+    if len(text) > MAX_PASSWORD:
+        raise AccountError("bad_password", f"Use a password of at most {MAX_PASSWORD} characters.")
+    return text
+
+
+def clean_watchlist(value) -> list[str]:
+    """Only well-formed, unique ticker strings, at most MAX_WATCHLIST."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    result = []
+    for item in value:
+        ticker = str(item).strip().upper()
+        if TICKER_PATTERN.match(ticker) and ticker not in result:
+            result.append(ticker)
+    return result[:MAX_WATCHLIST]
+
+
+def clean_preferences(value) -> dict:
+    """Keep only the known preference keys with known-good values."""
+    if not isinstance(value, dict):
+        return {}
+    result = {}
+    if value.get("market") in MARKET_CODES:
+        result["market"] = value["market"]
+    stock = str(value.get("stock") or "").strip().upper()
+    if TICKER_PATTERN.match(stock):
+        result["stock"] = stock
+    if value.get("period") in PERIODS:
+        result["period"] = value["period"]
+    if value.get("view") in VIEWS:
+        result["view"] = value["view"]
+    return result
+
+
+# --------------------------------------------------------------------------- network
+
+def _requests_http(method: str, url: str, headers: dict, json=None, params=None):
+    import requests
+
+    reply = requests.request(method, url, headers=headers, json=json, params=params, timeout=TIMEOUT_SECONDS)
+    try:
+        body = reply.json() if reply.content else None
+    except ValueError:
+        body = None
+    return reply.status_code, body
+
+
+_http = _requests_http          # tests replace this
+
+
+FRIENDLY = {
+    "invalid_credentials": "The email or password is not correct.",
+    "email_not_confirmed": "Please confirm your email address first (check your inbox), then sign in.",
+    "weak_password": "That password is too weak. Try a longer one with letters and numbers.",
+    "over_request_rate_limit": "Too many attempts. Please wait a few minutes and try again.",
+    "over_email_send_rate_limit": "Too many emails were requested. Please wait a few minutes and try again.",
+    "signup_disabled": "New sign-ups are switched off for this app.",
+    "user_banned": "This account cannot be used.",
+}
+
+
+def _error_from(status: int, body) -> AccountError:
+    detail = body if isinstance(body, dict) else {}
+    code = str(detail.get("error_code") or detail.get("code") or "")
+    text = str(detail.get("msg") or detail.get("message") or detail.get("error_description") or "").lower()
+    if code in FRIENDLY:
+        return AccountError(code, FRIENDLY[code])
+    if "invalid login" in text or "invalid_grant" in text:
+        return AccountError("invalid_credentials", FRIENDLY["invalid_credentials"])
+    if "not confirmed" in text:
+        return AccountError("email_not_confirmed", FRIENDLY["email_not_confirmed"])
+    if status == 429:
+        return AccountError("over_request_rate_limit", FRIENDLY["over_request_rate_limit"])
+    if status in (401, 403):
+        return AccountError("unauthorised", "Your sign-in has expired. Please sign in again.")
+    return AccountError("service_error", f"The account service could not complete that request (code {status}).")
+
+
+def _call(method: str, path: str, *, token: str | None = None, json=None, params=None, extra_headers=None):
+    settings = config()
+    if settings is None:
+        raise AccountError("disabled", "Accounts are not switched on for this app.")
+    url, anon_key = settings
+    headers = {"apikey": anon_key, "Authorization": f"Bearer {token or anon_key}",
+               "Content-Type": "application/json", **(extra_headers or {})}
+    try:
+        status, body = _http(method, f"{url}{path}", headers, json, params)
+    except Exception as error:  # noqa: BLE001 - network failure of any kind
+        raise AccountError("unreachable", "The account service did not answer. Please try again in a moment.") from error
+    if status >= 400:
+        raise _error_from(status, body)
+    return body
+
+
+# --------------------------------------------------------------------------- sessions
+
+@dataclass(frozen=True)
+class Session:
+    access_token: str
+    refresh_token: str
+    expires_at: float
+    user_id: str
+    email: str
+
+    def to_dict(self) -> dict:
+        return {"access_token": self.access_token, "refresh_token": self.refresh_token,
+                "expires_at": self.expires_at, "user_id": self.user_id, "email": self.email}
+
+    @staticmethod
+    def from_dict(data: dict) -> "Session":
+        return Session(str(data["access_token"]), str(data["refresh_token"]), float(data["expires_at"]),
+                       str(data["user_id"]), str(data["email"]))
+
+
+def _session_from(body, fallback_email: str = "") -> Session:
+    if not isinstance(body, dict) or not body.get("access_token"):
+        raise AccountError("service_error", "The account service sent an unexpected reply.")
+    user = body.get("user") if isinstance(body.get("user"), dict) else {}
+    expires_at = body.get("expires_at")
+    if not isinstance(expires_at, (int, float)):
+        expires_at = time.time() + float(body.get("expires_in") or 3600)
+    user_id = str(user.get("id") or "")
+    if not user_id:
+        raise AccountError("service_error", "The account service sent an unexpected reply.")
+    return Session(str(body["access_token"]), str(body.get("refresh_token") or ""), float(expires_at),
+                   user_id, str(user.get("email") or fallback_email))
+
+
+def sign_up(email: str, password: str) -> dict:
+    """Create an account. Returns {'status': 'confirm_email'} or {'status': 'signed_in', 'session': Session}."""
+    email, password = validate_email(email), validate_password(password)
+    body = _call("POST", "/auth/v1/signup", json={"email": email, "password": password})
+    if isinstance(body, dict) and body.get("access_token"):
+        return {"status": "signed_in", "session": _session_from(body, email)}
+    return {"status": "confirm_email"}
+
+
+def sign_in(email: str, password: str) -> Session:
+    email = validate_email(email)
+    if not str(password or ""):
+        raise AccountError("bad_password", "Enter your password.")
+    body = _call("POST", "/auth/v1/token", params={"grant_type": "password"},
+                 json={"email": email, "password": str(password)})
+    return _session_from(body, email)
+
+
+def refresh(session: Session) -> Session:
+    body = _call("POST", "/auth/v1/token", params={"grant_type": "refresh_token"},
+                 json={"refresh_token": session.refresh_token})
+    return _session_from(body, session.email)
+
+
+def fresh(session: Session, now: float | None = None) -> Session:
+    """The same session, or a refreshed one when it is about to expire."""
+    if (time.time() if now is None else now) < session.expires_at - REFRESH_MARGIN_SECONDS:
+        return session
+    return refresh(session)
+
+
+def sign_out(session: Session) -> None:
+    """Best effort: the local session is dropped by the caller whatever happens here."""
+    try:
+        _call("POST", "/auth/v1/logout", token=session.access_token)
+    except AccountError:
+        pass
+
+
+def reset_password(email: str) -> None:
+    """Ask Supabase to email a reset link. Always looks the same whether or not the address exists."""
+    email = validate_email(email)
+    try:
+        _call("POST", "/auth/v1/recover", json={"email": email})
+    except AccountError as error:
+        if error.code in {"over_request_rate_limit", "over_email_send_rate_limit", "unreachable", "disabled"}:
+            raise
+
+
+# --------------------------------------------------------------------------- saved settings
+
+def load_settings(session: Session) -> dict:
+    """{'watchlist': [...], 'preferences': {...}} for the signed-in user (empty when nothing saved)."""
+    body = _call("GET", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token,
+                 params={"user_id": f"eq.{session.user_id}", "select": "watchlist,preferences"})
+    row = body[0] if isinstance(body, list) and body and isinstance(body[0], dict) else {}
+    return {"watchlist": clean_watchlist(row.get("watchlist")), "preferences": clean_preferences(row.get("preferences"))}
+
+
+def save_settings(session: Session, *, watchlist: list[str] | None = None, preferences: dict | None = None) -> None:
+    """Upsert only the parts given. Row-level security limits this to the user's own row."""
+    payload: dict = {"user_id": session.user_id}
+    if watchlist is not None:
+        payload["watchlist"] = clean_watchlist(watchlist)
+    if preferences is not None:
+        payload["preferences"] = clean_preferences(preferences)
+    if len(payload) == 1:
+        return
+    _call("POST", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token, json=payload,
+          params={"on_conflict": "user_id"},
+          extra_headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+
+
+def delete_settings(session: Session) -> None:
+    _call("DELETE", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token,
+          params={"user_id": f"eq.{session.user_id}"})

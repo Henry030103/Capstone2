@@ -1,0 +1,65 @@
+# Login and user accounts: setup guide
+
+Optional feature, **off by default**. With it off, the dashboard behaves exactly as before: no login box and nothing stored about visitors. Turn it on only after the privacy and ethics checks in section 5.
+
+## 1. What it gives users
+
+| | Guest (not signed in) | Signed in |
+| --- | --- | --- |
+| Prices, chart, period tiles, key facts, gauges, company info, key stats | yes | yes |
+| Forecasts, risk outlook, explanations, technical indicators, history | yes | yes |
+| **Financial charts** (performance, revenue to profit) | no | yes |
+| **Signal history** tab | no | yes |
+| **Watchlist** | kept in the page address only | **saved to the account**, restored on any device |
+| **Default view** (market, stock, chart period, chart view) | no | saved, applied at sign in |
+| **AI assistant questions per visit** | 5 | 20 |
+
+Sign-in itself is handled by Supabase Auth (email and password). The app never sees or stores a password beyond sending it to Supabase over HTTPS.
+
+## 2. One-time Supabase setup (you do this; about 10 minutes)
+
+1. Go to https://supabase.com and create a free account and a new project (choose a region near you, for example Singapore). Write the database password somewhere safe. The app never needs it.
+2. In the project: **SQL Editor -> New query**, paste the whole of `docs/supabase-setup.sql`, and **Run**. It creates the `user_settings` table with row-level security (each user can only reach their own row).
+3. **Authentication -> Providers -> Email**: keep *Confirm email* **on**. Under **Authentication -> Sign In / Providers** set the minimum password length to **8**.
+4. **Authentication -> URL Configuration**: set *Site URL* to `https://capstone2-stockmarketdesk.streamlit.app` (so confirmation and reset links come back to the app). Add `http://localhost:8501` under *Redirect URLs* for local testing.
+5. **Project Settings -> API**: copy the **Project URL** and the **anon public** key. (Never use the `service_role` key anywhere in this project.)
+
+**Email limits.** Supabase's built-in email sender is meant for testing and allows only a few confirmation emails per hour. For about eight UAT participants either use your own SMTP service (Authentication -> SMTP Settings), spread sign-ups out, or create the participants' accounts yourself in the dashboard (Authentication -> Users -> Add user, tick *Auto Confirm User*). Check Supabase's current limits before relying on this.
+
+## 3. Switch it on
+
+Add these three lines to **`.streamlit/secrets.toml`** (this file is ignored by Git, so it stays on your laptop):
+
+```toml
+AUTH_ENABLED = "true"
+SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co"
+SUPABASE_ANON_KEY = "your-anon-public-key"
+```
+
+For the online copy, paste the same three lines into **Streamlit Community Cloud -> your app -> Settings -> Secrets**, then reboot the app.
+
+Do not paste these values into chat, commits or documents. To switch accounts off again, set `AUTH_ENABLED = "false"` (or delete the line). Nothing else changes.
+
+## 4. Check it works
+
+1. Open the app. The sidebar shows **Account** with *Sign in or create an account*.
+2. *Create account* with your own email, tick the privacy box, then confirm the email you receive.
+3. *Sign in*. You should see "Signed in as ...", the **Financials** section and the **Signal history** tab unlocked.
+4. Add or remove a stock in the watchlist, sign out, sign in again (or use another browser): the watchlist comes back.
+5. In Supabase **Table Editor -> user_settings** you should see one row for your user.
+
+Things to know:
+- Refreshing the browser tab signs the user out (the sign-in token lives only in the tab's memory, never in the address or a cookie). Signing in again restores the saved watchlist and defaults.
+- A user can remove their saved settings from the sidebar (*Delete my saved settings*). Deleting the sign-in account itself is done by you in Supabase (**Authentication -> Users**).
+
+## 5. Before real people use it
+
+- **Privacy and ethics.** Accounts store email addresses, which the project did not hold before. Ask your supervisor whether this needs an update to your ethics approval, and update the UAT consent form if participants will create accounts. The statement in `docs/data-use-and-privacy.md` already describes what is stored.
+- **Supabase terms and data location.** The free plan keeps data in the region you chose. Mention Supabase as a processor in the report.
+- **Keep it private.** The online app stays invite-only because of the Yahoo terms. Login does not replace that.
+
+## 6. Technical notes
+
+- Code: `src/accounts.py` (Supabase client), `src/dashboard_account.py` (sidebar and member-only helpers).
+- Tests: `tests/test_accounts.py` and `tests/test_dashboard_account.py` use an in-memory fake of Supabase (`tests/fake_supabase.py`); they never touch the network or create real accounts. Row-level security is also checked there, but only the real database proves the SQL: always do the check in section 4.
+- Only the public *anon* key is used. All data access happens with the signed-in user's own token, so row-level security is what protects each user's row.

@@ -84,6 +84,10 @@ _STYLES_TEMPLATE = """
 .md-dot {width:7px;height:7px;border-radius:50%;background:#c3c6cc;}
 .md-dot.on {background:@text@;}
 .md-facts-asof {margin:0;font-size:.8rem;color:@muted@;}
+.md-locked {margin:.6rem 0;padding:1.3rem 1.4rem;border-radius:12px;background:@panel@;}
+.md-locked-title {margin:0 0 .3rem;font-size:1rem;font-weight:700;color:@text@;}
+.md-locked-text {margin:0;font-size:.92rem;color:@muted@;line-height:1.5;}
+.md-account-line {margin:.2rem 0 .6rem;font-size:.9rem;color:@text@;overflow-wrap:anywhere;}
 .st-key-financial-charts [data-testid="stColumn"] {min-width:340px;}
 .st-key-key-facts-nav [data-testid="stHorizontalBlock"] {flex-direction:row;flex-wrap:nowrap;gap:.5rem;}
 .st-key-key-facts-nav [data-testid="stColumn"] {flex:0 0 3.2rem;width:3.2rem;min-width:3.2rem;}

@@ -15,6 +15,7 @@ import streamlit as st
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
 from src import collection, company_profile, market_calendar, markets, on_demand, storage, universe
+from src.dashboard_account import render_account_panel, require_member
 from src.dashboard_company import render_company_overview
 from src.dashboard_facts import render_key_facts
 from src.dashboard_financials import render_financials
@@ -201,10 +202,13 @@ def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
     city = markets.market_for(ticker).city
     period_column, view_column = st.columns([5, 2], gap="medium", wrap=True)
     with period_column:
-        preset = st.radio("Chart period", PERIODS, index=PERIODS.index("1Y"), horizontal=True,
-                          key=f"period_{ticker}")
+        saved_period = st.session_state.get("_pref_period")
+        preset = st.radio("Chart period", PERIODS, index=PERIODS.index(saved_period if saved_period in PERIODS else "1Y"),
+                          horizontal=True, key=f"period_{ticker}")
     with view_column:
-        view = st.radio("Chart view", ("Line", "Candlestick"), horizontal=True, key=f"chart_view_{ticker}")
+        saved_view = st.session_state.get("_pref_view")
+        view = st.radio("Chart view", ("Line", "Candlestick"), index=1 if saved_view == "Candlestick" else 0,
+                        horizontal=True, key=f"chart_view_{ticker}")
     first, last = default_date_range(frame, full_history=True)
     memory_key = f"last_valid_range_{ticker}"
     if preset == "Custom":
@@ -484,7 +488,8 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
             render_indicators(frame, selected, ticker, revision)
     if signal_history.open:
         with signal_history:
-            render_signal_history(ticker, frame, revision)
+            if require_member("Signal history"):
+                render_signal_history(ticker, frame, revision)
     with history:
         _render_history(selected, selection_message, market)
     with details:
@@ -593,6 +598,7 @@ def main() -> None:
         on_demand.cleanup_if_due()
     with st.sidebar:
         brand()
+        render_account_panel()
         view = st.segmented_control("View", ["Stock", "Watchlist"], key="main_view", default="Stock",
                                     help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks.")
         ticker = _stock_selector()

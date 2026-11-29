@@ -163,6 +163,17 @@ def _boolean(value) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _limit_for_visitor(limit: int) -> int:
+    """Guests get fewer questions when optional accounts are on; signed-in members keep the full limit."""
+    try:
+        from src import accounts, dashboard_account
+        if dashboard_account.is_guest():
+            return min(limit, accounts.GUEST_SESSION_LIMIT)
+    except Exception:  # noqa: BLE001 - accounts are optional; any problem means the normal limit
+        pass
+    return limit
+
+
 def load_settings() -> Settings:
     """Read settings from environment variables or ``.streamlit/secrets.toml``; never log the key."""
     def number(name: str, default, cast):
@@ -185,7 +196,7 @@ def load_settings() -> Settings:
         max_question_chars=DEFAULTS["max_question_chars"],
         max_output_tokens=DEFAULTS["max_output_tokens"],
         history_turns=DEFAULTS["history_turns"],
-        session_question_limit=number("ASSISTANT_SESSION_LIMIT", DEFAULTS["session_question_limit"], int),
+        session_question_limit=_limit_for_visitor(number("ASSISTANT_SESSION_LIMIT", DEFAULTS["session_question_limit"], int)),
         cooldown_seconds=DEFAULTS["cooldown_seconds"],
         daily_limit=number("ASSISTANT_DAILY_LIMIT", DEFAULTS["daily_limit"], int),
         timeout_ms=DEFAULTS["timeout_ms"],
