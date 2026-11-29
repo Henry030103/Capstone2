@@ -114,11 +114,10 @@ def test_malaysia_market_lists_top_100_then_all_bursa_stocks(backend):
 
 def test_bursa_stock_page_uses_ringgit_malaysia_and_its_own_evidence(backend):
     app = open_malaysia(run())
-    assert any(h.value == "Malayan Banking Berhad · MAYBANK · 1155" for h in app.header)
     text = texts(app)
+    assert "Malayan Banking Berhad</h1>" in text and "MAYBANK · 1155 · Bursa Malaysia" in text
     assert "MARKET DESK / MALAYSIA · BURSA MALAYSIA" in text
-    close = next(m for m in app.metric if m.label == "Adjusted close (MYR)")
-    assert close.value.startswith("RM")
+    assert "<small>MYR</small>" in text and "RM" in text
     assert "Bursa Malaysia · MYR" in text
     assert "RISK LEVEL" in text and "PREDICTED DIRECTION" in text
     assert "Bursa" in text and "tested on 50 other US stocks" not in text
@@ -142,7 +141,7 @@ def test_first_view_downloads_a_bursa_stock(backend):
     app.selectbox(key="selected_stock").set_value("MY.1295")
     run(app)
     assert backend["calls"]["first"] == ["MY.1295"]
-    assert any(h.value.endswith("PBBANK · 1295") for h in app.header)
+    assert "PBBANK · 1295" in " ".join(str(e.proto.body) for e in app.get("html"))
 
 
 def test_watchlist_mixes_markets_with_their_own_currency(backend):

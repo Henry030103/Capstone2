@@ -111,7 +111,7 @@ def intraday_figure(frame: pd.DataFrame, ticker: str, view: str, display_timezon
     # zoom retained by earlier charts that did not explicitly include zero.
     session_view = ",".join(sorted(frame["SessionDate"].astype(str).unique()))
     revision = f"intraday-volume-zero-v2:{ticker}:{view}:{display_timezone}:{session_view}"
-    figure.update_layout(template="plotly_dark",paper_bgcolor=PALETTE["chart"],plot_bgcolor=PALETTE["chart"],
+    figure.update_layout(template="plotly_white",paper_bgcolor=PALETTE["chart"],plot_bgcolor=PALETTE["chart"],
                          font=dict(family="Arial, sans-serif",size=12,color=PALETTE["text"]),height=480,
                          margin=dict(l=12,r=16,t=36,b=35),showlegend=False,hovermode="x",dragmode="zoom",
                          title=dict(text=f"{escape(name)} · Intraday price and volume",font=dict(size=14)),

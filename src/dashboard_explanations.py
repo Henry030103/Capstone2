@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src import explanations as ex
+from src.dashboard_theme import PALETTE
 
 
 @st.cache_resource(max_entries=2, show_spinner=False)
@@ -66,15 +67,15 @@ def render_explanation(result):
             figure = go.Figure(go.Bar(
                 x=[item["contribution"] for item in shown],
                 y=[item["name"] for item in shown], orientation="h",
-                marker_color=["#46d9b0" if item["contribution"] >= 0 else "#ff7777" for item in shown],
+                marker_color=[PALETTE["bar_up"] if item["contribution"] >= 0 else PALETTE["bar_down"] for item in shown],
                 customdata=[format_value(item, market) for item in shown],
                 hovertemplate="%{y}<br>Input: %{customdata}<br>Contribution: %{x:.6f} log-odds<extra></extra>",
             ))
-            figure.update_layout(template="plotly_dark", height=380,
+            figure.update_layout(template="plotly_white", height=380,
                                  margin=dict(l=10, r=10, t=15, b=50),
                                  xaxis_title="Contribution to Bullish log-odds",
                                  yaxis=dict(autorange="reversed"), showlegend=False)
-            figure.add_vline(x=0, line_color="#9aa6b5", line_width=1)
+            figure.add_vline(x=0, line_color=PALETTE["muted"], line_width=1)
             described = "; ".join(f"{item['name']} {'toward Bullish' if item['contribution'] >= 0 else 'toward Bearish'}"
                                   for item in shown)
             st.plotly_chart(figure, width="stretch", key=f"shap_{result['ticker']}",

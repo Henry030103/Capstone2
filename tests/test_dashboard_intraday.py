@@ -109,7 +109,7 @@ def test_active_view_defaults_off_reads_only_cache_and_preserves_prediction(intr
     app = open_intraday(run_app())
     assert intraday_backend["calls"] == [("get","AAPL",None)]
     assert app.toggle(key="intraday_auto_AAPL").value is False
-    assert len(app.metric) == 4
+    assert any('class="md-hero"' in str(e.proto.body) for e in app.get("html"))
     text = page_text(app)
     assert "Intraday updates do not update the daily prediction model’s inputs." in text
     assert "Regular session closed" in text and "Completed historical session" in text
@@ -262,7 +262,7 @@ def test_compatible_previous_session_reference_and_readable_provider_label(intra
     assert "+4.0000 USD (+4.00%)" in text
     assert "same intraday provider and price basis" in text
     assert "not the official exchange closing-auction price" in text
-    assert len(app.metric) == 4
+    assert any('class="md-hero"' in str(e.proto.body) for e in app.get("html"))
 
 
 def test_unverified_previous_close_is_explicitly_unavailable(intraday_backend):

@@ -113,12 +113,14 @@ def assert_panel_order(app):
     panel_index = next(i for i, child in enumerate(children) if child is panel)
     tabs_index = next(i for i, child in enumerate(children) if child is tabs)
     metric_blocks = [i for i, child in enumerate(children)
-                     if any(getattr(node, "type", None) == "metric" for node in walk(child))]
+                     if any('class="md-hero"' in str(getattr(getattr(node, "proto", None), "body", "")) for node in walk(child))]
     assert metric_blocks and max(metric_blocks) < panel_index < tabs_index
-    assert all(not any(getattr(node, "type", None) == "plotly_chart" for node in walk(child))
-               for child in children[:panel_index])
+    # The price chart now sits directly under the price header, still above the forecast panel.
+    chart_blocks = [i for i, child in enumerate(children)
+                    if any(getattr(node, "type", None) == "plotly_chart" for node in walk(child))]
+    assert chart_blocks and min(metric_blocks) < min(chart_blocks) < panel_index
     assert [node.value for node in panel.subheader] == [PANEL_TITLE]
-    assert len(app.metric) == 4
+    assert any('class="md-hero"' in str(e.proto.body) for e in app.get("html"))
     assert any(node.label == "Model information" for node in panel.expander)
     return panel
 

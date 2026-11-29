@@ -87,7 +87,7 @@ def test_applied_stock_shows_forecast_with_evidence_and_no_history_record(backen
     run(app)
     html = " ".join(str(e.proto.body) for e in app.get("html"))
     assert "Applied model" in html
-    assert any(h.value == "Tesla, Inc. · TSLA" for h in app.header)
+    assert "Tesla, Inc.</h1>" in html and ">TSLA · " in html
     text = " ".join(e.value for e in list(app.markdown) + list(app.caption))
     assert "PREDICTED DIRECTION" in text and ("Bullish" in text or "Bearish" in text)
     assert "tested on 50 other US stocks" in text
@@ -102,7 +102,7 @@ def test_first_view_downloads_a_new_stock_once(backend):
     stock_box(app).set_value("JPM")
     run(app)
     assert backend["calls"]["first"] == ["JPM"]
-    assert any(h.value.endswith("· JPM") for h in app.header)
+    assert ">JPM · " in " ".join(str(e.proto.body) for e in app.get("html"))
     run(app)
     assert backend["calls"]["first"] == ["JPM"]                                # not downloaded again
 

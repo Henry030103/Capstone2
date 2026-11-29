@@ -4,6 +4,7 @@ These tests never download market data or write to research/monitoring folders.
 """
 
 import base64
+import html
 from datetime import date
 import json
 from pathlib import Path
@@ -19,6 +20,11 @@ from src import dashboard
 
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
+
+
+def hero(app) -> str:
+    """HTML of the price header (current price, change and period tiles)."""
+    return next(str(e.proto.body) for e in app.get("html") if 'class="md-hero"' in str(e.proto.body))
 
 
 def synthetic_history(ticker="AAPL", dates=None, base=100.123456789):
@@ -133,7 +139,8 @@ def test_all_stock_selections_use_matching_monitoring_only(synthetic_backend):
         app.selectbox(key="selected_stock").set_value(ticker).run()
         assert not app.exception
         from src import universe
-        assert any(header.value == f"{universe.company_name(ticker)} · {ticker}" for header in app.header)
+        page_html = " ".join(str(e.proto.body) for e in app.get("html"))
+        assert f"{html.escape(universe.company_name(ticker))}</h1>" in page_html and f">{ticker} · " in page_html
         select_period(app, "All")
         assert set(app.dataframe[0].value["Ticker"]) == {ticker}
         assert_chart_and_table_agree(app, synthetic_backend["frames"][ticker])
@@ -169,30 +176,28 @@ def test_full_history_and_custom_date_filtering_do_not_download(synthetic_backen
 
 def test_partial_custom_selection_withholds_chart_but_keeps_latest_summary(synthetic_backend):
     app = select_period(run_app(), "Custom")
-    before = [(metric.label, metric.value, metric.delta) for metric in app.metric]
-    assert len(before) == 4
+    before = hero(app)
     app.date_input[0].set_value((date(2026, 1, 2),)).run()
     assert not app.exception
     assert any("both a start date" in notice.value for notice in app.info)
     assert len(app.get("plotly_chart")) == 0
-    assert [(metric.label, metric.value, metric.delta) for metric in app.metric] == before
+    assert hero(app) == before
 
 
 def test_summary_describes_latest_saved_session_not_filtered_history(synthetic_backend):
     app = run_app()
-    before = [(metric.label, metric.value, metric.delta) for metric in app.metric]
-    assert len(before) == 4
+    before = hero(app)
     select_period(app, "Custom")
     app.date_input[0].set_value((date(2024, 1, 2), date(2024, 1, 2))).run()
     assert not app.exception
     assert app.dataframe[0].value.iloc[0]["Date"].date() == date(2024, 1, 2)
-    assert [(metric.label, metric.value, metric.delta) for metric in app.metric] == before
+    assert hero(app) == before
 
 
 def test_missing_previous_expected_session_shows_unavailable_change(synthetic_backend):
     app = run_app()
     # The annual fixture's preceding row is not the preceding exchange session.
-    assert any(metric.value == "Unavailable" for metric in app.metric)
+    assert "Change unavailable" in hero(app)
     text = " ".join(element.value for element in list(app.caption) + list(app.markdown))
     assert "previous" in text.lower()
     assert "missing" in text.lower() or "unavailable" in text.lower()
@@ -205,19 +210,14 @@ def test_summary_cards_show_real_consecutive_session_values_with_signs(synthetic
     frame.loc[2, "Close"] = latest_close
     synthetic_backend["frames"]["AAPL"] = frame
     app = run_app()
-    cards = {metric.label: metric for metric in app.metric}
-    assert set(cards) == {"Adjusted close (USD)", "Session change", "Reported volume", "Latest trading date"}
-
-    def displayed_number(value):
-        return float(re.sub(r"[^0-9.+-]", "", value.replace("−", "-")))
-
-    assert displayed_number(cards["Adjusted close (USD)"].value) == pytest.approx(latest_close, abs=0.005)
+    html = hero(app)
     expected_change = latest_close - previous_close
-    assert displayed_number(cards["Session change"].value) == pytest.approx(expected_change, abs=0.005)
-    assert displayed_number(cards["Session change"].delta) == pytest.approx(expected_change / previous_close * 100, abs=0.005)
-    movement_text = cards["Session change"].value + cards["Session change"].delta
-    assert ("+" if expected_change > 0 else "-") in movement_text.replace("−", "-")
-    assert pd.Timestamp(cards["Latest trading date"].value).date() == date(2026, 1, 5)
+    sign = "+" if expected_change > 0 else "-"
+    assert f"{latest_close:,.2f}<small>USD</small>" in html
+    assert f"{sign}${abs(expected_change):,.2f}" in html
+    assert f"{sign}{abs(expected_change / previous_close * 100):.2f}%" in html
+    assert ("md-up" if expected_change > 0 else "md-down") in html
+    assert "At close on 2026-01-05" in html
 
 
 def test_line_and_adjusted_candlestick_views_use_same_period(synthetic_backend):
@@ -324,7 +324,7 @@ def test_empty_monitoring_is_reported_without_fabricated_cards(synthetic_backend
     synthetic_backend["frames"]["AAPL"] = synthetic_backend["frames"]["AAPL"].iloc[0:0]
     app = run_app()
     assert any("could not be used" in notice.value for notice in app.error)
-    assert len(app.metric) == 0
+    assert not any('class="md-hero"' in str(e.proto.body) for e in app.get("html"))
     assert len(app.get("plotly_chart")) == 0
 
 

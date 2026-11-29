@@ -17,6 +17,7 @@ import streamlit as st
 from config.features import FEATURE_COLUMNS, FEATURE_VERSION, MIN_HISTORY_SESSIONS
 from src import markets
 from src.dashboard_charts import _name, _style_figure
+from src.dashboard_gauges import technical_gauge, technical_summary
 from src.dashboard_theme import PALETTE
 from src.market_data import compute_features
 
@@ -83,10 +84,10 @@ def indicator_figure(
 
     add_line("Close", "Adjusted close", PALETTE["accent"], 1, market.currency)
     if show_sma5:
-        add_line("SMA5", "SMA5", "#e9bd71", 1, market.currency)
+        add_line("SMA5", "SMA5", "#b7791f", 1, market.currency)
     if show_sma20:
-        add_line("SMA20", "SMA20", "#ad9cf2", 1, market.currency)
-    add_line("rsi14", "RSI-14", "#ad9cf2", 2, "points")
+        add_line("SMA20", "SMA20", "#0f766e", 1, market.currency)
+    add_line("rsi14", "RSI-14", "#0f766e", 2, "points")
     add_line("macd", "MACD (EMA12 − EMA26)", PALETTE["accent"], 3, market.currency)
     for reference in (30, 70):
         figure.add_hline(
@@ -130,6 +131,32 @@ def feature_preview(frame: pd.DataFrame) -> pd.DataFrame:
     return preview.rename(columns={"Date": "Trading date", **names})
 
 
+def _render_technical_summary(calculated: pd.DataFrame) -> None:
+    """Gauge and reading list for the latest saved session (independent of the chart period)."""
+    summary = technical_summary(calculated)
+    if summary is None:
+        return
+    with st.container(border=True, key="technical-summary-panel"):
+        st.subheader("Indicator summary", anchor=False,
+                     help="A plain tally of five indicator readings on the latest saved session. It describes "
+                          "where the indicators sit now; it is not a model prediction and not a recommendation.")
+        gauge_column, list_column = st.columns([1, 1.4], gap="large", vertical_alignment="center", wrap=True)
+        with gauge_column:
+            st.html(technical_gauge(summary))
+        with list_column:
+            rows = "".join(
+                f'<div class="md-reading"><span>{escape(item["name"])}<small>{escape(item["detail"])}</small></span>'
+                f'<b class="{item["state"]}">{escape(item["state"])}</b></div>'
+                for item in summary["readings"]
+            )
+            st.html(f'<div>{rows}</div>')
+        st.caption(
+            f"Latest saved session {summary['as_of']} · Each reading counts as bullish, bearish or neutral and the "
+            "gauge shows their balance. This is separate from the Next Trading Day Direction model above, so the two "
+            "can disagree. Historical indicators only, not a forecast or a Buy/Sell instruction."
+        )
+
+
 def render_indicators(
     full_frame: pd.DataFrame, selected_frame: pd.DataFrame, ticker: str, revision: str,
 ) -> None:
@@ -151,6 +178,7 @@ def render_indicators(
     if selected.empty:
         st.info("No calculated indicator observations fall within this date range.")
         return
+    _render_technical_summary(calculated)
     first, last = selected["Date"].min(), selected["Date"].max()
     st.caption(f"{pd.Timestamp(first):%Y-%m-%d} – {pd.Timestamp(last):%Y-%m-%d} · {len(selected):,} completed daily sessions")
     controls = st.columns(2, gap="small", wrap=True)

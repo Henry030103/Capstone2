@@ -7,6 +7,7 @@ import streamlit as st
 
 from config.risk_model import EVIDENCE, HORIZON_SESSIONS, LEVEL_CUTOFFS, RECENT_SESSIONS, reliability_for
 from src import markets, risk, universe
+from src.dashboard_gauges import risk_gauge
 
 
 def _bursa_evidence(ticker: str) -> dict | None:
@@ -74,6 +75,7 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
                      help=help_text(outlook, ticker))
         columns = st.columns([1, 1, 2], gap="medium", wrap=True)
         with columns[0]:
+            st.html(risk_gauge(outlook["level"], outlook["expected_daily_move_pct"], LEVEL_CUTOFFS))
             st.caption("RISK LEVEL")
             st.markdown(f"### {outlook['level']}")
         with columns[1]:

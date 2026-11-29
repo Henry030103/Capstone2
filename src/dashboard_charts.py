@@ -38,11 +38,24 @@ def _chart_history(frame: pd.DataFrame, ticker: str) -> pd.DataFrame:
     return history.sort_values("Date", kind="stable").reset_index(drop=True)
 
 
+def _rgba(hex_colour: str, alpha: float) -> str:
+    red, green, blue = (int(hex_colour.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({red},{green},{blue},{alpha})"
+
+
 def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
+    """Close line coloured by the period's direction (green up, red down) with a soft area fill.
+
+    The fill runs to the bottom of the plot area; the caller fixes the price axis range so
+    zero is not forced into view (see _fit_price_axis).
+    """
     market = markets.market_for(ticker)
+    closes = frame["Close"].astype(float)
+    rising = closes.iloc[-1] >= closes.iloc[0]
+    colour = PALETTE["bar_up"] if rising else PALETTE["bar_down"]
     return go.Scatter(
-        x=frame["Date"], y=frame["Close"], mode="lines",
-        name=f"{_name(ticker)} adjusted close", line=dict(color=PALETTE["accent"], width=2),
+        x=frame["Date"], y=frame["Close"], mode="lines", fill="tozeroy", fillcolor=_rgba(colour, 0.12),
+        name=f"{_name(ticker)} adjusted close", line=dict(color=colour, width=2),
         connectgaps=False, customdata=frame[["Volume"]].to_numpy(),
         hovertemplate=(
             f"<b>{escape(_name(ticker))}</b> · %{{x|%Y-%m-%d}}"
@@ -50,6 +63,13 @@ def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
             "<br>Reported volume: %{customdata[0]:,.0f} shares<extra></extra>"
         ),
     )
+
+
+def _fit_price_axis(figure: go.Figure, frame: pd.DataFrame, **position) -> None:
+    """Fix the price axis to the data (padded) so the area fill does not stretch the axis to zero."""
+    low, high = float(frame["Close"].min()), float(frame["Close"].max())
+    pad = (high - low) * 0.08 or max(abs(high) * 0.02, 0.01)
+    figure.update_yaxes(range=[low - pad, high + pad], **position)
 
 
 def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
@@ -80,7 +100,7 @@ def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
 def _volume_trace(frame: pd.DataFrame, ticker: str) -> go.Bar:
     return go.Bar(
         x=frame["Date"], y=frame["Volume"], name=f"{_name(ticker)} reported volume",
-        marker=dict(color=PALETTE["accent"], opacity=0.5, line=dict(width=0)),
+        marker=dict(color=PALETTE["muted"], opacity=0.35, line=dict(width=0)),
         hovertemplate=(
             f"<b>{escape(_name(ticker))}</b> · %{{x|%Y-%m-%d}}"
             "<br>Provider-reported volume: %{y:,.0f} shares<extra></extra>"
@@ -93,7 +113,7 @@ def _style_figure(figure: go.Figure, frame: pd.DataFrame, ticker: str, *, height
     # Half a day of padding keeps endpoint candles and single-session views visible.
     bounds = [first - pd.Timedelta(hours=12), last + pd.Timedelta(hours=12)]
     figure.update_layout(
-        template="plotly_dark", paper_bgcolor=PALETTE["chart"], plot_bgcolor=PALETTE["chart"],
+        template="plotly_white", paper_bgcolor=PALETTE["chart"], plot_bgcolor=PALETTE["chart"],
         font=dict(family="Arial, sans-serif", size=12, color=PALETTE["text"]),
         height=height, margin=dict(l=12, r=16, t=40, b=35),
         showlegend=False, hovermode="x", dragmode="zoom",
@@ -133,6 +153,8 @@ def market_figure(frame: pd.DataFrame, ticker: str, view: str = "Line") -> go.Fi
                    else f"Adjusted OHLC ({market.currency})")
     figure.update_layout(title=dict(text=f"{escape(_name(ticker))} · {price_label}", font=dict(size=14)))
     figure.update_yaxes(title_text=price_label, tickprefix=market.currency_symbol, tickformat=",.2f", row=1, col=1)
+    if view == "Line":
+        _fit_price_axis(figure, history, row=1, col=1)
     figure.update_yaxes(title_text="Volume (shares)", tickformat=".3s", rangemode="tozero", nticks=3, row=2, col=1)
     figure.update_xaxes(title_text="Exchange trading date", row=2, col=1)
     return figure
@@ -147,6 +169,7 @@ def price_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
     figure.update_layout(title=dict(text=f"{escape(_name(ticker))} adjusted closing price", font=dict(size=14)))
     figure.update_yaxes(title_text=f"Adjusted close ({market.currency})", tickprefix=market.currency_symbol,
                         tickformat=",.2f")
+    _fit_price_axis(figure, history)
     figure.update_xaxes(title_text="Exchange trading date")
     return figure
 

@@ -12,31 +12,90 @@ import streamlit as st
 
 
 PALETTE = {
-    "background": "#0b101b", "panel": "#121a28", "chart": "#0e1623",
-    "border": "#28354a", "text": "#eef3fb", "muted": "#9bacbf",
-    "accent": "#6aaaff", "positive": "#39c998", "negative": "#ff7c8a",
+    "background": "#ffffff", "panel": "#f1f2f4", "chart": "#ffffff",
+    "border": "#e1e3e6", "text": "#16171a", "muted": "#585c63",
+    "accent": "#2b2e34", "positive": "#02735c", "negative": "#c4202f",
+    "sidebar": "#f7f7f8", "table_header": "#f1f2f4", "sidebar_control": "#ebecee",
+    "pill": "#383b42", "fresh": "#046e57", "stale": "#8a5300", "blocked": "#b3202d",
+    "bar_up": "#089981", "bar_down": "#e0303e",
 }
 
-STYLES = """
+_STYLES_TEMPLATE = """
 <style>
 .md-brand {display:flex;align-items:center;gap:.65rem;margin:.2rem 0 1rem;}
 .md-mark {display:inline-flex;align-items:flex-end;gap:3px;height:22px;}
-.md-mark span {display:block;width:4px;background:#6aaaff;border-radius:2px;}
+.md-mark span {display:block;width:4px;background:@accent@;border-radius:2px;}
 .md-mark span:nth-child(1) {height:10px;}
 .md-mark span:nth-child(2) {height:16px;}
 .md-mark span:nth-child(3) {height:22px;}
-.md-wordmark {font-size:1.05rem;font-weight:650;letter-spacing:-.02em;color:#eef3fb;}
-.md-kicker {font-size:.72rem;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:#9bacbf;margin:0;}
+.md-wordmark {font-size:1.05rem;font-weight:650;letter-spacing:-.02em;color:@text@;}
+.md-kicker {font-size:.72rem;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:@muted@;margin:0;}
 .md-status-row {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:0 0 .8rem;}
-.md-status {display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border:1px solid #28354a;border-radius:999px;font-size:.78rem;font-weight:600;color:#c5d3e6;background:#121a28;}
-.md-status.fresh {color:#7fe0b9;}
-.md-status.stale {color:#ffca7a;}
-.md-status.blocked {color:#ff9ba6;}
-.md-meta {font-size:.82rem;line-height:1.5;color:#9bacbf;}
-.md-context {color:#9bacbf;font-size:.85rem;line-height:1.55;margin:.3rem 0 .8rem;}
+.md-status {display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;color:@pill@;background:@panel@;}
+.md-status.fresh {color:@fresh@;}
+.md-status.stale {color:@stale@;}
+.md-status.blocked {color:@blocked@;}
+.md-meta {font-size:.82rem;line-height:1.5;color:@muted@;}
+.md-context {color:@muted@;font-size:.85rem;line-height:1.55;margin:.3rem 0 .8rem;}
 .st-key-history-preview [data-testid="stElementToolbar"] {display:none;}
+.md-identity {display:flex;align-items:center;gap:1rem;margin:.1rem 0 .15rem;}
+.md-avatar {flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:@text@;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;letter-spacing:-.02em;}
+.md-avatar.logo {background-color:#ffffff;border:1px solid @border@;background-repeat:no-repeat;background-position:center;background-size:56%;}
+.md-name {margin:0;padding:0;font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:@text@;}
+.md-sub {margin:.2rem 0 0;font-size:.92rem;color:@muted@;}
+.md-sub b {color:@text@;font-weight:600;}
+.md-hero {padding:.6rem 0 .4rem;margin:.2rem 0 .6rem;}
+.md-hero-top {display:flex;align-items:flex-end;flex-wrap:wrap;gap:.3rem 1rem;}
+.md-price {font-size:3.1rem;font-weight:700;letter-spacing:-.03em;line-height:1;color:@text@;font-variant-numeric:tabular-nums;}
+.md-price small {font-size:1rem;font-weight:600;color:@text@;margin-left:.35rem;letter-spacing:0;}
+.md-move {font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;padding-bottom:.25rem;}
+.md-up {color:@positive@;}
+.md-down {color:@negative@;}
+.md-flat {color:@muted@;}
+.md-asof {margin:.5rem 0 0;font-size:.9rem;color:@muted@;}
+.md-tiles {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1.1rem 0 .2rem;}
+@media (min-width:1500px) {.md-tiles {grid-template-columns:repeat(9,1fr);}}
+.md-tile {padding:.7rem .5rem;border-radius:10px;background:@panel@;text-align:center;}
+.md-tile-label {font-size:.85rem;font-weight:500;color:@text@;}
+.md-tile-value {margin-top:.2rem;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums;}
+.md-facts {display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;margin:.8rem 0 0;font-size:.85rem;color:@muted@;}
+.md-facts b {color:@text@;font-weight:600;font-variant-numeric:tabular-nums;}
+.md-gauge {max-width:230px;margin:.1rem 0 .3rem;}
+.md-gauge img {display:block;width:100%;height:auto;}
+.md-gauge-label {margin-top:-.2rem;text-align:center;font-size:1.35rem;font-weight:700;color:@text@;}
+.md-gauge-sub {margin-top:.15rem;text-align:center;font-size:.82rem;color:@muted@;font-variant-numeric:tabular-nums;}
+.md-reading {display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid @border@;font-size:.9rem;}
+.md-reading:last-child {border-bottom:none;}
+.md-reading span:first-child {color:@text@;font-weight:500;}
+.md-reading small {display:block;color:@muted@;font-size:.8rem;font-variant-numeric:tabular-nums;}
+.md-reading b {font-weight:650;white-space:nowrap;}
+.md-reading b.Bullish {color:@positive@;}
+.md-reading b.Bearish {color:@negative@;}
+.md-reading b.Neutral {color:@muted@;}
+.md-info-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.1rem 1.5rem;margin:.4rem 0 .6rem;}
+.md-info-label {font-size:.85rem;color:@muted@;}
+.md-info-value {margin-top:.15rem;font-size:1.05rem;font-weight:600;color:@text@;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.md-info-value.md-na {color:@muted@;font-weight:500;}
+.md-info-value a {color:@text@;text-decoration:underline;text-underline-offset:3px;}
+.md-facts-card {margin:.9rem 0 .2rem;padding:1.6rem 1.4rem 1.2rem;border-radius:16px;background:@panel@;text-align:center;}
+.md-facts-title {margin:0 0 .5rem;font-size:.95rem;font-weight:600;color:@text@;}
+.md-facts-text {margin:0 auto;max-width:44rem;font-size:1.4rem;font-weight:700;line-height:1.4;letter-spacing:-.01em;color:@text@;}
+.md-dots {display:flex;justify-content:center;gap:.4rem;margin:1rem 0 .6rem;}
+.md-dot {width:7px;height:7px;border-radius:50%;background:#c3c6cc;}
+.md-dot.on {background:@text@;}
+.md-facts-asof {margin:0;font-size:.8rem;color:@muted@;}
+.st-key-financial-charts [data-testid="stColumn"] {min-width:340px;}
+.st-key-key-facts-nav [data-testid="stHorizontalBlock"] {flex-direction:row;flex-wrap:nowrap;gap:.5rem;}
+.st-key-key-facts-nav [data-testid="stColumn"] {flex:0 0 3.2rem;width:3.2rem;min-width:3.2rem;}
+.st-key-key-facts-nav [data-testid="stColumn"]:last-child {display:none;}
+@media (max-width:640px) {.md-facts-text {font-size:1.1rem;}}
+@media (max-width:640px) {.md-price {font-size:2.4rem;}.md-name {font-size:1.5rem;}.md-avatar {width:48px;height:48px;}}
 </style>
 """
+
+STYLES = _STYLES_TEMPLATE
+for _name, _value in PALETTE.items():
+    STYLES = STYLES.replace(f"@{_name}@", _value)
 
 
 def apply_dashboard_style() -> None:
@@ -48,6 +107,57 @@ def brand() -> None:
         '<div class="md-brand"><span class="md-mark" aria-hidden="true">'
         '<span></span><span></span><span></span></span>'
         '<span class="md-wordmark">Market desk</span></div>'
+    )
+
+
+def _tone(value: float | None) -> str:
+    if value is None:
+        return "na"
+    return "up" if value > 0 else "down" if value < 0 else "flat"
+
+
+def hero_html(price: str, currency: str, change_text: str | None, change_pct: str | None,
+              tone: str, as_of: str) -> str:
+    """Large price with the session change. Every dynamic string is escaped here."""
+    css = {"up": "md-up", "down": "md-down"}.get(tone, "md-flat")
+    move = (f'<span class="md-move {css}">{escape(change_text)} &nbsp;{escape(change_pct)}</span>'
+            if change_text and change_pct else '<span class="md-move md-flat">Change unavailable</span>')
+    return (
+        '<div class="md-hero">'
+        f'<div class="md-hero-top"><span class="md-price">{escape(price)}<small>{escape(currency)}</small></span>{move}</div>'
+        f'<p class="md-asof">{escape(as_of)}</p>'
+        '</div>'
+    )
+
+
+def tiles_html(tiles: list[tuple[str, str, str]], facts: list[tuple[str, str]]) -> str:
+    """Period tiles (label, formatted value, tone up/down/flat/na) and a small facts line, escaped."""
+    tile_html = "".join(
+        '<div class="md-tile">'
+        f'<div class="md-tile-label">{escape(label)}</div>'
+        f'<div class="md-tile-value {"md-up" if t == "up" else "md-down" if t == "down" else "md-flat"}">{escape(value)}</div></div>'
+        for label, value, t in tiles
+    )
+    fact_html = "".join(f'<span>{escape(label)} <b>{escape(value)}</b></span>' for label, value in facts)
+    return f'<div class="md-tiles">{tile_html}</div><div class="md-facts">{fact_html}</div>'
+
+
+def identity_html(name: str, symbol_line: str, kicker: str, badge: str = "", logo: str | None = None) -> str:
+    """Round logo (or the ticker when no logo is known), company name and ticker line, escaped.
+
+    logo must be an https URL; anything else is ignored.
+    """
+    if logo and logo.startswith("https://") and "'" not in logo and '"' not in logo and " " not in logo:
+        avatar = (f'<div class="md-avatar logo" role="img" aria-label="{escape(name)} logo" '
+                  f'style="background-image:url({escape(logo)})"></div>')
+    else:
+        avatar = f'<div class="md-avatar" aria-hidden="true">{escape((badge or name[:1] or "?").upper()[:5])}</div>'
+    return (
+        '<div class="md-identity">'
+        f'{avatar}'
+        f'<div><p class="md-kicker">{escape(kicker)}</p>'
+        f'<h1 class="md-name">{escape(name)}</h1>'
+        f'<p class="md-sub">{escape(symbol_line)}</p></div></div>'
     )
 
 

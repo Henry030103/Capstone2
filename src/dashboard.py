@@ -14,7 +14,10 @@ import streamlit as st
 
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import collection, market_calendar, markets, on_demand, storage, universe
+from src import collection, company_profile, market_calendar, markets, on_demand, storage, universe
+from src.dashboard_company import render_company_overview
+from src.dashboard_facts import render_key_facts
+from src.dashboard_financials import render_financials
 from src.dashboard_charts import market_figure, price_figure, volume_figure
 from src.dashboard_indicators import render_indicators
 from src.dashboard_intraday import render_intraday
@@ -23,7 +26,8 @@ from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
 from src.dashboard_risk import render_risk_outlook
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
-from src.dashboard_theme import apply_dashboard_style, brand, status_row
+from src.dashboard_periods import format_pct, period_changes
+from src.dashboard_theme import apply_dashboard_style, brand, hero_html, identity_html, status_row, tiles_html
 from src.dashboard_watchlist import render_watchlist_overview, watchlist_toggle
 
 
@@ -167,36 +171,30 @@ def _compact_volume(value: float) -> str:
     return f"{value:,.0f}"
 
 
-def _render_summary(frame: pd.DataFrame, market: markets.Market = markets.US) -> None:
+def _summary_parts(frame: pd.DataFrame, market: markets.Market = markets.US) -> dict:
+    """HTML for the price header and the period tiles, plus any reason the change is unavailable."""
     summary = latest_session_summary(frame)
-    cards = st.columns(4, gap="small", wrap=True)
-    with cards[0]:
-        st.metric(f"Adjusted close ({market.currency})", market.money(summary["latest_close"]),
-                  border=True, height=126)
-    with cards[1]:
-        change, percent = summary["change_usd"], summary["change_pct"]
-        if change is None or percent is None:
-            st.metric("Session change", "Unavailable", border=True, height=126,
-                      help=summary["change_reason"])
-        else:
-            signed_amount = f"{'+' if change > 0 else '-' if change < 0 else ''}{market.money(abs(change))}"
-            delta = f"{percent:+.2f}%" if change != 0 else 0
-            st.metric("Session change", signed_amount, delta=delta, border=True, height=126,
-                      delta_description="vs previous session",
-                      help=f"Compared with the previous {market.exchange_label} trading session "
-                           f"{summary['previous_session']}.")
-    with cards[2]:
-        st.metric("Reported volume", _compact_volume(summary["latest_volume"]), border=True, height=126,
-                  help=f"{summary['latest_volume']:,.0f} provider-reported shares. No separate volume adjustment.")
-    with cards[3]:
-        st.metric("Latest trading date", summary["latest_date"].isoformat(), border=True, height=126,
-                  help=f"{market.city} exchange date of the latest stored completed daily session.")
-    st.caption(
-        "Latest stored completed session · Cards always describe the full saved history, "
-        "independently of the chart period. Volume is reported in shares."
-    )
-    if summary["change_reason"]:
-        st.caption(f"Session change unavailable: {summary['change_reason']}")
+    change, percent = summary["change_usd"], summary["change_pct"]
+    if change is None or percent is None:
+        change_text = change_pct = None
+        tone = "flat"
+    else:
+        change_text = f"{'+' if change > 0 else '-' if change < 0 else ''}{market.money(abs(change))}"
+        change_pct = format_pct(percent) if change != 0 else "0.00%"
+        tone = "up" if change > 0 else "down" if change < 0 else "flat"
+    tiles = []
+    for tile in period_changes(frame, percent):
+        value = tile["pct"]
+        tiles.append((tile["label"], format_pct(value),
+                      "na" if value is None else "up" if value > 0 else "down" if value < 0 else "flat"))
+    previous = summary["previous_session"]
+    as_of = f"At close on {summary['latest_date'].isoformat()} · {market.exchange_label} · adjusted prices"
+    return {
+        "hero": hero_html(f"{summary['latest_close']:,.2f}", market.currency, change_text, change_pct, tone, as_of),
+        "tiles": tiles_html(tiles, [("Volume", _compact_volume(summary["latest_volume"]) + " shares"),
+                                    ("Previous session", previous.isoformat() if previous else "unverified")]),
+        "reason": summary["change_reason"],
+    }
 
 
 def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
@@ -223,6 +221,31 @@ def _period_controls(frame: pd.DataFrame, ticker: str, revision: str):
     if not message:
         st.session_state[memory_key] = tuple(selected_range)
     return selected, message, view
+
+
+def _render_price_chart(frame: pd.DataFrame, ticker: str, revision: str, market: markets.Market, row: dict):
+    """Price/volume chart panel placed directly under the price header (TradingView-style)."""
+    with st.container(border=True, key="chart-panel"):
+        selected, selection_message, view = _period_controls(frame, ticker, revision)
+        if selection_message:
+            st.info(selection_message)
+        else:
+            selected_first, selected_last = selected["Date"].min().date(), selected["Date"].max().date()
+            st.caption(f"{selected_first.isoformat()} – {selected_last.isoformat()} · {len(selected):,} daily "
+                       f"sessions · Adjusted prices in {market.currency}")
+            st.plotly_chart(
+                market_figure(selected, ticker, view), width="stretch", theme=None, key=f"market_{ticker}",
+                alt=f"{row['symbol']} adjusted daily price and aligned reported-volume charts for the selected period.",
+                config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True,
+                        "responsive": True, "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"]},
+            )
+            st.caption(
+                f"Adjusted OHLC in {market.currency} · Green: close ≥ open; red: close < open. Exact values are "
+                "in History. Price and volume share dates and zoom."
+                if view == "Candlestick" else
+                "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset."
+            )
+    return selected, selection_message, view
 
 
 def _render_history(selected: pd.DataFrame, selection_message: str | None,
@@ -327,9 +350,12 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     row = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": market.exchange_label}
     header, actions = st.columns([5, 2], vertical_alignment="center", gap="medium", wrap=True)
     with header:
-        st.caption(f"MARKET DESK / {market.label.upper()} · {row['exchange'].upper()}")
         code = f" · {row['code']}" if market is markets.MY and row.get("code") else ""
-        st.header(f"{row['name']} · {row['symbol']}{code}")
+        st.html(identity_html(
+            str(row["name"]), f"{row['symbol']}{code} · {row['exchange']}",
+            f"MARKET DESK / {market.label.upper()} · {row['exchange'].upper()}", str(row["symbol"]),
+            company_profile.logo_url(company_profile.profile(ticker)),
+        ))
         if universe.is_evaluated(ticker):
             status_row("⭐ Evaluated · next-session forecast", "Included in the locked final test", "fresh")
         else:
@@ -426,12 +452,18 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     elif metadata.get("warnings") or (isinstance(quality, dict) and quality.get("warnings")):
         st.caption("Data-quality review flags are recorded. See the Data quality tab.")
     try:
-        _render_summary(frame, market)
+        summary_parts = _summary_parts(frame, market)
+        st.html(summary_parts["hero"])
     except ValueError as error:
         st.error(f"The latest stored session could not be used: {error}")
         render_prediction(frame, ticker, revision, metadata,
                           unavailable_reason=f"The latest stored observation is invalid: {error}")
         return
+    selected, selection_message, view = _render_price_chart(frame, ticker, revision, market, row)
+    st.html(summary_parts["tiles"])
+    if summary_parts["reason"]:
+        st.caption(f"Session change unavailable: {summary_parts['reason']}")
+    render_key_facts(frame, ticker, str(row["symbol"]), market.currency, last.isoformat(), market.money)
     # Keep the forecast outside every tab: it belongs immediately after the
     # historical summary and must remain visible when another view is selected.
     render_risk_outlook(frame, ticker)
@@ -441,26 +473,8 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         key="market_tabs", on_change="rerun",
     )
     with overview:
-        with st.container(border=True, key="chart-panel"):
-            selected, selection_message, view = _period_controls(frame, ticker, revision)
-            if selection_message:
-                st.info(selection_message)
-            else:
-                selected_first, selected_last = selected["Date"].min().date(), selected["Date"].max().date()
-                st.caption(f"{selected_first.isoformat()} – {selected_last.isoformat()} · {len(selected):,} daily "
-                           f"sessions · Adjusted prices in {market.currency}")
-                st.plotly_chart(
-                    market_figure(selected, ticker, view), width="stretch", theme=None, key=f"market_{ticker}",
-                    alt=f"{row['symbol']} adjusted daily price and aligned reported-volume charts for the selected period.",
-                    config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True,
-                            "responsive": True, "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"]},
-                )
-                st.caption(
-                    f"Adjusted OHLC in {market.currency} · Green: close ≥ open; red: close < open. Exact values are "
-                    "in History. Price and volume share dates and zoom."
-                    if view == "Candlestick" else
-                    "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset."
-                )
+        render_company_overview(ticker)
+        render_financials(ticker)
         st.caption(f"Saved coverage: {first.isoformat()} – {last.isoformat()} · {len(frame):,} daily rows · No automatic polling or intraday quotes")
     if intraday_view.open:
         with intraday_view:

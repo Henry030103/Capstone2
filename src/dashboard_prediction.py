@@ -7,6 +7,7 @@ import streamlit as st
 
 from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTREME_EVIDENCE, evidence_sentence
 from src import markets, prediction, universe
+from src.dashboard_gauges import direction_gauge
 
 RESPONSIBLE_USE_NOTICE = (
     "ⓘ Decision-support information only, not financial advice. The risk level and direction are model "
@@ -150,8 +151,10 @@ def render_prediction(
             bursa = _bursa_direction(ticker) if markets.is_bursa(ticker) else None
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
+                st.html(direction_gauge(result["direction"]))
                 st.caption("PREDICTED DIRECTION")
                 st.markdown(f"### {direction}")
+                st.caption("The needle shows direction only, not confidence.")
             with columns[1]:
                 st.caption("RELIABILITY")
                 st.markdown("### Low")

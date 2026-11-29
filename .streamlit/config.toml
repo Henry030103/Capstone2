@@ -1,14 +1,14 @@
 [theme]
-base = "dark"
-primaryColor = "#6aaaff"
-backgroundColor = "#0b101b"
-secondaryBackgroundColor = "#121a28"
-textColor = "#eef3fb"
+base = "light"
+primaryColor = "#2b2e34"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f2f4"
+textColor = "#16171a"
 font = "sans serif"
-borderColor = "#28354a"
-dataframeBorderColor = "#28354a"
-dataframeHeaderBackgroundColor = "#192437"
-dataframeHeaderTextColor = "#eef3fb"
+borderColor = "#e1e3e6"
+dataframeBorderColor = "#e1e3e6"
+dataframeHeaderBackgroundColor = "#f1f2f4"
+dataframeHeaderTextColor = "#16171a"
 baseRadius = "medium"
 buttonRadius = "medium"
 showWidgetBorder = true
@@ -18,14 +18,14 @@ metricValueFontWeight = 600
 headingFontSizes = ["2rem", "1.75rem", "1.3rem", "1.1rem", "1rem", "0.9rem"]
 paddingTop = "1.75rem"
 paddingBottom = "2rem"
-greenColor = "#39c998"
-redColor = "#ff7c8a"
+greenColor = "#02735c"
+redColor = "#c4202f"
 
 [theme.sidebar]
-backgroundColor = "#0e1623"
-secondaryBackgroundColor = "#172235"
-textColor = "#eef3fb"
-borderColor = "#28354a"
+backgroundColor = "#f7f7f8"
+secondaryBackgroundColor = "#ebecee"
+textColor = "#16171a"
+borderColor = "#e1e3e6"
 paddingTop = "1.5rem"
 
 [browser]

@@ -137,8 +137,7 @@ def test_user_journey_on_real_data(ticker, protected, offline):
     lower = text.lower()
     assert not any(word in lower for word in ("buy now", "sell now", "place order", "brokerage account"))
     # currency matches the market
-    close = next(m for m in app.metric if m.label.startswith("Adjusted close"))
-    assert close.value.startswith("RM" if markets.is_bursa(ticker) else "$")
+    assert f"<small>{'MYR' if markets.is_bursa(ticker) else 'USD'}</small>" in _texts(app)
     assert offline == [], f"page tried to reach the network: {offline}"
 
 

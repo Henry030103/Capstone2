@@ -50,69 +50,69 @@ STYLES = f"""
 }}
 .st-key-assistant-launch {{ pointer-events: auto; }}
 .st-key-assistant-launcher .ma-bubble {{
-  max-width: 300px; padding: 16px 18px; border-radius: 16px; background: #f6f8fc; color: #1b2433;
-  box-shadow: 0 12px 32px rgba(0,0,0,.35); position: relative;
+  max-width: 300px; padding: 16px 18px; border-radius: 16px; background: #ffffff; color: #16171a;
+  border: 1px solid #e1e3e6; box-shadow: 0 12px 32px rgba(22,23,26,.18); position: relative;
   opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease;
 }}
 .st-key-assistant-launcher .ma-bubble::after {{
   content: ""; position: absolute; right: 26px; bottom: -8px; width: 16px; height: 16px;
-  background: #f6f8fc; transform: rotate(45deg);
+  background: #ffffff; border-right: 1px solid #e1e3e6; border-bottom: 1px solid #e1e3e6; transform: rotate(45deg);
 }}
 .st-key-assistant-launcher:hover .ma-bubble,
 .st-key-assistant-launcher:focus-within .ma-bubble {{ opacity: 1; transform: translateY(0); }}
 .ma-bubble-title {{ font-weight: 700; font-size: 1rem; margin: 0 0 6px; }}
-.ma-bubble-text {{ font-size: .86rem; line-height: 1.5; color: #4a5568; margin: 0; }}
+.ma-bubble-text {{ font-size: .86rem; line-height: 1.5; color: #585c63; margin: 0; }}
 .st-key-assistant-launch button {{
   width: 64px; height: 64px; min-height: 64px; border-radius: 50%; padding: 0; border: none;
-  background: radial-gradient(circle at 30% 25%, #9cc8ff 0%, #6aaaff 38%, #2f6fd6 72%, #1d3f86 100%);
-  box-shadow: 0 10px 26px rgba(42,111,214,.55), inset 0 -6px 12px rgba(0,0,0,.25);
+  background: radial-gradient(circle at 30% 25%, #8b9099 0%, #565b64 38%, #2f3238 72%, #16171a 100%);
+  box-shadow: 0 10px 26px rgba(22,23,26,.55), inset 0 -6px 12px rgba(0,0,0,.25);
   transition: transform .15s ease, box-shadow .15s ease;
 }}
-.st-key-assistant-launch button:hover {{ transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(42,111,214,.7); }}
-.st-key-assistant-launch button:focus-visible {{ outline: 3px solid #eef3fb; outline-offset: 3px; }}
+.st-key-assistant-launch button:hover {{ transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(22,23,26,.7); }}
+.st-key-assistant-launch button:focus-visible {{ outline: 3px solid #16171a; outline-offset: 3px; }}
 .st-key-assistant-launch button span[data-testid="stIconMaterial"] {{ font-size: 30px; color: #ffffff; }}
 .st-key-assistant-launch button p {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }}
 
 /* ---------- panel (right side) ---------- */
 .st-key-assistant-panel {{
   position: fixed; top: 0; right: 0; bottom: 0; width: {PANEL_WIDTH}px; z-index: 1000040;
-  background: #0f1622; border-left: 1px solid #28354a; box-shadow: -14px 0 40px rgba(0,0,0,.45);
+  background: #ffffff; border-left: 1px solid #e1e3e6; box-shadow: -14px 0 40px rgba(22,23,26,.16);
   padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
 }}
 .st-key-assistant-panel > div {{ width: 100%; }}
 .st-key-assistant-header {{ align-items: center; justify-content: space-between; flex-wrap: nowrap !important; }}
 .st-key-assistant-header button {{ padding: 4px 6px; min-height: 34px; }}
 .st-key-assistant-header button p {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }}
-.st-key-assistant-header button span[data-testid="stIconMaterial"] {{ font-size: 22px; color: #c5d3e6; }}
+.st-key-assistant-header button span[data-testid="stIconMaterial"] {{ font-size: 22px; color: #383b42; }}
 .st-key-assistant-header > div:first-child {{ flex: 1 1 auto; }}
-.ma-title {{ display: flex; align-items: center; gap: 10px; font-weight: 700; color: #eef3fb; font-size: 1rem; }}
+.ma-title {{ display: flex; align-items: center; gap: 10px; font-weight: 700; color: #16171a; font-size: 1rem; }}
 .ma-avatar {{
   width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; align-items: flex-end;
   justify-content: center; gap: 3px; padding-bottom: 9px;
-  background: radial-gradient(circle at 30% 25%, #9cc8ff 0%, #6aaaff 40%, #2f6fd6 75%, #1d3f86 100%);
+  background: radial-gradient(circle at 30% 25%, #8b9099 0%, #565b64 40%, #2f3238 75%, #16171a 100%);
 }}
 .ma-avatar span {{ display: block; width: 3px; border-radius: 2px; background: #ffffff; }}
 .ma-avatar span:nth-child(1) {{ height: 7px; }} .ma-avatar span:nth-child(2) {{ height: 11px; }}
 .ma-avatar span:nth-child(3) {{ height: 15px; }}
 .ma-avatar.large {{ width: 72px; height: 72px; gap: 5px; padding-bottom: 19px;
-  box-shadow: 0 10px 26px rgba(42,111,214,.45); }}
+  box-shadow: 0 10px 26px rgba(22,23,26,.45); }}
 .ma-avatar.large span {{ width: 6px; }} .ma-avatar.large span:nth-child(1) {{ height: 14px; }}
 .ma-avatar.large span:nth-child(2) {{ height: 22px; }} .ma-avatar.large span:nth-child(3) {{ height: 30px; }}
 .ma-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid #28354a; background: #121a28; color: #c5d3e6; font-size: .78rem; }}
-.ma-chip b {{ color: #eef3fb; }}
-.ma-greeting h3 {{ margin: 14px 0 6px; font-size: 1.25rem; color: #eef3fb; }}
-.ma-greeting p {{ margin: 0 0 6px; color: #9bacbf; font-size: .9rem; line-height: 1.55; }}
+  border: 1px solid #e1e3e6; background: #f1f2f4; color: #383b42; font-size: .78rem; }}
+.ma-chip b {{ color: #16171a; }}
+.ma-greeting h3 {{ margin: 14px 0 6px; font-size: 1.25rem; color: #16171a; }}
+.ma-greeting p {{ margin: 0 0 6px; color: #585c63; font-size: .9rem; line-height: 1.55; }}
 /* The conversation takes all remaining panel height, so the chat box sits at the bottom.
    Streamlit fixes the scroll height on the wrapper around the keyed container. */
 .st-key-assistant-panel [data-testid="stLayoutWrapper"]:has(> .st-key-assistant-messages) {{
   flex: 1 1 0% !important; height: auto !important; min-height: 160px; }}
 .st-key-assistant-messages {{ height: 100% !important; max-height: none !important; border: none !important; }}
 .st-key-assistant-messages [data-testid="stChatMessage"] {{ padding: .55rem .6rem; }}
-.ma-note {{ text-align: center; color: #9bacbf; font-size: .76rem; margin: 4px 0; }}
-.ma-note span {{ border: 1px solid #28354a; border-radius: 999px; padding: 2px 10px; }}
+.ma-note {{ text-align: center; color: #585c63; font-size: .76rem; margin: 4px 0; }}
+.ma-note span {{ border: 1px solid #e1e3e6; border-radius: 999px; padding: 2px 10px; }}
 .st-key-assistant-panel [data-testid="stChatInput"] {{ margin-top: 2px; }}
-.ma-footer {{ color: #7f90a6; font-size: .72rem; line-height: 1.4; margin: 0; }}
+.ma-footer {{ color: #585c63; font-size: .72rem; line-height: 1.4; margin: 0; }}
 [class*="st-key-assistant-suggest-"] button {{ text-align: left; justify-content: flex-start; border-radius: 12px; }}
 [class*="st-key-assistant-open-"] button {{ text-align: left; justify-content: flex-start; width: 100%;
   border-radius: 12px; padding: 10px 14px; }}

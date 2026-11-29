@@ -1,6 +1,6 @@
 """Stage 10 accessibility checks (proposal Section 3.5.2).
 
-* Text colours meet the WCAG 2.2 contrast minimum (4.5:1 for normal text) on every dark
+* Text colours meet the WCAG 2.2 contrast minimum (4.5:1 for normal text) on every
   background the dashboard uses; chart marks and bars meet 3:1 for graphics.
 * Signals never rely on colour alone: direction and risk are words ("Bullish (up)", "Low").
 * Every chart has a text alternative for screen readers.
@@ -15,12 +15,13 @@ from src import dashboard_theme
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 P = dashboard_theme.PALETTE
-BACKGROUNDS = {"page": P["background"], "panel": P["panel"], "chart": P["chart"], "sidebar": "#0e1623",
-               "table header": "#192437", "sidebar control": "#172235"}
+BACKGROUNDS = {"page": P["background"], "panel": P["panel"], "chart": P["chart"], "sidebar": P["sidebar"],
+               "table header": P["table_header"], "sidebar control": P["sidebar_control"]}
 TEXT = {"main text": P["text"], "secondary text": P["muted"], "accent/links": P["accent"],
-        "positive": P["positive"], "negative": P["negative"], "status pill": "#c5d3e6",
-        "status fresh": "#7fe0b9", "status stale": "#ffca7a", "status blocked": "#ff9ba6"}
-GRAPHICS = {"explanation bar up": "#46d9b0", "explanation bar down": "#ff7777", "price line": P["accent"]}
+        "positive": P["positive"], "negative": P["negative"], "status pill": P["pill"],
+        "status fresh": P["fresh"], "status stale": P["stale"], "status blocked": P["blocked"]}
+GRAPHICS = {"explanation bar up": P["bar_up"], "explanation bar down": P["bar_down"], "price line": P["accent"],
+            "SMA5 line": "#b7791f", "SMA20 and RSI line": "#0f766e"}
 
 
 def _luminance(colour: str) -> float:
