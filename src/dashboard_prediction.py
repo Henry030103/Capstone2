@@ -166,6 +166,8 @@ def render_prediction(
                 st.caption("EXCHANGE TRADING DATES")
                 st.write(f"Input trading date: **{result['input_date']}** · Target trading date: **{result['target_date']}**")
             _unusual_warning(result)
+            from src.dashboard_desk import render_guess_card
+            render_guess_card(ticker, result)
             with st.expander("Forecast details"):
                 if result["status"] != "historical":
                     st.caption(f"{result['freshness']} · Latest completed session {result['latest_completed_session']}")

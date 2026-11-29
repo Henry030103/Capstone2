@@ -19,6 +19,9 @@ class FakeSupabase:
         self.token_lifetime = token_lifetime
         self.users: dict[str, dict] = {}          # email -> {id, password, confirmed}
         self.rows: dict[str, dict] = {}           # user_id -> settings row
+        self.notes: dict[tuple, dict] = {}        # (user_id, ticker) -> note row
+        self.guesses: list[dict] = []             # guess rows with an id
+        self.next_guess_id = 1
         self.tokens: dict[str, str] = {}          # access token -> user id
         self.refresh_tokens: dict[str, str] = {}  # refresh token -> user id
         self.calls: list[dict] = []
@@ -94,7 +97,8 @@ class FakeSupabase:
             if method == "GET":
                 wanted = str(params.get("user_id", "")).removeprefix("eq.")
                 row = self.rows.get(wanted) if wanted == user_id else None        # row-level security
-                return 200, ([{k: row[k] for k in ("watchlist", "preferences") if k in row}] if row else [])
+                keys = ("watchlist", "preferences", "last_seen", "last_seen_at")
+                return 200, ([{k: row[k] for k in keys if k in row}] if row else [])
             if method == "POST":
                 if json["user_id"] != user_id:
                     return 403, {"message": "new row violates row-level security policy"}
@@ -106,4 +110,54 @@ class FakeSupabase:
                 if wanted == user_id:
                     self.rows.pop(user_id, None)
                 return 204, None
+        if path == "/rest/v1/user_stock_notes":
+            return self._notes(method, headers, json, params)
+        if path == "/rest/v1/user_guesses":
+            return self._guesses(method, headers, json, params)
         return 404, {"message": "not found"}
+
+    def _notes(self, method, headers, json, params):
+        user_id = self._user_for(headers)
+        if user_id is None:
+            return 401, {"message": "JWT expired"}
+        if method == "GET":
+            wanted = str(params.get("user_id", "")).removeprefix("eq.")
+            rows = [r for (uid, _), r in self.notes.items() if uid == user_id and wanted == user_id]
+            return 200, [{k: r[k] for k in ("ticker", "note", "rules")} for r in rows]
+        if method == "POST":
+            if json["user_id"] != user_id:
+                return 403, {"message": "new row violates row-level security policy"}
+            self.notes[(user_id, json["ticker"])] = dict(json)
+            return 201, None
+        if method == "DELETE":
+            if str(params.get("user_id", "")).removeprefix("eq.") == user_id:
+                self.notes.pop((user_id, str(params.get("ticker", "")).removeprefix("eq.")), None)
+            return 204, None
+        return 405, {"message": "method not allowed"}
+
+    def _guesses(self, method, headers, json, params):
+        user_id = self._user_for(headers)
+        if user_id is None:
+            return 401, {"message": "JWT expired"}
+        if method == "GET":
+            wanted = str(params.get("user_id", "")).removeprefix("eq.")
+            rows = [g for g in self.guesses if g["user_id"] == user_id and wanted == user_id]
+            rows.sort(key=lambda g: g["target_date"], reverse=True)
+            keys = ("id", "ticker", "input_date", "target_date", "guess", "model_direction", "actual")
+            return 200, [{k: g.get(k) for k in keys} for g in rows]
+        if method == "POST":
+            if json["user_id"] != user_id:
+                return 403, {"message": "new row violates row-level security policy"}
+            if any(g["user_id"] == user_id and g["ticker"] == json["ticker"] and g["target_date"] == json["target_date"]
+                   for g in self.guesses):
+                return 201, None                                   # ignore-duplicates
+            self.guesses.append({**json, "id": self.next_guess_id, "actual": None})
+            self.next_guess_id += 1
+            return 201, None
+        if method == "PATCH":
+            wanted_id = str(params.get("id", "")).removeprefix("eq.")
+            for g in self.guesses:
+                if str(g["id"]) == wanted_id and g["user_id"] == user_id:
+                    g.update(json)
+            return 204, None
+        return 405, {"message": "method not allowed"}

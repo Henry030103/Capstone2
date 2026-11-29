@@ -13,13 +13,21 @@ Optional feature, **off by default**. With it off, the dashboard behaves exactly
 | **Watchlist** | kept in the page address only | **saved to the account**, restored on any device |
 | **Default view** (market, stock, chart period, chart view) | no | saved, applied at sign in |
 | **AI assistant questions per visit** | 5 | 20 |
+| **My desk** page | locked | alerts, what changed, your scorecard, watchlist at a glance |
+| **You vs the model**: your own Up or Down call for the next trading day | a teaser only | one call per stock and day, scored after the close |
+| **My notes and alerts** on each stock | no | private note, "alert me when risk is High", "alert me when a one-day move is larger than X%" |
+
+How the My desk features work:
+- **Since your last visit:** press *Mark all as seen* on My desk to save a picture of your watchlist (latest close, risk level, forecast direction). Next time it lists what changed. Alerts and the changes list appear when you open My desk; nothing is emailed, because the app only runs while someone has it open.
+- **You vs the model:** your call is saved with the model's direction at that moment. When the target day's close is in the saved data, My desk scores it (a higher adjusted close than the previous session counts as Up; unchanged days are not scored). It is for learning, not advice.
+- **Notes and alert rules:** stored per stock in your account; the note is limited to 500 characters and the box warns users not to enter personal information.
 
 Sign-in itself is handled by Supabase Auth (email and password). The app never sees or stores a password beyond sending it to Supabase over HTTPS.
 
 ## 2. One-time Supabase setup (you do this; about 10 minutes)
 
 1. Go to https://supabase.com and create a free account and a new project (choose a region near you, for example Singapore). Write the database password somewhere safe. The app never needs it.
-2. In the project: **SQL Editor -> New query**, paste the whole of `docs/supabase-setup.sql`, and **Run**. It creates the `user_settings` table with row-level security (each user can only reach their own row).
+2. In the project: **SQL Editor -> New query**, paste the whole of `docs/supabase-setup.sql`, and **Run**. It creates three tables (`user_settings`, `user_stock_notes`, `user_guesses`), all with row-level security (each user can only reach their own rows). The file is safe to run again.
 3. **Authentication -> Providers -> Email**: keep *Confirm email* **on**. Under **Authentication -> Sign In / Providers** set the minimum password length to **8**.
 4. **Authentication -> URL Configuration**: set *Site URL* to `https://capstone2-stockmarketdesk.streamlit.app` (so confirmation and reset links come back to the app). Add `http://localhost:8501` under *Redirect URLs* for local testing.
 5. **Project Settings -> API**: copy the **Project URL** and the **anon public** key. (Never use the `service_role` key anywhere in this project.)
@@ -47,6 +55,7 @@ Do not paste these values into chat, commits or documents. To switch accounts of
 3. *Sign in*. You should see "Signed in as ...", the **Financials** section and the **Signal history** tab unlocked.
 4. Add or remove a stock in the watchlist, sign out, sign in again (or use another browser): the watchlist comes back.
 5. In Supabase **Table Editor -> user_settings** you should see one row for your user.
+6. Open **My desk** in the sidebar's *View* control. On a stock page make an Up or Down call, then save a note and an alert rule under *My notes and alerts*. Check that `user_guesses` and `user_stock_notes` each show a row for you only, and that a second account sees none of them.
 
 Things to know:
 - Refreshing the browser tab signs the user out (the sign-in token lives only in the tab's memory, never in the address or a cookie). Signing in again restores the saved watchlist and defaults.

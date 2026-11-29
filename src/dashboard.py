@@ -14,8 +14,9 @@ import streamlit as st
 
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import collection, company_profile, market_calendar, markets, on_demand, storage, universe
+from src import accounts, collection, company_profile, market_calendar, markets, on_demand, storage, universe
 from src.dashboard_account import render_account_panel, require_member
+from src.dashboard_desk import render_my_desk, render_notes_panel
 from src.dashboard_company import render_company_overview
 from src.dashboard_facts import render_key_facts
 from src.dashboard_financials import render_financials
@@ -472,6 +473,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     # historical summary and must remain visible when another view is selected.
     render_risk_outlook(frame, ticker)
     render_prediction(frame, ticker, revision, metadata)
+    render_notes_panel(ticker)
     overview, intraday_view, technical, signal_history, history, details, about = st.tabs(
         ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],
         key="market_tabs", on_change="rerun",
@@ -599,8 +601,10 @@ def main() -> None:
     with st.sidebar:
         brand()
         render_account_panel()
-        view = st.segmented_control("View", ["Stock", "Watchlist"], key="main_view", default="Stock",
-                                    help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks.")
+        view = st.segmented_control("View", ["Stock", "Watchlist", *(["My desk"] if accounts.is_enabled() else [])],
+                                    key="main_view", default="Stock",
+                                    help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks. "
+                                         "My desk (signed-in users): alerts, what changed and your scorecard.")
         ticker = _stock_selector()
         st.caption("Yahoo Finance via yfinance · Adjusted prices in each market's currency · Provider-reported "
                    "share volume")
@@ -615,8 +619,8 @@ def main() -> None:
                        "other stock, including Bursa Malaysia stocks, receives applied-model forecasts, tested "
                        "separately on other US and Bursa stocks.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
-    if view == "Watchlist":
-        render_watchlist_overview()
+    if view in ("Watchlist", "My desk"):
+        render_my_desk() if view == "My desk" else render_watchlist_overview()
         frame, metadata, revision = pd.DataFrame(), {}, "missing"
         if on_demand.has_data(ticker):
             try:

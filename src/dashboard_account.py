@@ -128,7 +128,7 @@ def _finish_sign_in(session: accounts.Session) -> None:
 
 def _sign_out(session: accounts.Session) -> None:
     accounts.sign_out(session)
-    for key in (SESSION_KEY, PENDING_KEY, "_pref_period", "_pref_view"):
+    for key in (SESSION_KEY, PENDING_KEY, "_pref_period", "_pref_view", "_desk_cache"):
         st.session_state.pop(key, None)
     st.session_state[NOTICE_KEY] = ("info", "Signed out.")
     st.rerun()
@@ -234,8 +234,9 @@ def render_account_panel() -> None:
         if session is not None:
             _signed_in_controls(session)
         else:
-            st.caption("Optional. Sign in to save your watchlist across devices and unlock Signal history, "
-                       "financial charts and more assistant questions.")
+            st.caption("Optional. Sign in to save your watchlist across devices, unlock Signal history and "
+                       "financial charts, get more assistant questions, and use My desk: alerts, what changed since "
+                       "your last visit, and a scorecard of your own Up or Down calls against the model.")
             with st.expander("Sign in or create an account"):
                 _signed_out_forms()
     st.divider()

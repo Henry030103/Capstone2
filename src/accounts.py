@@ -22,6 +22,7 @@ import os
 import re
 import time
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
 
 TIMEOUT_SECONDS = 10
 MIN_PASSWORD, MAX_PASSWORD = 8, 72
@@ -30,6 +31,14 @@ MAX_WATCHLIST = 30
 GUEST_SESSION_LIMIT = 5              # assistant questions per visit before signing in (members: normal limit)
 REFRESH_MARGIN_SECONDS = 60
 SETTINGS_TABLE = "user_settings"
+NOTES_TABLE = "user_stock_notes"
+GUESSES_TABLE = "user_guesses"
+MAX_NOTE_CHARS = 500
+MAX_ROWS = 200
+MIN_MOVE_ALERT, MAX_MOVE_ALERT = 0.5, 50.0
+GUESS_CHOICES = ("Bullish", "Bearish")
+ACTUAL_CHOICES = ("Bullish", "Bearish", "Unchanged")
+RISK_LEVELS = ("Low", "Medium", "High")
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 TICKER_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
@@ -124,6 +133,56 @@ def clean_preferences(value) -> dict:
     if value.get("view") in VIEWS:
         result["view"] = value["view"]
     return result
+
+
+def clean_iso_date(value) -> str | None:
+    text = str(value or "")
+    if len(text) < 10:
+        return None
+    try:
+        return date.fromisoformat(text[:10]).isoformat()
+    except ValueError:
+        return None
+
+
+def clean_snapshot(value) -> dict:
+    """{'AAPL': {'date': '2026-11-27', 'close': 358.54, 'risk': 'Medium', 'direction': 'Bearish'}}, validated."""
+    if not isinstance(value, dict):
+        return {}
+    result = {}
+    for key, item in value.items():
+        ticker = str(key).strip().upper()
+        if not TICKER_PATTERN.match(ticker) or not isinstance(item, dict) or len(result) >= MAX_WATCHLIST:
+            continue
+        try:
+            close = float(item.get("close"))
+        except (TypeError, ValueError):
+            close = None
+        if close is not None and close - close != 0:           # NaN or infinity
+            close = None
+        result[ticker] = {
+            "date": clean_iso_date(item.get("date")), "close": close,
+            "risk": item.get("risk") if item.get("risk") in RISK_LEVELS else None,
+            "direction": item.get("direction") if item.get("direction") in GUESS_CHOICES else None,
+        }
+    return result
+
+
+def clean_note(value) -> str:
+    text = "".join(ch for ch in str(value or "") if ch == "\n" or ch.isprintable())
+    return text.strip()[:MAX_NOTE_CHARS]
+
+
+def clean_rules(value) -> dict:
+    """{'risk_high': bool, 'move_pct': float | None}"""
+    rules = value if isinstance(value, dict) else {}
+    try:
+        move = float(rules.get("move_pct")) if rules.get("move_pct") not in (None, "") else None
+    except (TypeError, ValueError):
+        move = None
+    if move is not None and not (MIN_MOVE_ALERT <= move <= MAX_MOVE_ALERT):
+        move = None                                           # also drops NaN
+    return {"risk_high": bool(rules.get("risk_high")), "move_pct": move}
 
 
 # --------------------------------------------------------------------------- network
@@ -274,18 +333,23 @@ def reset_password(email: str) -> None:
 def load_settings(session: Session) -> dict:
     """{'watchlist': [...], 'preferences': {...}} for the signed-in user (empty when nothing saved)."""
     body = _call("GET", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token,
-                 params={"user_id": f"eq.{session.user_id}", "select": "watchlist,preferences"})
+                 params={"user_id": f"eq.{session.user_id}", "select": "watchlist,preferences,last_seen,last_seen_at"})
     row = body[0] if isinstance(body, list) and body and isinstance(body[0], dict) else {}
-    return {"watchlist": clean_watchlist(row.get("watchlist")), "preferences": clean_preferences(row.get("preferences"))}
+    return {"watchlist": clean_watchlist(row.get("watchlist")), "preferences": clean_preferences(row.get("preferences")),
+            "last_seen": clean_snapshot(row.get("last_seen")), "last_seen_at": clean_iso_date(row.get("last_seen_at"))}
 
 
-def save_settings(session: Session, *, watchlist: list[str] | None = None, preferences: dict | None = None) -> None:
+def save_settings(session: Session, *, watchlist: list[str] | None = None, preferences: dict | None = None,
+                  last_seen: dict | None = None) -> None:
     """Upsert only the parts given. Row-level security limits this to the user's own row."""
     payload: dict = {"user_id": session.user_id}
     if watchlist is not None:
         payload["watchlist"] = clean_watchlist(watchlist)
     if preferences is not None:
         payload["preferences"] = clean_preferences(preferences)
+    if last_seen is not None:
+        payload["last_seen"] = clean_snapshot(last_seen)
+        payload["last_seen_at"] = datetime.now(timezone.utc).isoformat()
     if len(payload) == 1:
         return
     _call("POST", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token, json=payload,
@@ -296,3 +360,80 @@ def save_settings(session: Session, *, watchlist: list[str] | None = None, prefe
 def delete_settings(session: Session) -> None:
     _call("DELETE", f"/rest/v1/{SETTINGS_TABLE}", token=session.access_token,
           params={"user_id": f"eq.{session.user_id}"})
+
+
+# --------------------------------------------------------------------------- notes and alert rules
+
+def load_notes(session: Session) -> dict:
+    """{'AAPL': {'note': '...', 'rules': {...}}} for the signed-in user."""
+    body = _call("GET", f"/rest/v1/{NOTES_TABLE}", token=session.access_token,
+                 params={"user_id": f"eq.{session.user_id}", "select": "ticker,note,rules", "limit": str(MAX_ROWS)})
+    result = {}
+    for row in body if isinstance(body, list) else []:
+        if isinstance(row, dict) and TICKER_PATTERN.match(str(row.get("ticker", "")).upper()):
+            result[str(row["ticker"]).upper()] = {"note": clean_note(row.get("note")),
+                                                  "rules": clean_rules(row.get("rules"))}
+    return result
+
+
+def save_note(session: Session, ticker: str, note: str, rules: dict) -> None:
+    ticker = str(ticker).strip().upper()
+    if not TICKER_PATTERN.match(ticker):
+        raise AccountError("bad_ticker", "That stock symbol is not valid.")
+    payload = {"user_id": session.user_id, "ticker": ticker, "note": clean_note(note), "rules": clean_rules(rules),
+               "updated_at": datetime.now(timezone.utc).isoformat()}
+    _call("POST", f"/rest/v1/{NOTES_TABLE}", token=session.access_token, json=payload,
+          params={"on_conflict": "user_id,ticker"},
+          extra_headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+
+
+def delete_note(session: Session, ticker: str) -> None:
+    _call("DELETE", f"/rest/v1/{NOTES_TABLE}", token=session.access_token,
+          params={"user_id": f"eq.{session.user_id}", "ticker": f"eq.{str(ticker).strip().upper()}"})
+
+
+# --------------------------------------------------------------------------- "you vs the model" guesses
+
+def _clean_guess_row(row) -> dict | None:
+    if not isinstance(row, dict):
+        return None
+    ticker = str(row.get("ticker", "")).strip().upper()
+    target, entered = clean_iso_date(row.get("target_date")), clean_iso_date(row.get("input_date"))
+    guess = row.get("guess")
+    if not TICKER_PATTERN.match(ticker) or target is None or entered is None or guess not in GUESS_CHOICES:
+        return None
+    actual = row.get("actual")
+    return {"id": row.get("id"), "ticker": ticker, "input_date": entered, "target_date": target, "guess": guess,
+            "model_direction": row.get("model_direction") if row.get("model_direction") in GUESS_CHOICES else None,
+            "actual": actual if actual in ACTUAL_CHOICES else None}
+
+
+def load_guesses(session: Session) -> list[dict]:
+    body = _call("GET", f"/rest/v1/{GUESSES_TABLE}", token=session.access_token,
+                 params={"user_id": f"eq.{session.user_id}",
+                         "select": "id,ticker,input_date,target_date,guess,model_direction,actual",
+                         "order": "target_date.desc", "limit": str(MAX_ROWS)})
+    rows = [_clean_guess_row(row) for row in body] if isinstance(body, list) else []
+    return [row for row in rows if row]
+
+
+def add_guess(session: Session, ticker: str, input_date: str, target_date: str, guess: str,
+              model_direction: str | None) -> None:
+    """One guess per stock and target day; a second attempt for the same day is ignored."""
+    row = _clean_guess_row({"ticker": ticker, "input_date": input_date, "target_date": target_date, "guess": guess,
+                            "model_direction": model_direction})
+    if row is None:
+        raise AccountError("bad_guess", "That guess could not be saved.")
+    payload = {"user_id": session.user_id, **{k: row[k] for k in ("ticker", "input_date", "target_date", "guess",
+                                                                    "model_direction")}}
+    _call("POST", f"/rest/v1/{GUESSES_TABLE}", token=session.access_token, json=payload,
+          params={"on_conflict": "user_id,ticker,target_date"},
+          extra_headers={"Prefer": "resolution=ignore-duplicates,return=minimal"})
+
+
+def resolve_guess(session: Session, guess_id, actual: str) -> None:
+    if actual not in ACTUAL_CHOICES:
+        raise AccountError("bad_guess", "That result could not be saved.")
+    _call("PATCH", f"/rest/v1/{GUESSES_TABLE}", token=session.access_token,
+          json={"actual": actual, "resolved_at": datetime.now(timezone.utc).isoformat()},
+          params={"id": f"eq.{guess_id}", "user_id": f"eq.{session.user_id}"})

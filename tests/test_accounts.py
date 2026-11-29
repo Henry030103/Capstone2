@@ -203,6 +203,11 @@ def test_password_reset_looks_the_same_for_unknown_addresses(service):
 
 # ------------------------------------------------------------------ saved settings
 
+def core(settings: dict) -> dict:
+    """The watchlist and preferences only (the My desk fields are tested separately)."""
+    return {"watchlist": settings["watchlist"], "preferences": settings["preferences"]}
+
+
 def _member(service, email="a@b.co"):
     service.add_user(email, "correct horse")
     return accounts.sign_in(email, "correct horse")
@@ -210,10 +215,10 @@ def _member(service, email="a@b.co"):
 
 def test_settings_round_trip(service):
     session = _member(service)
-    assert accounts.load_settings(session) == {"watchlist": [], "preferences": {}}
+    assert core(accounts.load_settings(session)) == {"watchlist": [], "preferences": {}}
     accounts.save_settings(session, watchlist=["aapl", "MY.1155"], preferences={"market": "MY", "period": "6M"})
-    assert accounts.load_settings(session) == {"watchlist": ["AAPL", "MY.1155"],
-                                               "preferences": {"market": "MY", "period": "6M"}}
+    assert core(accounts.load_settings(session)) == {"watchlist": ["AAPL", "MY.1155"],
+                                                     "preferences": {"market": "MY", "period": "6M"}}
 
 
 def test_saving_one_part_leaves_the_other_untouched(service):
@@ -221,7 +226,7 @@ def test_saving_one_part_leaves_the_other_untouched(service):
     accounts.save_settings(session, watchlist=["AAPL"], preferences={"view": "Candlestick"})
     accounts.save_settings(session, watchlist=["MSFT"])
     assert "preferences" not in service.calls[-1]["json"]
-    assert accounts.load_settings(session) == {"watchlist": ["MSFT"], "preferences": {"view": "Candlestick"}}
+    assert core(accounts.load_settings(session)) == {"watchlist": ["MSFT"], "preferences": {"view": "Candlestick"}}
 
 
 def test_saving_nothing_sends_nothing(service):
@@ -236,7 +241,7 @@ def test_users_cannot_read_or_change_each_others_settings(service):
     accounts.save_settings(alice, watchlist=["AAPL"])
     assert accounts.load_settings(bob)["watchlist"] == []
     forged = accounts.Session(bob.access_token, bob.refresh_token, bob.expires_at, alice.user_id, "alice@b.co")
-    assert accounts.load_settings(forged) == {"watchlist": [], "preferences": {}}
+    assert core(accounts.load_settings(forged)) == {"watchlist": [], "preferences": {}}
     with pytest.raises(accounts.AccountError):
         accounts.save_settings(forged, watchlist=["EVIL"])
     assert accounts.load_settings(alice)["watchlist"] == ["AAPL"]
@@ -275,7 +280,7 @@ def test_load_tolerates_odd_shapes(service):
         service_http = accounts._http
         accounts._http = accounts_http
         try:
-            assert accounts.load_settings(session) == {"watchlist": [], "preferences": {}}
+            assert core(accounts.load_settings(session)) == {"watchlist": [], "preferences": {}}
         finally:
             accounts._http = service_http
 
