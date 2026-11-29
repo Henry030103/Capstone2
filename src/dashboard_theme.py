@@ -38,6 +38,7 @@ _STYLES_TEMPLATE = """
 .md-meta {font-size:.82rem;line-height:1.5;color:@muted@;}
 .md-context {color:@muted@;font-size:.85rem;line-height:1.55;margin:.3rem 0 .8rem;}
 .st-key-history-preview [data-testid="stElementToolbar"], .st-key-desk-watchlist [data-testid="stElementToolbar"] {display:none;}
+[data-testid="stElementToolbarButton"]:has(button[aria-label^="Download as CSV"]) {display:none;}
 .md-identity {display:flex;align-items:center;gap:1rem;margin:.1rem 0 .15rem;}
 .md-avatar {flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:@text@;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;letter-spacing:-.02em;}
 .md-avatar.logo {background-color:#ffffff;border:1px solid @border@;background-repeat:no-repeat;background-position:center;background-size:56%;}

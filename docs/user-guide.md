@@ -2,7 +2,7 @@
 
 This guide is for anyone using the **Market desk** dashboard, including user-testing participants, the supervisor and examiners. It explains what each part of the screen means and how to use it. You need no knowledge of programming or trading.
 
-Screenshots were taken on 28 November 2026, so the prices and dates in them will differ from what you see.
+Screenshots were taken on 29 November 2026, so the prices and dates in them will differ from what you see.
 
 > **Important.** Market desk is a university decision-support prototype. It shows information and model estimates. It does **not** tell you to buy or sell, and it cannot predict prices with certainty. Do not use it as financial advice.
 
@@ -20,6 +20,7 @@ Screenshots were taken on 28 November 2026, so the prices and dates in them will
 10. [What the dashboard can and cannot tell you](#10-what-the-dashboard-can-and-cannot-tell-you)
 11. [Common questions and problems](#11-common-questions-and-problems)
 12. [Words used on the screen](#12-words-used-on-the-screen)
+13. [Optional: accounts and My desk](#13-optional-accounts-and-my-desk)
 
 ## 1. What Market desk does
 
@@ -27,6 +28,8 @@ Market desk shows the daily price history of a stock, together with two forecast
 
 - **Risk outlook.** How much the price is likely to move up or down each day over the next 20 trading days: Low, Medium or High. This was tested as **fairly reliable**.
 - **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. This was tested as **low reliability**, close to a coin toss, and is shown as a secondary signal.
+
+Each stock page also shows the price and how it has changed over time, a **Key facts** card, **company information**, **key statistics** and **financial charts** (revenue and profit). Gauges show the risk level, the direction estimate and a summary of technical indicators at a glance.
 
 It covers every listed **US** stock (about 5,900) and every **Bursa Malaysia** stock (about 1,060). Five US stocks, Apple, Microsoft, Amazon, Alphabet and NVIDIA, were used to build and test the model. They are marked with a ⭐.
 
@@ -50,7 +53,7 @@ The page has two parts:
 
 In the sidebar, from top to bottom:
 
-1. **View.** *Stock* shows one stock in full. *Watchlist* shows your saved stocks side by side (section 7).
+1. **View.** *Stock* shows one stock in full. *Watchlist* shows your saved stocks side by side (section 7). *My desk* appears only when accounts are switched on (section 13).
 2. **Market.** *United States · USD* or *Malaysia (Bursa) · MYR*. Under it, a line says whether that market is open now, for example "Closed · next session Mon 30 Nov".
 3. **Exchange** (US) or **Show** (Malaysia). This narrows the list. For Malaysia, *Top 100 (largest)* is the default; choose *All Bursa stocks* to see every one.
 4. **Stock.** Click the box and **start typing**. You can type a symbol (TSLA), a company name (Tesla), or for Malaysia a short name, code or company (MAYBANK, 1155 or Malayan Banking). Then pick the stock from the list.
@@ -63,7 +66,7 @@ When you switch market, the dashboard remembers the last stock you looked at in 
 
 Read the page from top to bottom.
 
-**The heading** shows the company name and symbol, and one of two labels:
+**The heading** shows the company **logo** (or the ticker symbol if no logo is available), the company name, and its symbol and exchange. Under it is one of two labels:
 
 - ⭐ **Evaluated**: one of the five stocks used to build and test the model;
 - **Applied model**: any other stock. The same model is applied to it, and a note says how well it worked when tested on other stocks of that market.
@@ -75,19 +78,27 @@ Read the page from top to bottom.
 | Up to date · Completed daily data (green) | The latest finished trading day is saved. |
 | Saved data needs a refresh (amber) | Newer trading days exist. Press **Refresh market data** (section 9). |
 
-**The four cards** describe the latest completed trading day: the closing price, the change from the previous day (in money and %), the number of shares traded, and the date.
+**The price** is shown large, with the change from the previous trading day in money and %, in green (up) or red (down). The line under it gives the date of that closing price. Prices are *adjusted* closing prices (section 12).
 
-**Risk Outlook — Next 20 Trading Days.** This is the main forecast.
+**The price chart** sits directly under the price. Choose a period (1M, 3M, 6M, YTD, 1Y, All or Custom) and *Line* or *Candlestick*. The line and its shading are green when the price rose over the chosen period and red when it fell. Volume (shares traded) is shown underneath. Drag across the chart to zoom; double-click to reset.
+
+**The period tiles** under the chart show how much the price has changed over 1 day, 5 days, 1 month, 3 months, 6 months, year to date, 1 year, 5 years and all saved time. Green is a rise and red a fall. A tile reads **n/a** when the saved history does not go back far enough, so it never guesses.
+
+![The price tiles and the Key facts card](images/user-guide/08-tiles-and-key-facts.png)
+
+**Key facts today** is a card with one short fact at a time, such as the latest move, the 52-week range, how big recent daily moves have been, trading volume against normal, and how far the price is from its 20- and 200-day averages. Use the **‹ ›** buttons or the dots to move between facts. The facts are worked out only from the saved daily prices. They are **not news** and **not advice**.
+
+**Risk Outlook — Next 20 Trading Days.** This is the main forecast, drawn as a dial with three zones (Low, Medium, High). The needle's position follows the size of the expected daily move.
 
 - **Risk level:** Low, Medium or High.
 - **Typical daily price move:** the size of an ordinary day's move, up or down, for example 1.8%. Below it, the stock's own usual move is shown for comparison.
 - **Reliability:** how often the risk level was right in testing, compared with guessing. For example, "Correct 57 of 100 times … (random guess: 33)".
 
-![The direction forecast, the responsible-use notice and the tabs](images/user-guide/02-forecast.png)
+![The risk and direction dials, the responsible-use notice and the tabs](images/user-guide/02-forecast.png)
 
-**Next Trading Day Direction.** This is the secondary forecast.
+**Next Trading Day Direction.** This is the secondary forecast, drawn as a dial from strongly bearish (left, red) to strongly bullish (right, green).
 
-- **Predicted direction:** Bullish (up) or Bearish (down).
+- **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12), so the needle does not move with it.
 - **Reliability:** always shown honestly. "Low · Correct about 50 of 100 times in testing" means it is close to a coin toss.
 - **Exchange trading dates:** the input date (the last finished day the model used) and the target date (the day being forecast).
 - **Forecast details:** the model's score for each direction and when the forecast was made.
@@ -115,13 +126,34 @@ Below the forecasts are seven tabs. Changing tab never changes the forecast.
 
 | Tab | What it shows |
 | --- | --- |
-| **Overview** | A price chart with volume underneath. Choose a period (1M, 3M, 6M, YTD, 1Y, All or Custom) and *Line* or *Candlestick*. Drag across the chart to zoom; double-click to reset. |
+| **Overview** | **Company info** (sector, industry, CEO, headquarters, employees, website and a short description), **Key stats** and **Financials** (section 6.1). |
 | **Intraday** | Today's prices in five-minute steps during market hours. Press the refresh button for new bars. Auto-refresh (every two minutes) starts **off**. The provider's delay is not verified, so this is not a live trading feed. |
-| **Technical indicators** | The price with 5-day and 20-day averages, plus RSI-14 and MACD, two common momentum measures. The first opening for a stock can take about 10 seconds. |
+| **Technical indicators** | An **Indicator summary** dial (section 6.2), then the price with 5-day and 20-day averages, plus RSI-14 and MACD, two common momentum measures. The first opening for a stock can take about 10 seconds. |
 | **Signal history** | Past forecasts and whether they came true (see below). |
 | **History** | The daily prices as a table, for the chosen chart period. |
 | **Data quality** | Checks run on the downloaded data, and where and when it came from. |
 | **About** | The project, its data sources, and data and privacy. |
+
+### 6.1 Overview: company information, key statistics and financials
+
+![Company information and key statistics](images/user-guide/09-company-info.png)
+
+- **Company info** and **Key stats** (market value, dividend yield, price-to-earnings ratio, earnings per share, net income, revenue, shares available to trade and beta) come from **Yahoo Finance**. Revenue and net income are the latest **trailing twelve months (TTM)**. A value Yahoo does not provide reads **Not available**; nothing is estimated.
+- This information describes the company. **It is not used by the forecasting model.**
+
+![The Financials section](images/user-guide/10-financials.png)
+
+- **Performance** shows revenue (grey bars) and net income (green bars; red for a loss) for recent years, with the **net margin** (net income as a % of revenue) as a line. Choose *Annual* or *Quarterly* above the charts.
+- **Revenue to profit conversion** is a waterfall for the latest period: it starts at revenue, subtracts costs and taxes step by step, and ends at net income. Banks do not report some lines (such as gross profit), so those steps are left out and a subtotal worked out from reported lines is marked "implied".
+- If Yahoo has no statements for a stock, a message says so. The rest of the page is unaffected.
+
+### 6.2 Technical indicators: the summary dial
+
+![The indicator summary dial and its five readings](images/user-guide/11-indicator-summary.png)
+
+The **Indicator summary** counts five simple readings on the latest saved day (price against its 20-day average, 5-day against 20-day average, RSI-14, MACD and 5-day momentum). Each is **Bullish**, **Bearish** or **Neutral**, and the dial shows their balance from *Strongly bearish* to *Strongly bullish*. **This is separate from the Next Trading Day Direction forecast, so the two can disagree.** It describes where the indicators sit now; it is not a forecast.
+
+### 6.3 Signal history
 
 ![Signal history for Apple](images/user-guide/04-signal-history.png)
 
@@ -145,7 +177,7 @@ Choose **View → Watchlist** in the sidebar to see all your saved stocks in one
 - **Edit watchlist** lets you add or remove several stocks at once. It holds up to 30, and US and Malaysian stocks can be mixed.
 - The list starts with the five ⭐ stocks.
 
-**The watchlist is stored in the page's web address** (the part after `?watch=`). Nothing is saved on the server and there is no account. **Bookmark the page** to keep your list, or copy the address to share it.
+**The watchlist is stored in the page's web address** (the part after `?watch=`). Nothing is saved on the server and, by default, there is no account (an optional account that saves the list for you is described in section 13). **Bookmark the page** to keep your list, or copy the address to share it.
 
 ## 8. The assistant (chat)
 
@@ -157,7 +189,7 @@ The round chat button at the bottom right opens the **Market desk assistant**. I
 - The label at the top says which stock and which data date it is talking about. Switch stock in the sidebar to talk about another.
 - Under each answer, a note says the answer is AI-generated; **check it against the dashboard**.
 - The 🕘 button shows earlier conversations from this visit; the ✎ button starts a new chat.
-- Limits: 20 questions per visit, a short pause between questions, and a shared daily limit.
+- Limits: 20 questions per visit, a short pause between questions, and a shared daily limit. If accounts are switched on (section 13), visitors who have not signed in get 5 questions per visit.
 
 The assistant will **not** give buy, sell or hold advice, price targets or guarantees. It politely refuses such questions.
 
@@ -183,6 +215,7 @@ When the label says **Saved data needs a refresh**, press **Refresh market data*
 | Estimate how much a stock is likely to move each day (fairly reliable in testing) | Tell you whether to buy, sell or hold |
 | Show a direction estimate, honestly labelled as low reliability | Predict prices with certainty; the direction forecast is right only about half the time |
 | Explain which indicators drove an estimate | Explain why the market actually moved (news, earnings and events are not used) |
+| Show company facts and reported financial figures from Yahoo Finance | Guarantee those figures are complete or current; they can be delayed or missing, and they are not used by the model |
 | Keep an honest record of past forecasts | Account for your own situation, costs or taxes |
 
 The data comes from **Yahoo Finance** through the `yfinance` tool and is for personal, non-commercial use. See [Data use and privacy](data-use-and-privacy.md).
@@ -202,6 +235,10 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | The assistant says it is not set up | The Gemini key is missing on this copy. Everything else still works; tell the developer. |
 | My watchlist disappeared | The list lives in the web address. Use the bookmarked address, or add the stocks again. |
 | The sidebar is gone | Press the arrow button (**>**) at the top left. |
+| The company logo is missing (a circle with the ticker is shown instead) | Logos load from a public icon service. If it is unavailable or the company's website is unknown, the ticker is shown. Nothing else is affected. |
+| A key statistic says **Not available**, or the Financials section says statements are unavailable | Yahoo Finance did not provide that figure for this stock. This is common for some Malaysian stocks. Nothing is estimated. |
+| A period tile says **n/a** | The saved history does not go back that far. |
+| The indicator summary says Strongly bullish but the direction forecast says Bearish | They are different things (section 6.2). The summary describes current indicators; the forecast is the model's estimate for the next day. |
 
 ## 12. Words used on the screen
 
@@ -219,4 +256,32 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | **MACD** | Moving Average Convergence Divergence: the gap between a short and a long price average, used to describe momentum. |
 | **SMA5 / SMA20** | Simple moving averages: the average closing price over the last 5 or 20 days. |
 | **Volume** | The number of shares traded in the day. |
+| **Dial (gauge)** | A half-circle with a needle. For the risk outlook the needle follows the expected daily move; for the direction forecast it shows direction only. |
+| **TTM** | Trailing twelve months: the most recent four reported quarters added together. |
+| **Net margin** | Net income divided by revenue, as a percentage. |
+| **Waterfall chart** | A chart that starts at one figure and shows each step up or down until it reaches the final figure. |
 | **Candlestick** | A chart that shows each day's opening, highest, lowest and closing price. Green: closed higher than it opened; red: closed lower. |
+
+## 13. Optional: accounts and My desk
+
+Signing in is **optional and switched off by default**. When the developer switches it on, an **Account** box appears at the top of the sidebar. You can use the dashboard without an account, but signed-in users also get:
+
+| Feature | Guest | Signed in |
+| --- | --- | --- |
+| Prices, chart, tiles, key facts, dials, forecasts, company info and key stats | yes | yes |
+| **Financial charts** and the **Signal history** tab | locked | yes |
+| **Watchlist** | kept in the page address only | saved to your account, so it follows you to any device |
+| **Default view** (market, stock, chart period and chart view) | no | saved with *Save current view as my default* |
+| **Assistant questions per visit** | 5 | 20 |
+| **My desk** (View → My desk) | locked | yes |
+
+**Creating an account.** Open *Account → Sign in or create an account → Create account*, enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then sign in. Your password is handled by the Supabase service and is never stored by Market desk. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
+
+**My desk** gathers things that only make sense for you:
+
+- **Alerts** from your own rules, for example "AAPL: the risk level is High". Set rules under **My notes and alerts** on a stock page: a private note (up to 500 characters; do not enter personal information), *alert me when the risk level is High* and *alert me when a one-day move is larger than X%*. Alerts appear when you open My desk; nothing is emailed.
+- **Since your last visit** lists what changed in your watchlist (price, risk level, direction forecast). Press **Mark all as seen** to count changes from now.
+- **You vs the model.** On a stock page, under the direction forecast, press **I think Up** or **I think Down** to make your own call for the next trading day. After that day closes, My desk scores your call against the real result and against the model's forecast. A higher close than the previous session counts as Up; unchanged days are not scored. This is for learning, not advice, and a few days prove nothing because the model's direction forecast is itself close to chance.
+- **Watchlist at a glance** with your notes.
+
+To remove your saved data, open *Account → Delete my saved settings*. Ask the developer if you want your account deleted completely. See [Data use and privacy](data-use-and-privacy.md) for exactly what is stored.
