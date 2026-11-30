@@ -156,8 +156,17 @@ def test_requests_carry_only_the_public_anon_key(service):
     service.add_user("a@b.co", "correct horse")
     accounts.sign_in("a@b.co", "correct horse")
     sent = service.calls[0]
-    assert sent["headers"]["apikey"] == ANON_KEY and sent["headers"]["Authorization"] == f"Bearer {ANON_KEY}"
+    assert sent["headers"]["apikey"] == ANON_KEY
+    assert "Authorization" not in sent["headers"]          # works with old anon keys and new publishable keys
     assert sent["url"].startswith(BASE)
+
+
+def test_signed_in_requests_carry_the_users_token_not_the_public_key(service):
+    service.add_user("a@b.co", "correct horse")
+    session = accounts.sign_in("a@b.co", "correct horse")
+    accounts.load_settings(session)
+    sent = service.calls[-1]
+    assert sent["headers"]["Authorization"] == f"Bearer {session.access_token}" and sent["headers"]["apikey"] == ANON_KEY
 
 
 # ------------------------------------------------------------------ tokens

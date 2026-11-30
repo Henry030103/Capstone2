@@ -234,8 +234,12 @@ def _call(method: str, path: str, *, token: str | None = None, json=None, params
     if settings is None:
         raise AccountError("disabled", "Accounts are not switched on for this app.")
     url, anon_key = settings
-    headers = {"apikey": anon_key, "Authorization": f"Bearer {token or anon_key}",
-               "Content-Type": "application/json", **(extra_headers or {})}
+    # The public key always goes in 'apikey'. 'Authorization' carries only a signed-in user's token:
+    # newer Supabase publishable keys (sb_publishable_...) are not JWTs and are refused as a Bearer token,
+    # while the older anon key works either way, so leaving it out suits both kinds of key.
+    headers = {"apikey": anon_key, "Content-Type": "application/json", **(extra_headers or {})}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     try:
         status, body = _http(method, f"{url}{path}", headers, json, params)
     except Exception as error:  # noqa: BLE001 - network failure of any kind
