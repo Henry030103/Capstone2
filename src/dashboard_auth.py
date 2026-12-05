@@ -239,7 +239,7 @@ def render_top_bar(view: str | None) -> None:
     if accounts.is_enabled():
         views.append(("My desk", ":material/dashboard:"))
     with st.container(key="topbar"):
-        brand_col, nav_col, account_col = st.columns([2.3, 3.4, 2.3], vertical_alignment="center", gap="small")
+        brand_col, nav_col, account_col = st.columns([2.8, 3.3, 1.9], vertical_alignment="center", gap="small")
         with brand_col:
             st.html(TOPBAR_BRAND)
         with nav_col:
@@ -255,6 +255,12 @@ def render_top_bar(view: str | None) -> None:
         with account_col:
             with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                               gap="small", key="topbar-account"):
+                with st.popover("Menu", icon=":material/menu:", key="topbar-menu"):   # phones only (CSS)
+                    for name, icon in views:
+                        slug = name.lower().replace(" ", "_")
+                        target = (open_page, ("home",)) if name == "Home" else (_go_view, (name,))
+                        st.button(name, key=f"nav_m_{slug}", type="tertiary", icon=icon, width="stretch",
+                                  on_click=target[0], args=target[1])
                 if not accounts.is_enabled():
                     pass
                 elif session is None:
@@ -268,4 +274,5 @@ def render_top_bar(view: str | None) -> None:
                         acct.signed_in_menu(session, go_view=_go_view)
     active = (view or "Stock").lower().replace(" ", "_")
     st.html(f'<style>.st-key-nav_{active} button {{border-bottom:2px solid #16171a;border-radius:0;}}'
-            f'.st-key-nav_{active} button p {{font-weight:650;color:#16171a;}}</style>')
+            f'.st-key-nav_{active} button p, .st-key-nav_m_{active} button p {{font-weight:700;color:#16171a;}}'
+            '</style>')

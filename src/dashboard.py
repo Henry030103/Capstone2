@@ -646,11 +646,11 @@ def main() -> None:
         show_pending_notice()
         render_home(_home_tiles(), choose_stock)
         return
+    views = ("Stock", "Watchlist", *(("My desk",) if accounts.is_enabled() else ()))
+    view = st.session_state.get("main_view")                # set by the top bar (Stock / Watchlist / My desk)
+    if view not in views:
+        view = st.session_state["main_view"] = "Stock"
     with st.sidebar:
-        view = st.segmented_control("View", ["Stock", "Watchlist", *(["My desk"] if accounts.is_enabled() else [])],
-                                    key="main_view", default="Stock",
-                                    help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks. "
-                                         "My desk (signed-in users): alerts, what changed and your scorecard.")
         ticker = _stock_selector()
         st.caption("Yahoo Finance via yfinance · Adjusted prices in each market's currency · Provider-reported "
                    "share volume")

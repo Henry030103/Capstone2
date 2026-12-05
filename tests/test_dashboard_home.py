@@ -117,3 +117,43 @@ def test_members_go_straight_to_the_dashboard(home_on, service):
     app = sign_in(run_app())
     app.run()
     assert not on_home(app)
+
+
+# ------------------------------------------------------------------ Phase 3: design and phone menu
+
+def test_home_page_has_its_own_backdrop(home_on):
+    body = html_of(run_app())
+    assert '[data-testid="stAppViewContainer"]' in body and "radial-gradient" in body
+    assert "<svg" in dashboard_home.backdrop_svg() and "polyline" in dashboard_home.backdrop_svg()
+
+
+def test_backdrop_is_left_off_the_dashboard(home_on):
+    app = run_app()
+    app.button(key="home-cta-primary").click().run()
+    assert '[data-testid="stAppViewContainer"] {background-color:#f6f7f9' not in html_of(app)
+
+
+def test_closing_band_button(home_on, service):
+    app = run_app()
+    app.button(key="home-band-btn").click().run()                   # "Create free account"
+    assert app.query_params["page"] == "signup"
+
+
+def test_closing_band_opens_dashboard_when_accounts_are_off(home_on):
+    app = run_app()
+    app.button(key="home-band-btn").click().run()
+    assert not on_home(app)
+
+
+def test_phone_menu_has_every_page_link(home_on, service):
+    app = run_app()
+    assert {"nav_m_home", "nav_m_stock", "nav_m_watchlist", "nav_m_my_desk"} <= keys(app)
+    app.button(key="nav_m_watchlist").click().run()
+    assert not on_home(app) and app.session_state["main_view"] == "Watchlist"
+
+
+def test_sidebar_has_no_view_switch(synthetic_backend):
+    app = run_app()
+    assert not [c for c in app.segmented_control if c.key == "main_view"]
+    app.button(key="nav_watchlist").click().run()
+    assert app.session_state["main_view"] == "Watchlist"

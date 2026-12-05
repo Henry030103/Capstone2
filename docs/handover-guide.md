@@ -343,7 +343,7 @@ Off by default. With it off there is no Account box, nothing is stored about vis
 - A sidebar **Account** box (sign in, create account, password reset, sign out, save defaults, delete saved settings).
 - **Financial charts** and the **Signal history** tab are for signed-in users only; the assistant gives guests 5 questions per visit instead of 20.
 - The watchlist and default view are saved to the account.
-- **View → My desk** (signed-in users): alerts from the user's own rules, what changed since the last visit, the "You vs the model" scorecard, and a watchlist overview. On a stock page: *My notes and alerts* and the **I think Up / I think Down** buttons.
+- **My desk** in the top bar (signed-in users): alerts from the user's own rules, what changed since the last visit, the "You vs the model" scorecard, and a watchlist overview. On a stock page: *My notes and alerts* and the **I think Up / I think Down** buttons.
 
 **What is stored (Supabase).** Email address and password hash (managed by Supabase Auth), plus the tables `user_settings` (watchlist, default view, last-seen snapshot), `user_stock_notes` (private note and alert rules) and `user_guesses` (the user's calls, the model's direction and the later outcome). All have row-level security so a user reaches only their own rows. The statement of exactly what is stored is in [data-use-and-privacy.md](data-use-and-privacy.md).
 

@@ -109,7 +109,7 @@ def test_hostile_watchlist_link_is_ignored_safely(backend):  # noqa: F811
     app.query_params["watch"] = ",".join(hostile)
     app.run()
     assert not app.exception
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     app.run()
     assert not app.exception
     assert list(app.dataframe[0].value["Stock"]) == ["AAPL"]

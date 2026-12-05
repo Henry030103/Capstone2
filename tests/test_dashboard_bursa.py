@@ -148,7 +148,7 @@ def test_watchlist_mixes_markets_with_their_own_currency(backend):
     app = AppTest.from_file(str(APP_PATH), default_timeout=60)
     app.query_params["watch"] = "AAPL,MY.1155,MY.1295"
     run(app)
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     run(app)
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["AAPL", "MAYBANK (1155)", "PBBANK (1295)"]

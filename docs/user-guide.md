@@ -50,11 +50,11 @@ It covers every listed **US** stock (about 5,900) and every **Bursa Malaysia** s
 
 After you leave the home page it stays out of the way for the rest of the visit. Press **Home** in the top bar to come back to it. Signed-in members go straight to the dashboard.
 
-The top bar runs across the top of every page: **Home**, **Stock**, **Watchlist** and, when accounts are on, **My desk**, with **Log in** and **Get started** (or your menu, once signed in) at the top right.
+The top bar runs across the top of every page: **Home**, **Stock**, **Watchlist** and, when accounts are on, **My desk**, with **Log in** and **Get started** (or your menu, once signed in) at the top right. On a phone or narrow window the page links fold into a **Menu** button next to Log in.
 
 The dashboard has two parts:
 
-- the **sidebar** on the left, where you choose what to look at. On a phone or narrow window it folds away; open it with the arrow button (**>**) at the top left;
+- the **sidebar** on the left, where you choose the market and the stock. On a phone or narrow window it folds away; open it with the arrow button (**>**) at the top left;
 - the **main area** on the right, which shows the chosen stock.
 
 ## 3. Choosing a stock
@@ -178,7 +178,7 @@ Each summary is shown next to a simple **baseline** ("the price will move the sa
 
 To save a stock, press **☆ Add to watchlist** at the top right of its page. The button changes to **★ In watchlist**; press it again to remove the stock.
 
-Choose **View → Watchlist** in the sidebar to see all your saved stocks in one table.
+Press **Watchlist** in the top bar to see all your saved stocks in one table.
 
 ![The Watchlist page](images/user-guide/07-watchlist.png)
 
@@ -283,7 +283,7 @@ Signing in is **optional and switched off by default**. When the developer switc
 | **Watchlist** | kept in the page address only | saved to your account, so it follows you to any device |
 | **Default view** (market, stock, chart period and chart view) | no | saved with *Save current view as my default* |
 | **Assistant questions per visit** | 5 | 20 |
-| **My desk** (View → My desk) | locked | yes |
+| **My desk** (top bar) | locked | yes |
 
 **Creating an account.** Press **Get started** at the top right. A full page opens with *Create your account*. Enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then press **Log in** at the top right and sign in. After signing in, the round button with your initial at the top right opens your menu: My desk, Watchlist, Save current view as my default, and Sign out. *Forgot password?* on the log in page emails you a reset link. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
 

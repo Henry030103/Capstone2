@@ -120,7 +120,7 @@ A 14–16 minute live demonstration of StockInsight for the supervisor and exami
 
 ### 8. Watchlist (½ min)
 
-**Click:** **☆ Add to watchlist** on Maybank, then **View → Watchlist**.
+**Click:** **☆ Add to watchlist** on Maybank, then **Watchlist** in the top bar.
 
 **Point at:** US and Malaysian stocks side by side, each in its own currency, with risk and direction.
 

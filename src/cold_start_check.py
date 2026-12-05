@@ -105,7 +105,7 @@ def main() -> int:
     app.selectbox(key="market").set_value("MY")
     run(app, "first view MAYBANK", problems, timings)
     results["MY.1155"] = check_stock(app, "MAYBANK", "RM", problems, timings)
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     run(app, "watchlist", problems, timings)
     if not app.dataframe:
         problems.append("watchlist: no table")

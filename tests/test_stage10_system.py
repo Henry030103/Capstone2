@@ -193,7 +193,7 @@ def test_bursa_signal_history_explains_it_records_the_five_evaluated_stocks(prot
 
 def test_watchlist_renders_on_real_data(protected, offline):
     app = _open("AAPL")
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     _run(app)
     assert len(app.dataframe) >= 1
     assert offline == []

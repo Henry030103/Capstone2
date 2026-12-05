@@ -131,7 +131,7 @@ def test_watchlist_toggle_and_overview(backend):
     run(app)
     watch = app.query_params["watch"]
     assert (watch[0] if isinstance(watch, list) else watch) == "AAPL,MSFT,AMZN,GOOGL,NVDA,TSLA"
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     run(app)
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "TSLA"]
@@ -146,7 +146,7 @@ def test_watchlist_from_url_ignores_unknown_symbols_and_reports_not_downloaded(b
     app = AppTest.from_file(str(APP_PATH), default_timeout=60)
     app.query_params["watch"] = "TSLA,ZZZZQ,JPM"
     run(app)
-    app.segmented_control(key="main_view").set_value("Watchlist")
+    app.button(key="nav_watchlist").click()
     run(app)
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["TSLA", "JPM"]
