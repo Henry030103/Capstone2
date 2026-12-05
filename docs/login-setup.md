@@ -50,7 +50,7 @@ Do not paste these values into chat, commits or documents. To switch accounts of
 
 ## 4. Check it works
 
-1. Open the app. The sidebar shows **Account** with *Sign in or create an account*.
+1. Open the app. The top bar shows **Log in** and **Get started** at the top right.
 2. *Create account* with your own email, tick the privacy box, then confirm the email you receive.
 3. *Sign in*. You should see "Signed in as ...", the **Financials** section and the **Signal history** tab unlocked.
 4. Add or remove a stock in the watchlist, sign out, sign in again (or use another browser): the watchlist comes back.

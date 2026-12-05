@@ -15,7 +15,8 @@ import streamlit as st
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
 from src import accounts, collection, company_profile, market_calendar, markets, on_demand, storage, universe
-from src.dashboard_account import render_account_panel, require_member
+from src.dashboard_account import is_member, prepare_account, require_member, show_pending_notice
+from src.dashboard_auth import render_auth_page, render_top_bar, requested_page
 from src.dashboard_desk import render_my_desk, render_notes_panel
 from src.dashboard_company import render_company_overview
 from src.dashboard_facts import render_key_facts
@@ -29,7 +30,7 @@ from src.dashboard_prediction import render_prediction
 from src.dashboard_risk import render_risk_outlook
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
 from src.dashboard_periods import format_pct, period_changes
-from src.dashboard_theme import apply_dashboard_style, brand, hero_html, identity_html, status_row, tiles_html
+from src.dashboard_theme import apply_dashboard_style, hero_html, identity_html, status_row, tiles_html
 from src.dashboard_watchlist import render_watchlist_overview, watchlist_toggle
 
 
@@ -602,9 +603,15 @@ def main() -> None:
     if not st.session_state.get("_cleanup_checked"):
         st.session_state["_cleanup_checked"] = True
         on_demand.cleanup_if_due()
+    prepare_account()
+    page = requested_page()
+    if page is not None:
+        if is_member():
+            st.query_params.pop("page", None)          # already signed in: go straight to the dashboard
+        else:
+            render_auth_page(page)
+            return
     with st.sidebar:
-        brand()
-        render_account_panel()
         view = st.segmented_control("View", ["Stock", "Watchlist", *(["My desk"] if accounts.is_enabled() else [])],
                                     key="main_view", default="Stock",
                                     help="Stock: one stock's full dashboard. Watchlist: an overview of your saved stocks. "
@@ -623,6 +630,8 @@ def main() -> None:
                        "other stock, including Bursa Malaysia stocks, receives applied-model forecasts, tested "
                        "separately on other US and Bursa stocks.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
+    render_top_bar(view)
+    show_pending_notice()
     if view in ("Watchlist", "My desk"):
         render_my_desk() if view == "My desk" else render_watchlist_overview()
         frame, metadata, revision = pd.DataFrame(), {}, "missing"

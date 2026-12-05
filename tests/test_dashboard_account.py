@@ -1,4 +1,4 @@
-"""Interface tests of the optional account panel, member-only sections and saved settings.
+"""Interface tests of the optional accounts: log in / sign up pages, member-only sections and saved settings.
 
 The app runs for real (Streamlit's test runner); only the Supabase service is faked.
 """
@@ -31,7 +31,15 @@ def all_text(app) -> str:
     return " ".join(parts) + " " + html_of(app)
 
 
+def open_page(app, page):
+    app.query_params["page"] = page
+    app.run()
+    assert not app.exception, [e.message for e in app.exception]
+    return app
+
+
 def sign_in(app, email="a@b.co", password="correct horse"):
+    open_page(app, "login")
     app.text_input(key="account_signin_email").set_value(email)
     app.text_input(key="account_signin_password").set_value(password)
     app.button(key="account_signin_submit").click().run()
@@ -43,16 +51,18 @@ def sign_in(app, email="a@b.co", password="correct horse"):
 def test_nothing_about_accounts_appears_when_they_are_off(synthetic_backend):
     app = run_app()
     text = all_text(app)
-    assert "Sign in or create an account" not in text and "Members only" not in text
+    assert "Members only" not in text
+    assert not [b for b in app.button if b.key in ("topbar_login", "topbar_signup")]
     assert any(subheader.value == "Financials" for subheader in app.subheader) is True
 
 
 # ------------------------------------------------------------------ guests
 
-def test_guest_sees_the_panel_and_a_locked_financials_section(synthetic_backend, service):
+def test_guest_sees_log_in_and_get_started_and_a_locked_financials_section(synthetic_backend, service):
     app = run_app()
     text = all_text(app)
-    assert "Optional. Sign in to save your watchlist" in text
+    assert app.button(key="topbar_login").label == "Log in"
+    assert app.button(key="topbar_signup").label == "Get started"
     assert "Financial charts is available after you sign in" in text
     assert "Members only" in text
     assert not any("Revenue to profit conversion" in m.value for m in app.markdown)
@@ -114,7 +124,7 @@ def test_wrong_password_shows_a_clear_error_and_stays_a_guest(synthetic_backend,
     app = sign_in(run_app(), password="not the password")
     assert any("email or password is not correct" in e.value for e in app.error)
     assert dashboard_account.SESSION_KEY not in app.session_state
-    assert "Members only" in all_text(app)
+    assert app.query_params["page"] == "login"          # stays on the log in page to try again
 
 
 def test_unconfirmed_account_is_told_to_confirm_the_email(synthetic_backend, service):
@@ -206,6 +216,7 @@ def test_an_expired_session_that_cannot_refresh_signs_the_user_out(synthetic_bac
 # ------------------------------------------------------------------ creating an account
 
 def fill_signup(app, email="new@b.co", password="correct horse", again=None, agree=True):
+    open_page(app, "signup")
     app.text_input(key="account_signup_email").set_value(email)
     app.text_input(key="account_signup_password").set_value(password)
     app.text_input(key="account_signup_again").set_value(password if again is None else again)
@@ -238,7 +249,7 @@ def test_sign_up_rejects_a_short_password_before_contacting_the_service(syntheti
 
 
 def test_password_reset_message_is_the_same_for_any_address(synthetic_backend, service):
-    app = run_app()
+    app = open_page(run_app(), "reset")
     app.text_input(key="account_reset_email").set_value("nobody@example.com")
     app.button(key="account_reset_submit").click().run()
     assert any("reset link has been sent" in i.value for i in app.info)

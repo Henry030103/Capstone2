@@ -266,7 +266,7 @@ def test_selected_refresh_updates_cache_and_only_selected_stock(synthetic_backen
 
     monkeypatch.setattr(dashboard.collection, "refresh_monitoring", update_selected)
     app = run_app()
-    app.button[0].click().run()
+    app.button(key="refresh_AAPL").click().run()
     assert not app.exception
     assert synthetic_backend["calls"]["refresh"] == ["AAPL"]
     assert app.dataframe[0].value["Date"].max().date() == date(2026, 1, 5)
@@ -301,7 +301,7 @@ def test_refresh_outcomes_are_explicit_and_saved_data_remains(synthetic_backend,
     )
     app = run_app()
     previous = app.dataframe[0].value.copy()
-    app.button[0].click().run()
+    app.button(key="refresh_AAPL").click().run()
     assert not app.exception
     notices = " ".join(notice.value for notice in getattr(app, kind))
     assert message in notices
@@ -314,8 +314,9 @@ def test_missing_monitoring_offers_refresh_without_research_fallback(synthetic_b
     synthetic_backend["frames"].pop("AAPL")
     app = run_app()
     assert any("No saved monitoring dataset" in notice.value for notice in app.warning)
-    # Only the refresh action is offered (plus the watchlist toggle and the floating assistant launcher).
-    assert [button.key for button in app.button] == ["refresh_AAPL", "watch_remove_AAPL", "assistant-launch"]
+    # Only the refresh action is offered (plus the top-bar links, the watchlist toggle and the assistant launcher).
+    page_buttons = [button.key for button in app.button if not button.key.startswith("nav_")]
+    assert page_buttons == ["refresh_AAPL", "watch_remove_AAPL", "assistant-launch"]
     assert len(app.get("plotly_chart")) == 0
     assert len(app.dataframe) == 0
 

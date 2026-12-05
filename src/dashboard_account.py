@@ -1,6 +1,6 @@
-"""Sidebar account panel and member-only helpers (see accounts.py; off unless configured).
+"""Account forms, the profile menu and member-only helpers (see accounts.py; off unless configured).
 
-The panel never shows anything when accounts are not switched on. A signed-in visitor's tokens
+The full-page Log in / Sign up screen and the top bar live in dashboard_auth.py. Nothing here shows anything when accounts are not switched on. A signed-in visitor's tokens
 live only in their own Streamlit session; refreshing the browser tab signs them out (by design:
 nothing secret is placed in the page address or in a cookie).
 """
@@ -53,8 +53,8 @@ def require_member(feature: str) -> bool:
         return True
     st.html(
         '<div class="md-locked"><p class="md-locked-title">Members only</p>'
-        f'<p class="md-locked-text">{escape(feature)} is available after you sign in. Open <b>Account</b> in the '
-        'sidebar to sign in or create a free account.</p></div>'
+        f'<p class="md-locked-text">{escape(feature)} is available after you sign in. Use <b>Log in</b> at the top '
+        'right to sign in, or <b>Get started</b> to create a free account.</p></div>'
     )
     return False
 
@@ -114,7 +114,7 @@ def _finish_sign_in(session: accounts.Session) -> None:
         saved = {"watchlist": [], "preferences": {}}
         st.session_state[NOTICE_KEY] = ("warning", f"Signed in, but your saved settings could not be loaded: {error.message}")
     else:
-        st.session_state[NOTICE_KEY] = ("success", "Signed in.")
+        st.session_state[NOTICE_KEY] = ("success", f"Signed in as {session.email}.")
         if not saved["watchlist"] and st.query_params.get("watch"):
             # first sign-in: keep the watchlist already in this page's address by saving it to the account
             raw = str(st.query_params.get("watch"))
@@ -123,6 +123,7 @@ def _finish_sign_in(session: accounts.Session) -> None:
             except accounts.AccountError:
                 pass
     st.session_state[PENDING_KEY] = saved
+    st.query_params.pop("page", None)            # leave the account page for the dashboard
     st.rerun()
 
 
@@ -138,64 +139,88 @@ def _show(kind: str, text: str) -> None:
     {"success": st.success, "warning": st.warning, "error": st.error}.get(kind, st.info)(text)
 
 
-# --------------------------------------------------------------------------- panel
+# --------------------------------------------------------------------------- forms (account page)
 
-def _signed_out_forms() -> None:
-    sign_in_tab, sign_up_tab, reset_tab = st.tabs(["Sign in", "Create account", "Reset"])
-    with sign_in_tab:
-        with st.form("account_signin_form"):
-            email = st.text_input("Email", key="account_signin_email", autocomplete="email")
-            password = st.text_input("Password", type="password", key="account_signin_password",
-                                     autocomplete="current-password")
-            submitted = st.form_submit_button("Sign in", key="account_signin_submit", width="stretch")
-        if submitted:
+def show_pending_notice() -> None:
+    notice = st.session_state.pop(NOTICE_KEY, None)
+    if notice:
+        _show(*notice)
+
+
+def sign_in_form() -> None:
+    with st.form("account_signin_form", border=False):
+        email = st.text_input("Email", key="account_signin_email", autocomplete="email",
+                              placeholder="name@example.com")
+        password = st.text_input("Password", type="password", key="account_signin_password",
+                                 autocomplete="current-password")
+        submitted = st.form_submit_button("Log in", key="account_signin_submit", type="primary", width="stretch")
+    if submitted:
+        try:
+            session = accounts.sign_in(email, password)
+        except accounts.AccountError as error:
+            st.error(error.message)
+        else:
+            _finish_sign_in(session)
+
+
+def sign_up_form(on_done=None) -> None:
+    with st.form("account_signup_form", border=False):
+        email = st.text_input("Email", key="account_signup_email", autocomplete="email",
+                              placeholder="name@example.com")
+        password = st.text_input(f"Password (at least {accounts.MIN_PASSWORD} characters)", type="password",
+                                 key="account_signup_password", autocomplete="new-password")
+        again = st.text_input("Repeat password", type="password", key="account_signup_again",
+                              autocomplete="new-password")
+        agreed = st.checkbox(PRIVACY_NOTE, key="account_signup_agree")
+        submitted = st.form_submit_button("Create account", key="account_signup_submit", type="primary",
+                                          width="stretch")
+    if submitted:
+        if password != again:
+            st.error("The two passwords do not match.")
+        elif not agreed:
+            st.error("Please tick the box to confirm you have read how your data is used.")
+        else:
             try:
-                session = accounts.sign_in(email, password)
+                result = accounts.sign_up(email, password)
             except accounts.AccountError as error:
                 st.error(error.message)
             else:
-                _finish_sign_in(session)
-    with sign_up_tab:
-        with st.form("account_signup_form"):
-            email = st.text_input("Email", key="account_signup_email", autocomplete="email")
-            password = st.text_input(f"Password (at least {accounts.MIN_PASSWORD} characters)", type="password",
-                                     key="account_signup_password", autocomplete="new-password")
-            again = st.text_input("Repeat password", type="password", key="account_signup_again",
-                                  autocomplete="new-password")
-            agreed = st.checkbox(PRIVACY_NOTE, key="account_signup_agree")
-            submitted = st.form_submit_button("Create account", key="account_signup_submit", width="stretch")
-        if submitted:
-            if password != again:
-                st.error("The two passwords do not match.")
-            elif not agreed:
-                st.error("Please tick the box to confirm you have read how your data is used.")
-            else:
-                try:
-                    result = accounts.sign_up(email, password)
-                except accounts.AccountError as error:
-                    st.error(error.message)
+                if result["status"] == "signed_in":
+                    _finish_sign_in(result["session"])
                 else:
-                    if result["status"] == "signed_in":
-                        _finish_sign_in(result["session"])
-                    else:
-                        st.success("Account created. Check your inbox for a confirmation email, confirm it, "
-                                   "then sign in.")
-    with reset_tab:
-        with st.form("account_reset_form"):
-            email = st.text_input("Email", key="account_reset_email", autocomplete="email")
-            submitted = st.form_submit_button("Email me a reset link", key="account_reset_submit", width="stretch")
-        if submitted:
-            try:
-                accounts.reset_password(email)
-            except accounts.AccountError as error:
-                st.error(error.message)
-            else:
-                st.info("If that address has an account, a reset link has been sent.")
+                    st.success("Account created. Check your inbox for a confirmation email, confirm it, "
+                               "then log in.")
+                    if on_done:
+                        on_done()
 
 
-def _signed_in_controls(session: accounts.Session) -> None:
+def reset_form() -> None:
+    with st.form("account_reset_form", border=False):
+        email = st.text_input("Email", key="account_reset_email", autocomplete="email",
+                              placeholder="name@example.com")
+        submitted = st.form_submit_button("Email me a reset link", key="account_reset_submit", type="primary",
+                                          width="stretch")
+    if submitted:
+        try:
+            accounts.reset_password(email)
+        except accounts.AccountError as error:
+            st.error(error.message)
+        else:
+            st.info("If that address has an account, a reset link has been sent.")
+
+
+# --------------------------------------------------------------------------- profile menu (top bar)
+
+def signed_in_menu(session: accounts.Session, go_view=None) -> None:
     st.html(f'<p class="md-account-line">Signed in as <b>{escape(session.email)}</b></p>')
+    if go_view is not None:
+        st.button("My desk", key="menu_desk", icon=":material/dashboard:", type="tertiary",
+                  on_click=go_view, args=("My desk",))
+        st.button("Watchlist", key="menu_watchlist", icon=":material/star:", type="tertiary",
+                  on_click=go_view, args=("Watchlist",))
+    st.divider()
     if st.button("Save current view as my default", key="account_save_defaults", width="stretch",
+                 icon=":material/bookmark:",
                  help="Remembers the market, stock, chart period and chart view you are using now."):
         try:
             accounts.save_settings(session, preferences=_current_preferences())
@@ -203,40 +228,25 @@ def _signed_in_controls(session: accounts.Session) -> None:
             st.error(error.message)
         else:
             st.success("Saved. They are applied the next time you sign in.")
-    if st.button("Sign out", key="account_signout", width="stretch"):
+    if st.button("Sign out", key="account_signout", width="stretch", icon=":material/logout:"):
         _sign_out(session)
-    with st.expander("Delete my saved settings"):
-        st.caption("Removes your saved watchlist and preferences from this app. Your sign-in itself is kept; "
-                   "ask the project owner to delete the account completely.")
-        if st.checkbox("I understand", key="account_delete_confirm") and st.button(
-                "Delete saved settings", key="account_delete_settings"):
-            try:
-                accounts.delete_settings(session)
-            except accounts.AccountError as error:
-                st.error(error.message)
-            else:
-                st.success("Your saved settings were deleted.")
+    st.caption("Delete my saved settings: removes your saved watchlist and preferences. Your sign-in itself is "
+               "kept; ask the project owner to delete the account completely.")
+    if st.checkbox("I understand", key="account_delete_confirm") and st.button(
+            "Delete saved settings", key="account_delete_settings"):
+        try:
+            accounts.delete_settings(session)
+        except accounts.AccountError as error:
+            st.error(error.message)
+        else:
+            st.success("Your saved settings were deleted.")
 
 
-def render_account_panel() -> None:
-    """Call inside the sidebar before any stock widget is drawn."""
+def prepare_account() -> None:
+    """Call before any widget is drawn: applies settings loaded at sign-in and checks the session."""
     if not accounts.is_enabled():
         return
     pending = st.session_state.pop(PENDING_KEY, None)
     if pending:
         apply_saved(pending)
-    session = current_session()                 # first: it may leave a notice (for example 'sign-in expired')
-    notice = st.session_state.pop(NOTICE_KEY, None)
-    with st.container(key="account-panel"):
-        st.markdown("**Account**")
-        if notice:
-            _show(*notice)
-        if session is not None:
-            _signed_in_controls(session)
-        else:
-            st.caption("Optional. Sign in to save your watchlist across devices, unlock Signal history and "
-                       "financial charts, get more assistant questions, and use My desk: alerts, what changed since "
-                       "your last visit, and a scorecard of your own Up or Down calls against the model.")
-            with st.expander("Sign in or create an account"):
-                _signed_out_forms()
-    st.divider()
+    current_session()                 # may leave a notice (for example 'sign-in expired')

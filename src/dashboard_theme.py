@@ -30,6 +30,13 @@ _STYLES_TEMPLATE = """
 .md-mark span:nth-child(3) {height:22px;}
 .md-wordmark {display:block;font-size:1.05rem;font-weight:650;letter-spacing:-.02em;color:@text@;}
 .md-tagline {display:block;margin-top:.1rem;font-size:.72rem;line-height:1.3;color:@muted@;}
+.md-brand.top {margin:0;}
+.st-key-topbar {padding:.1rem 0 .7rem;margin:-.6rem 0 1rem;border-bottom:1px solid @border@;}
+.st-key-topbar-nav button p, .st-key-topbar-account button p {font-size:.92rem;}
+.st-key-topbar-nav button {padding:.3rem .2rem;}
+.st-key-account-menu button {border-radius:999px;background:@text@;color:#ffffff;min-height:2.4rem;font-weight:650;}
+.st-key-account-menu button p {color:#ffffff;}
+@media (max-width:640px) {.md-brand.top .md-tagline {display:none;}}
 .md-kicker {font-size:.72rem;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:@muted@;margin:0;}
 .md-status-row {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:0 0 .8rem;}
 .md-status {display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;color:@pill@;background:@panel@;}

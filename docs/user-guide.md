@@ -275,7 +275,7 @@ Signing in is **optional and switched off by default**. When the developer switc
 | **Assistant questions per visit** | 5 | 20 |
 | **My desk** (View → My desk) | locked | yes |
 
-**Creating an account.** Open *Account → Sign in or create an account → Create account*, enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then sign in. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
+**Creating an account.** Press **Get started** at the top right. A full page opens with *Create your account*. Enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then press **Log in** at the top right and sign in. After signing in, the round button with your initial at the top right opens your menu: My desk, Watchlist, Save current view as my default, and Sign out. *Forgot password?* on the log in page emails you a reset link. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
 
 **My desk** gathers things that only make sense for you:
 
@@ -284,4 +284,4 @@ Signing in is **optional and switched off by default**. When the developer switc
 - **You vs the model.** On a stock page, under the direction forecast, press **I think Up** or **I think Down** to make your own call for the next trading day. After that day closes, My desk scores your call against the real result and against the model's forecast. A higher close than the previous session counts as Up; unchanged days are not scored. This is for learning, not advice, and a few days prove nothing because the model's direction forecast is itself close to chance.
 - **Watchlist at a glance** with your notes.
 
-To remove your saved data, open *Account → Delete my saved settings*. Ask the developer if you want your account deleted completely. See [Data use and privacy](data-use-and-privacy.md) for exactly what is stored.
+To remove your saved data, open your menu (the round button with your initial) and use *Delete my saved settings*. Ask the developer if you want your account deleted completely. See [Data use and privacy](data-use-and-privacy.md) for exactly what is stored.

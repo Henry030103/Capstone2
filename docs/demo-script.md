@@ -151,7 +151,7 @@ No clicking needed; optionally show `docs/stage10-results.md`.
 
 ### 11. Optional: accounts and My desk (1 min, only if switched on)
 
-**Click:** open **Account** in the sidebar, sign in with the demo account, then **View → My desk**.
+**Click:** **Log in** at the top right, sign in with the demo account on the log in page, then **My desk** in the top bar.
 
 **Point at:** **Alerts**, **Since your last visit**, and **You vs the model** (the scorecard of your own Up or Down calls against the model), then the locked **Financial charts** and **Signal history** that guests see as "Members only".
 
