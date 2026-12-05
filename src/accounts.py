@@ -18,11 +18,16 @@ Everything that talks to the network goes through ``_http`` so tests can replace
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import os
 import re
+import secrets
+import threading
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from urllib.parse import urlencode, urlsplit
 
 TIMEOUT_SECONDS = 10
 MIN_PASSWORD, MAX_PASSWORD = 8, 72
@@ -86,6 +91,12 @@ def config() -> tuple[str, str] | None:
 
 def is_enabled() -> bool:
     return config() is not None
+
+
+def google_enabled() -> bool:
+    """The 'Continue with Google' button: accounts on AND GOOGLE_SIGN_IN true (set once Google is
+    switched on in Supabase, so the button never leads to a provider that is not ready)."""
+    return is_enabled() and _boolean(_secret("GOOGLE_SIGN_IN"))
 
 
 # --------------------------------------------------------------------------- validation
@@ -330,6 +341,66 @@ def reset_password(email: str) -> None:
     except AccountError as error:
         if error.code in {"over_request_rate_limit", "over_email_send_rate_limit", "unreachable", "disabled"}:
             raise
+
+
+# --------------------------------------------------------------------------- Google sign-in (OAuth with PKCE)
+#
+# 1. google_sign_in_url() makes a one-time secret (the "verifier") and sends Supabase only its
+#    SHA-256 fingerprint (the "challenge"). The verifier stays in this server's memory, under a
+#    random ticket that rides along in the return address (?gs=...). It is never sent to the browser.
+# 2. Google asks the visitor to choose an account, Supabase checks it and returns the visitor to the
+#    app with ?code=...&gs=... . The code alone is useless without the verifier.
+# 3. finish_google_sign_in() swaps code + verifier for a normal session. Each ticket works once and
+#    expires after GOOGLE_TICKET_SECONDS, so a copied or old link cannot be replayed.
+
+GOOGLE_TICKET_SECONDS = 600
+GOOGLE_MAX_TICKETS = 500
+_google_tickets: dict[str, tuple[str, float]] = {}      # ticket -> (verifier, expiry time)
+_google_lock = threading.Lock()
+
+
+def _challenge(verifier: str) -> str:
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+
+def _forget_old_tickets(now: float) -> None:
+    for ticket in [t for t, (_, expiry) in _google_tickets.items() if expiry <= now]:
+        del _google_tickets[ticket]
+    while len(_google_tickets) >= GOOGLE_MAX_TICKETS:            # keep memory bounded
+        del _google_tickets[min(_google_tickets, key=lambda t: _google_tickets[t][1])]
+
+
+def google_sign_in_url(return_to: str, now: float | None = None) -> tuple[str, str]:
+    """(address to send the visitor to, ticket). ``return_to`` is the app's own address."""
+    settings = config()
+    if settings is None:
+        raise AccountError("disabled", "Accounts are not switched on for this app.")
+    parts = urlsplit(str(return_to or "").strip())
+    local = parts.hostname in {"localhost", "127.0.0.1"}
+    if not parts.netloc or not (parts.scheme == "https" or (parts.scheme == "http" and local)):
+        raise AccountError("service_error", "This app's address could not be worked out for Google sign-in.")
+    now = time.time() if now is None else now
+    verifier, ticket = secrets.token_urlsafe(48), secrets.token_urlsafe(16)
+    with _google_lock:
+        _forget_old_tickets(now)
+        _google_tickets[ticket] = (verifier, now + GOOGLE_TICKET_SECONDS)
+    back = f"{parts.scheme}://{parts.netloc}/?{urlencode({'gs': ticket})}"
+    query = urlencode({"provider": "google", "redirect_to": back, "code_challenge": _challenge(verifier),
+                       "code_challenge_method": "s256"})
+    return f"{settings[0]}/auth/v1/authorize?{query}", ticket
+
+
+def finish_google_sign_in(code: str, ticket: str, now: float | None = None) -> Session:
+    """Exchange the code Supabase returned for a session. The ticket is used up either way."""
+    now = time.time() if now is None else now
+    with _google_lock:
+        entry = _google_tickets.pop(str(ticket or ""), None)
+    if entry is None or entry[1] <= now or not str(code or "").strip():
+        raise AccountError("google_expired", "That Google sign-in link has expired. Please try again.")
+    body = _call("POST", "/auth/v1/token", params={"grant_type": "pkce"},
+                 json={"auth_code": str(code).strip(), "code_verifier": entry[0]})
+    return _session_from(body)
 
 
 # --------------------------------------------------------------------------- saved settings

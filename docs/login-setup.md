@@ -22,7 +22,7 @@ How the My desk features work:
 - **You vs the model:** your call is saved with the model's direction at that moment. When the target day's close is in the saved data, My desk scores it (a higher adjusted close than the previous session counts as Up; unchanged days are not scored). It is for learning, not advice.
 - **Notes and alert rules:** stored per stock in your account; the note is limited to 500 characters and the box warns users not to enter personal information.
 
-Sign-in itself is handled by Supabase Auth (email and password). The app never sees or stores a password beyond sending it to Supabase over HTTPS.
+Sign-in itself is handled by Supabase Auth: email and password, and optionally **Continue with Google** (section 7). The app never sees or stores a password beyond sending it to Supabase over HTTPS.
 
 ## 2. One-time Supabase setup (you do this; about 10 minutes)
 
@@ -69,6 +69,40 @@ Things to know:
 
 ## 6. Technical notes
 
-- Code: `src/accounts.py` (Supabase client), `src/dashboard_account.py` (sidebar and member-only helpers).
+- Code: `src/accounts.py` (Supabase client), `src/dashboard_account.py` (forms, Google button and member-only helpers).
 - Tests: `tests/test_accounts.py` and `tests/test_dashboard_account.py` use an in-memory fake of Supabase (`tests/fake_supabase.py`); they never touch the network or create real accounts. Row-level security is also checked there, but only the real database proves the SQL: always do the check in section 4.
 - Only the public *anon* key is used. All data access happens with the signed-in user's own token, so row-level security is what protects each user's row.
+
+## 7. Optional: Continue with Google
+
+Adds a **Continue with Google** button (and **Sign up with Google**) above the email form, so people can sign in with their Gmail account without making a password. It stays hidden until you finish these steps and set `GOOGLE_SIGN_IN = "true"`, so it never shows a button that does not work yet.
+
+**A. Google Cloud (about 10 minutes)**
+
+1. Go to https://console.cloud.google.com and create a project (for example *StockInsight*).
+2. **APIs & Services -> OAuth consent screen** (also called *Google Auth Platform -> Branding / Audience*): user type **External**, app name *StockInsight*, your support email. Leave it in **Testing** and add each person who will sign in (you and the UAT participants) under **Test users**. In Testing mode only those addresses can use it.
+3. **APIs & Services -> Credentials -> Create credentials -> OAuth client ID**: type **Web application**.
+   - *Authorized JavaScript origins*: `https://capstone2-stockmarketdesk.streamlit.app` and `http://localhost:8501`
+   - *Authorized redirect URIs*: the Supabase callback, `https://YOUR-PROJECT-ID.supabase.co/auth/v1/callback` (Supabase shows this exact address on its Google provider page).
+4. Copy the **Client ID** and **Client secret**. Do not paste them into chat, commits or documents.
+
+**B. Supabase (about 2 minutes)**
+
+1. **Authentication -> Sign In / Providers -> Google**: switch it on and paste the Client ID and Client secret. Save.
+2. **Authentication -> URL Configuration -> Redirect URLs**: add `https://capstone2-stockmarketdesk.streamlit.app/**` and `http://localhost:8501/**` (the `/**` lets the app add its one-time ticket to the return address).
+
+**C. Switch the button on**
+
+Add one line to `.streamlit/secrets.toml` and to the online app's **Settings -> Secrets**, then reboot:
+
+```toml
+GOOGLE_SIGN_IN = "true"
+```
+
+Optional: if Google ever returns people to the wrong address, also add `APP_URL = "https://capstone2-stockmarketdesk.streamlit.app"` (online) so the app does not have to work out its own address.
+
+**D. Check it works**
+
+Open **Log in**, press **Continue with Google**, choose a test-user account. You come back to the dashboard with "Signed in as ...". In Supabase **Authentication -> Users** the user shows *Google* as the provider. Signing in with Google and with email/password under the same address gives the same account (Supabase links them when the email is confirmed).
+
+**How it is kept safe (PKCE).** When the button is drawn, the server makes a one-time secret and sends Supabase only its SHA-256 fingerprint. The secret stays in the server's memory under a random ticket that rides along in the return address. When Google sends the visitor back with a one-time code, the server swaps code + secret for a normal sign-in. Each ticket works once and expires after 10 minutes, and the code is removed from the address straight away, so a copied or old link cannot be reused. The app never sees the Google password. Tests: `tests/test_google_sign_in.py`.

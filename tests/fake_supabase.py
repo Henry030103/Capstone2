@@ -7,7 +7,10 @@ only see and change their own row). It records every request so tests can check 
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import time
+from urllib.parse import parse_qs, urlsplit
 
 BASE = "https://example-project.supabase.co"
 ANON_KEY = "test-anon-key-not-real"
@@ -26,6 +29,7 @@ class FakeSupabase:
         self.refresh_tokens: dict[str, str] = {}  # refresh token -> user id
         self.calls: list[dict] = []
         self.down = False
+        self.pkce_codes: dict[str, tuple[str, str]] = {}   # code -> (email, challenge)
         self.counter = 0
 
     # ----- helpers for tests
@@ -34,6 +38,18 @@ class FakeSupabase:
         user_id = f"00000000-0000-0000-0000-{self.counter:012d}"
         self.users[email] = {"id": user_id, "password": password, "confirmed": confirmed}
         return user_id
+
+    def google_return(self, authorize_url: str, email: str) -> dict:
+        """Play Google + Supabase: the visitor picked ``email``. Returns the query the app comes back with."""
+        query = {k: v[0] for k, v in parse_qs(urlsplit(authorize_url).query).items()}
+        assert query["provider"] == "google" and query["code_challenge_method"] == "s256"
+        if email not in self.users:
+            self.add_user(email, "", confirmed=True)                 # Google accounts arrive confirmed
+        self.counter += 1
+        code = f"pkce-code-{self.counter}"
+        self.pkce_codes[code] = (email, query["code_challenge"])
+        back = {k: v[0] for k, v in parse_qs(urlsplit(query["redirect_to"]).query).items()}
+        return {**back, "code": code}
 
     def _grant(self, email: str) -> dict:
         user = self.users[email]
@@ -75,6 +91,14 @@ class FakeSupabase:
             if not user["confirmed"]:
                 return 400, {"error_code": "email_not_confirmed", "msg": "Email not confirmed"}
             return 200, self._grant(json["email"])
+
+        if path == "/auth/v1/token" and params.get("grant_type") == "pkce":
+            entry = self.pkce_codes.pop(json.get("auth_code", ""), None)
+            digest = hashlib.sha256(str(json.get("code_verifier", "")).encode()).digest()
+            challenge = base64.urlsafe_b64encode(digest).decode().rstrip("=")
+            if entry is None or entry[1] != challenge:
+                return 400, {"error_code": "bad_code_verifier", "msg": "code challenge does not match previously saved code verifier"}
+            return 200, self._grant(entry[0])
 
         if path == "/auth/v1/token" and params.get("grant_type") == "refresh_token":
             user_id = self.refresh_tokens.get(json["refresh_token"])

@@ -148,6 +148,11 @@ AUTH_STYLES = """
 .si-form-brand .si-mark span {background:#16171a;}
 .si-form-title {margin:1.2rem 0 .2rem;text-align:center;font-size:1.75rem;font-weight:700;letter-spacing:-.02em;color:#16171a;}
 .si-form-sub {margin:0 0 .6rem;text-align:center;font-size:.92rem;line-height:1.5;color:#585c63;}
+.si-google {display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;box-sizing:border-box;padding:.62rem 1rem;border:1px solid #d0d4da;border-radius:10px;background:#fff;color:#1f2328 !important;font-weight:600;font-size:.95rem;text-decoration:none !important;transition:background .15s,border-color .15s;}
+.si-google:hover {background:#f6f8fa;border-color:#b6bcc4;}
+.si-google img {width:18px;height:18px;}
+.si-or {display:flex;align-items:center;gap:.75rem;margin:.9rem 0 .2rem;color:#8a8f98;font-size:.82rem;}
+.si-or::before, .si-or::after {content:'';flex:1;height:1px;background:#e1e3e6;}
 .st-key-auth-switch {justify-content:center;}
 .st-key-auth-switch p {font-size:.92rem;}
 @keyframes si-floor {from {background-position:0 0;} to {background-position:0 52px;}}
@@ -208,11 +213,13 @@ def render_auth_page(page: str) -> None:
             st.html(f'<p class="si-form-title">{escape(title)}</p><p class="si-form-sub">{escape(sub)}</p>')
             acct.show_pending_notice()
             if page == "login":
+                acct.google_button()
                 acct.sign_in_form()
                 st.button("Forgot password?", key="auth_to_reset", type="tertiary",
                           on_click=open_page, args=("reset",))
                 _switch("Don't have an account?", "Sign up", "signup", "auth_to_signup")
             elif page == "signup":
+                acct.google_button("Sign up with Google")
                 acct.sign_up_form(on_done=lambda: st.button("Go to log in", key="auth_after_signup", type="primary",
                                                             width="stretch", on_click=open_page, args=("login",)))
                 _switch("Already have an account?", "Log in", "login", "auth_to_login")

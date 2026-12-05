@@ -336,7 +336,7 @@ Run the full suite after **any** change, and before every push.
 
 Off by default. With it off there is no Account box, nothing is stored about visitors, and every feature is visible to everyone. Full setup, with the order of steps, is in [login-setup.md](login-setup.md); this section is the maintenance summary.
 
-**Switching it on.** Add three lines to `.streamlit/secrets.toml` (laptop) and to **Manage app → Settings → Secrets** (online), then reboot: `AUTH_ENABLED = "true"`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`. Run `docs/supabase-setup.sql` once in the Supabase SQL Editor first. To switch it off again, set `AUTH_ENABLED = "false"`.
+**Switching it on.** Add three lines to `.streamlit/secrets.toml` (laptop) and to **Manage app → Settings → Secrets** (online), then reboot: `AUTH_ENABLED = "true"`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`. Run `docs/supabase-setup.sql` once in the Supabase SQL Editor first. To switch it off again, set `AUTH_ENABLED = "false"`. **Google sign-in** is a further switch, `GOOGLE_SIGN_IN = "true"`, used only after the Google Cloud and Supabase steps in section 7 of login-setup.md; leave it out to hide the button.
 
 **What it changes when on.**
 

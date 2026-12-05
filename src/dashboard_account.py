@@ -9,6 +9,9 @@ from __future__ import annotations
 
 from html import escape
 
+import base64
+import time
+
 import streamlit as st
 
 from src import accounts, markets, universe
@@ -16,6 +19,8 @@ from src import accounts, markets, universe
 SESSION_KEY = "_account_session"
 PENDING_KEY = "_account_pending"
 NOTICE_KEY = "_account_notice"
+GOOGLE_KEY = "_google_link"
+GOOGLE_PARAMS = ("code", "gs", "error", "error_code", "error_description")
 PRIVACY_NOTE = ("Your email address and saved watchlist and preferences are stored for this account. "
                 "See the data use and privacy statement.")
 
@@ -152,6 +157,71 @@ def show_pending_notice() -> None:
         _show(*notice)
 
 
+_GOOGLE_G = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+    '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 '
+    '2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+    '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 '
+    '7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+    '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 '
+    '20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+    '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 '
+    '0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
+)
+GOOGLE_ICON = "data:image/svg+xml;base64," + base64.b64encode(_GOOGLE_G.encode()).decode()
+
+
+def _google_link() -> str | None:
+    """The Google address for this visitor, made once and reused until it is close to expiring."""
+    saved = st.session_state.get(GOOGLE_KEY)
+    if saved and saved["until"] > time.time() + 60:
+        return saved["url"]
+    app_address = str(accounts._secret("APP_URL") or st.context.url or "")
+    try:
+        url, _ticket = accounts.google_sign_in_url(app_address)
+    except accounts.AccountError:
+        return None
+    st.session_state[GOOGLE_KEY] = {"url": url, "until": time.time() + accounts.GOOGLE_TICKET_SECONDS}
+    return url
+
+
+def google_button(label: str = "Continue with Google") -> None:
+    """A full-width 'Continue with Google' link and an 'or' divider (only when Google is switched on).
+
+    It is a plain link that opens in the same tab (Google's own page then asks which account to use)."""
+    if not accounts.google_enabled():
+        return
+    url = _google_link()
+    if not url:
+        return
+    st.html(
+        f'<a class="si-google" href="{escape(url)}" target="_self" rel="noopener">'
+        f'<img src="{GOOGLE_ICON}" alt="" width="18" height="18"><span>{escape(label)}</span></a>'
+        '<div class="si-or"><span>or</span></div>'
+    )
+
+
+def finish_google_return() -> None:
+    """Call early on every run: completes a Google sign-in when the visitor comes back with ?code=."""
+    params = {name: str(st.query_params.get(name, "")) for name in GOOGLE_PARAMS}
+    if not params["gs"]:
+        return
+    for name in GOOGLE_PARAMS:                       # never leave the one-time code in the address
+        st.query_params.pop(name, None)
+    st.session_state.pop(GOOGLE_KEY, None)
+    if params["error"] or params["error_description"]:
+        st.session_state[NOTICE_KEY] = ("error", "Google sign-in was cancelled or refused. Please try again.")
+        st.query_params["page"] = "login"
+        return
+    try:
+        session = accounts.finish_google_sign_in(params["code"], params["gs"])
+    except accounts.AccountError as error:
+        st.session_state[NOTICE_KEY] = ("error", error.message)
+        st.query_params["page"] = "login"
+        return
+    _finish_sign_in(session)
+
+
 def sign_in_form() -> None:
     with st.form("account_signin_form", border=False):
         email = st.text_input("Email", key="account_signin_email", autocomplete="email",
@@ -251,6 +321,7 @@ def prepare_account() -> None:
     """Call before any widget is drawn: applies settings loaded at sign-in and checks the session."""
     if not accounts.is_enabled():
         return
+    finish_google_return()            # back from Google with ?code=: sign in (reruns on success)
     pending = st.session_state.pop(PENDING_KEY, None)
     if pending:
         apply_saved(pending)
