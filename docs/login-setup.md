@@ -80,8 +80,9 @@ Adds a **Continue with Google** button (and **Sign up with Google**) above the e
 **A. Google Cloud (about 10 minutes)**
 
 1. Go to https://console.cloud.google.com and create a project (for example *StockInsight*).
-2. **APIs & Services -> OAuth consent screen** (also called *Google Auth Platform -> Branding / Audience*): user type **External**, app name *StockInsight*, your support email. Leave it in **Testing** and add each person who will sign in (you and the UAT participants) under **Test users**. In Testing mode only those addresses can use it.
-3. **APIs & Services -> Credentials -> Create credentials -> OAuth client ID**: type **Web application**.
+2. **Google Auth Platform -> Overview -> Get started**: app name *StockInsight*, your support email, audience **External**, your contact email, agree and create. Add your own Gmail under **Audience -> Test users** for a first try.
+   - Once Google sign-in works for you, press **Audience -> Publish app** (status *In production*) so anyone can use it without being on a list. This is free, and because the app asks Google only for the name and email address (basic scopes), Google does not review it. Leave the logo on the Branding page empty: adding one triggers a review.
+3. **Google Auth Platform -> Clients -> Create client**: type **Web application**.
    - *Authorized JavaScript origins*: `https://capstone2-stockmarketdesk.streamlit.app` and `http://localhost:8501`
    - *Authorized redirect URIs*: the Supabase callback, `https://YOUR-PROJECT-ID.supabase.co/auth/v1/callback` (Supabase shows this exact address on its Google provider page).
 4. Copy the **Client ID** and **Client secret**. Do not paste them into chat, commits or documents.
@@ -103,6 +104,6 @@ Optional: if Google ever returns people to the wrong address, also add `APP_URL 
 
 **D. Check it works**
 
-Open **Log in**, press **Continue with Google**, choose a test-user account. You come back to the dashboard with "Signed in as ...". In Supabase **Authentication -> Users** the user shows *Google* as the provider. Signing in with Google and with email/password under the same address gives the same account (Supabase links them when the email is confirmed).
+Open **Log in**, press **Continue with Google**, choose your account. You come back to the dashboard with "Signed in as ...". In Supabase **Authentication -> Users** the user shows *Google* as the provider. Signing in with Google and with email/password under the same address gives the same account (Supabase links them when the email is confirmed).
 
 **How it is kept safe (PKCE).** When the button is drawn, the server makes a one-time secret and sends Supabase only its SHA-256 fingerprint. The secret stays in the server's memory under a random ticket that rides along in the return address. When Google sends the visitor back with a one-time code, the server swaps code + secret for a normal sign-in. Each ticket works once and expires after 10 minutes, and the code is removed from the address straight away, so a copied or old link cannot be reused. The app never sees the Google password. Tests: `tests/test_google_sign_in.py`.
