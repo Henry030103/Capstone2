@@ -15,7 +15,8 @@ import streamlit as st
 from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
 from src import accounts, collection, company_profile, market_calendar, markets, on_demand, storage, universe
-from src.dashboard_account import is_member, prepare_account, require_member, show_pending_notice
+from src.dashboard_account import choose_stock, is_member, prepare_account, require_member, show_pending_notice
+from src.dashboard_home import render_home, show_home, sparkline_uri
 from src.dashboard_auth import render_auth_page, render_top_bar, requested_page
 from src.dashboard_desk import render_my_desk, render_notes_panel
 from src.dashboard_company import render_company_overview
@@ -596,6 +597,35 @@ def _stock_selector() -> str:
     return ticker
 
 
+HOME_STOCKS = (*RESEARCH_STOCKS, "MY.1155")          # the five evaluated stocks and Maybank
+
+
+def _home_tiles() -> list[dict]:
+    """Market strip for the home page, from saved data only (stocks with no saved data are skipped)."""
+    tiles = []
+    for ticker in HOME_STOCKS:
+        try:
+            if not on_demand.has_data(ticker):
+                continue
+            frame, _ = load_saved_monitoring(ticker, _revision(ticker))
+            summary = latest_session_summary(frame)
+            market = markets.market_for(ticker)
+            row = universe.lookup(ticker) or {}
+            pct = summary.get("change_pct")
+            closes = frame["Close"].tail(40).tolist()
+            tiles.append({
+                "ticker": ticker, "label": str(row.get("code") or ticker) if markets.is_bursa(ticker) else ticker,
+                "name": str(row.get("name") or ticker),
+                "price": market.money(summary["latest_close"]),
+                "change_pct": None if pct is None else float(pct),
+                "as_of": summary["latest_date"].strftime("%d %b %Y"),
+                "spark": sparkline_uri(closes, up=(closes[-1] >= closes[0]) if closes else True),
+            })
+        except Exception:  # noqa: BLE001 - one bad file must not hide the home page
+            continue
+    return tiles
+
+
 def main() -> None:
     st.set_page_config(page_title="StockInsight — Stock Market Dashboard", page_icon="📈",
                        layout="wide", initial_sidebar_state="auto")
@@ -611,6 +641,11 @@ def main() -> None:
         else:
             render_auth_page(page)
             return
+    if show_home(is_member()):
+        render_top_bar("Home")
+        show_pending_notice()
+        render_home(_home_tiles(), choose_stock)
+        return
     with st.sidebar:
         view = st.segmented_control("View", ["Stock", "Watchlist", *(["My desk"] if accounts.is_enabled() else [])],
                                     key="main_view", default="Stock",

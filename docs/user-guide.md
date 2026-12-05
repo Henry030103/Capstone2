@@ -42,7 +42,17 @@ It covers every listed **US** stock (about 5,900) and every **Bursa Malaysia** s
 
 **On the developer's laptop.** The developer starts it with the command in the [handover guide](handover-guide.md#3-starting-and-stopping-the-dashboard), and it opens at `http://127.0.0.1:8501`.
 
-The page has two parts:
+**The home page.** The first time you open StockInsight in a browser tab, you see the home page. It shows:
+
+- what StockInsight does, with buttons to **Get started for free** (create an account) or **Explore as guest**. When accounts are switched off there is a single **Open the dashboard** button instead;
+- **Markets at a glance**: the latest completed session for Apple, Microsoft, Amazon, Alphabet, NVIDIA and Maybank, each with a small 40-day price line. Press **Open AAPL** (or any other) to go straight to that stock;
+- a short *How it works* and the project's tested results.
+
+After you leave the home page it stays out of the way for the rest of the visit. Press **Home** in the top bar to come back to it. Signed-in members go straight to the dashboard.
+
+The top bar runs across the top of every page: **Home**, **Stock**, **Watchlist** and, when accounts are on, **My desk**, with **Log in** and **Get started** (or your menu, once signed in) at the top right.
+
+The dashboard has two parts:
 
 - the **sidebar** on the left, where you choose what to look at. On a phone or narrow window it folds away; open it with the arrow button (**>**) at the top left;
 - the **main area** on the right, which shows the chosen stock.

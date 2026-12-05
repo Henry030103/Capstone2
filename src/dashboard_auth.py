@@ -29,10 +29,11 @@ def requested_page() -> str | None:
 
 
 def open_page(page: str | None) -> None:
-    """Callback: switch between the dashboard (None) and an account page."""
-    if page in AUTH_PAGES:
+    """Callback: switch between the dashboard (None), the home page and an account page."""
+    if page in AUTH_PAGES or page == "home":
         st.query_params["page"] = page
     else:
+        st.session_state["_left_home"] = True     # the dashboard was asked for: stop showing the home page
         st.query_params.pop("page", None)
 
 
@@ -234,7 +235,7 @@ TOPBAR_BRAND = (
 def render_top_bar(view: str | None) -> None:
     """Brand, page links and (when accounts are on) Log in / Get started or the profile menu."""
     session = acct.current_session() if accounts.is_enabled() else None
-    views = [("Stock", ":material/candlestick_chart:"), ("Watchlist", ":material/star:")]
+    views = [("Home", ":material/home:"), ("Stock", ":material/candlestick_chart:"), ("Watchlist", ":material/star:")]
     if accounts.is_enabled():
         views.append(("My desk", ":material/dashboard:"))
     with st.container(key="topbar"):
@@ -245,8 +246,12 @@ def render_top_bar(view: str | None) -> None:
             with st.container(horizontal=True, gap="small", key="topbar-nav"):
                 for name, icon in views:
                     slug = name.lower().replace(" ", "_")
-                    st.button(name, key=f"nav_{slug}", type="tertiary", icon=icon,
-                              on_click=_go_view, args=(name,))
+                    if name == "Home":
+                        st.button(name, key="nav_home", type="tertiary", icon=icon, on_click=open_page,
+                                  args=("home",))
+                    else:
+                        st.button(name, key=f"nav_{slug}", type="tertiary", icon=icon,
+                                  on_click=_go_view, args=(name,))
         with account_col:
             with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                               gap="small", key="topbar-account"):

@@ -61,6 +61,17 @@ def require_member(feature: str) -> bool:
 
 # --------------------------------------------------------------------------- applying saved data
 
+def choose_stock(stock: str) -> None:
+    """Select a stock in the sidebar controls (call before they are drawn, or from a callback)."""
+    bursa = markets.is_bursa(stock)
+    st.session_state["market"] = "MY" if bursa else "US"
+    st.session_state["selected_stock"] = stock
+    if bursa:
+        st.session_state["bursa_filter"] = universe.BURSA_FILTERS[1]
+    else:
+        st.session_state["exchange_filter"] = "All US exchanges"
+
+
 def apply_saved(data: dict) -> None:
     """Put a user's saved watchlist and preferences into this session (before widgets are drawn)."""
     watchlist = accounts.clean_watchlist(data.get("watchlist"))
@@ -69,13 +80,7 @@ def apply_saved(data: dict) -> None:
     prefs = accounts.clean_preferences(data.get("preferences"))
     stock = prefs.get("stock")
     if stock:
-        bursa = markets.is_bursa(stock)
-        st.session_state["market"] = "MY" if bursa else "US"
-        st.session_state["selected_stock"] = stock
-        if bursa:
-            st.session_state["bursa_filter"] = universe.BURSA_FILTERS[1]
-        else:
-            st.session_state["exchange_filter"] = "All US exchanges"
+        choose_stock(stock)
         st.session_state["main_view"] = "Stock"
     elif prefs.get("market"):
         st.session_state["market"] = prefs["market"]
