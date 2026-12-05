@@ -42,6 +42,8 @@ It covers every listed **US** stock (about 5,900) and every **Bursa Malaysia** s
 
 **On the developer's laptop.** The developer starts it with the command in the [handover guide](handover-guide.md#3-starting-and-stopping-the-dashboard), and it opens at `http://127.0.0.1:8501`.
 
+![The StockInsight home page: the top bar, the hero and the start of Markets at a glance](images/user-guide/12-home.png)
+
 **The home page.** The first time you open StockInsight in a browser tab, you see the home page. It shows:
 
 - what StockInsight does, with buttons to **Get started for free** (create an account) or **Explore as guest**. When accounts are switched off there is a single **Open the dashboard** button instead;
@@ -151,7 +153,7 @@ Below the forecasts are seven tabs. Changing tab never changes the forecast.
 - **Company info** and **Key stats** (market value, dividend yield, price-to-earnings ratio, earnings per share, net income, revenue, shares available to trade and beta) come from **Yahoo Finance**. Revenue and net income are the latest **trailing twelve months (TTM)**. A value Yahoo does not provide reads **Not available**; nothing is estimated.
 - This information describes the company. **It is not used by the forecasting model.**
 
-![The Financials section](images/user-guide/10-financials.png)
+![The Financials section (shown as a signed-in member sees it)](images/user-guide/10-financials.png)
 
 - **Performance** shows revenue (grey bars) and net income (green bars; red for a loss) for recent years, with the **net margin** (net income as a % of revenue) as a line. Choose *Annual* or *Quarterly* above the charts.
 - **Revenue to profit conversion** is a waterfall for the latest period: it starts at revenue, subtracts costs and taxes step by step, and ends at net income. Banks do not report some lines (such as gross profit), so those steps are left out and a subtotal worked out from reported lines is marked "implied".
@@ -165,7 +167,7 @@ The **Indicator summary** counts five simple readings on the latest saved day (p
 
 ### 6.3 Signal history
 
-![Signal history for Apple](images/user-guide/04-signal-history.png)
+![Signal history for Apple (shown as a signed-in member sees it)](images/user-guide/04-signal-history.png)
 
 **Signal history** has two kinds of forecast, never mixed:
 
@@ -286,6 +288,10 @@ Signing in is **optional and switched off by default**. When the developer switc
 | **My desk** (top bar) | locked | yes |
 
 **Creating an account.** Press **Get started** at the top right. A full page opens with *Create your account*. Enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then press **Log in** at the top right and sign in. After signing in, the round button with your initial at the top right opens your menu: My desk, Watchlist, Save current view as my default, and Sign out. *Forgot password?* on the log in page emails you a reset link. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
+
+![The Create your account page](images/user-guide/13-sign-up.png)
+
+![My desk before signing in: a Members only notice](images/user-guide/14-my-desk.png)
 
 **My desk** gathers things that only make sense for you:
 
