@@ -127,10 +127,12 @@ def test_home_page_has_its_own_backdrop(home_on):
     assert "<svg" in dashboard_home.backdrop_svg() and "polyline" in dashboard_home.backdrop_svg()
 
 
-def test_backdrop_is_left_off_the_dashboard(home_on):
+def test_dashboard_keeps_the_backdrop_behind_a_white_sheet(home_on):
     app = run_app()
     app.button(key="home-cta-primary").click().run()
-    assert '[data-testid="stAppViewContainer"] {background-color:#f6f7f9' not in html_of(app)
+    body = html_of(app)
+    assert 'class="hm-title"' not in body and "st-key-home-band" not in body     # no home page content
+    assert '[data-testid="stMainBlockContainer"] {background:#ffffff' in body
 
 
 def test_closing_band_button(home_on, service):
