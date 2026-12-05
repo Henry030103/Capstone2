@@ -289,7 +289,9 @@ Signing in is **optional and switched off by default**. When the developer switc
 
 **Creating an account.** Press **Get started** at the top right. A full page opens with *Create your account*. Enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then press **Log in** at the top right and sign in. After signing in, the round button with your initial at the top right opens your menu: My desk, Watchlist, Save current view as my default, and Sign out. If the app shows **Continue with Google** above the email boxes, you can instead press it and pick your Gmail account: no separate password is needed, and the first time it also creates your account. *Forgot password?* on the log in page emails you a reset link. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
 
-![The Create your account page](images/user-guide/13-sign-up.png)
+![The Create your account page, with Sign up with Google above the email form](images/user-guide/13-sign-up.png)
+
+![The Log in page, with Continue with Google above the email form](images/user-guide/15-log-in.png)
 
 ![My desk before signing in: a Members only notice](images/user-guide/14-my-desk.png)
 
