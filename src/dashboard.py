@@ -16,7 +16,7 @@ from config.datasets import REFRESH_COOLDOWN_SECONDS
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
 from src import accounts, collection, company_profile, market_calendar, markets, on_demand, storage, universe
 from src.dashboard_account import choose_stock, is_member, prepare_account, require_member, show_pending_notice
-from src.dashboard_home import render_home, show_home, sparkline_uri
+from src.dashboard_home import dashboard_backdrop_styles, render_home, show_home, sparkline_uri
 from src.dashboard_auth import render_auth_page, render_top_bar, requested_page
 from src.dashboard_desk import render_my_desk, render_notes_panel
 from src.dashboard_company import render_company_overview
@@ -665,6 +665,7 @@ def main() -> None:
                        "other stock, including Bursa Malaysia stocks, receives applied-model forecasts, tested "
                        "separately on other US and Bursa stocks.")
         st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
+    st.html(dashboard_backdrop_styles())
     render_top_bar(view)
     show_pending_notice()
     if view in ("Watchlist", "My desk"):

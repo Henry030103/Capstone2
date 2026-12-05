@@ -157,3 +157,9 @@ def test_sidebar_has_no_view_switch(synthetic_backend):
     assert not [c for c in app.segmented_control if c.key == "main_view"]
     app.button(key="nav_watchlist").click().run()
     assert app.session_state["main_view"] == "Watchlist"
+
+
+def test_dashboard_pages_put_information_on_a_solid_sheet(synthetic_backend):
+    body = html_of(run_app())
+    assert '[data-testid="stMainBlockContainer"] {background:#ffffff' in body   # info stays on plain white
+    assert "radial-gradient" in body                                          # pattern only around it

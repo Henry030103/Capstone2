@@ -207,6 +207,21 @@ def backdrop_styles() -> str:
     )
 
 
+def dashboard_backdrop_styles() -> str:
+    """Stock, Watchlist and My desk pages: the same backdrop, but every piece of information sits on one solid
+    white sheet, so the pattern shows only in the empty margins around it, never behind text, charts or tables."""
+    return backdrop_styles() + (
+        '<style>'
+        '[data-testid="stMain"] {padding:3.4rem 1.6rem 1.8rem;}'
+        '[data-testid="stMainBlockContainer"] {background:#ffffff;border:1px solid #e1e3e6;border-radius:24px;'
+        'box-shadow:0 1px 3px rgba(22,23,26,.05),0 24px 60px -28px rgba(22,23,26,.22);'
+        'padding:1.6rem 2.6rem 2.2rem !important;}'
+        '@media (max-width:760px) {[data-testid="stMain"] {padding:3.2rem .5rem 1rem;}'
+        '[data-testid="stMainBlockContainer"] {border-radius:18px;padding:1.1rem 1rem 1.6rem !important;}}'
+        '</style>'
+    )
+
+
 FEATURES = [
     ("Daily monitoring", "Validated daily prices and volume for every listed US stock and every Bursa Malaysia "
                          "stock, with clear data-quality checks."),
