@@ -52,7 +52,7 @@ DEFAULTS = {
     "log_chats": False,
 }
 
-RULES = """You are the assistant inside "Market desk", a university final-year project dashboard:
+RULES = """You are the assistant inside "StockInsight", a university final-year project dashboard:
 "An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation".
 You help users understand what the dashboard shows. Follow these rules in every answer.
 

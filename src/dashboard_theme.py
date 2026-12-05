@@ -28,7 +28,8 @@ _STYLES_TEMPLATE = """
 .md-mark span:nth-child(1) {height:10px;}
 .md-mark span:nth-child(2) {height:16px;}
 .md-mark span:nth-child(3) {height:22px;}
-.md-wordmark {font-size:1.05rem;font-weight:650;letter-spacing:-.02em;color:@text@;}
+.md-wordmark {display:block;font-size:1.05rem;font-weight:650;letter-spacing:-.02em;color:@text@;}
+.md-tagline {display:block;margin-top:.1rem;font-size:.72rem;line-height:1.3;color:@muted@;}
 .md-kicker {font-size:.72rem;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:@muted@;margin:0;}
 .md-status-row {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:0 0 .8rem;}
 .md-status {display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;color:@pill@;background:@panel@;}
@@ -113,7 +114,8 @@ def brand() -> None:
     st.html(
         '<div class="md-brand"><span class="md-mark" aria-hidden="true">'
         '<span></span><span></span><span></span></span>'
-        '<span class="md-wordmark">Market desk</span></div>'
+        '<span><span class="md-wordmark">StockInsight</span>'
+        '<span class="md-tagline">Intelligent Stock Monitoring &amp; Decision Support</span></span></div>'
     )
 
 

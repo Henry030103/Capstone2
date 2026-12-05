@@ -1,6 +1,6 @@
-# Market desk: handover and maintenance guide
+# StockInsight: handover and maintenance guide
 
-This guide is for whoever runs, maintains or extends Market desk after the developer: a supervisor, examiner or future student. It explains how the system fits together, the routine jobs, and how to fix the usual problems. For how to *use* the dashboard, see the [user guide](user-guide.md).
+This guide is for whoever runs, maintains or extends StockInsight after the developer: a supervisor, examiner or future student. It explains how the system fits together, the routine jobs, and how to fix the usual problems. For how to *use* the dashboard, see the [user guide](user-guide.md).
 
 All commands run in **PowerShell** from the project folder (`C:\Final Year Project\Capstone 2`) and use the project's own Python, `.venv\Scripts\python.exe`.
 

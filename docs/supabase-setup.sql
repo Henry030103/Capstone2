@@ -1,4 +1,4 @@
--- Market desk: optional user accounts (Supabase).
+-- StockInsight: optional user accounts (Supabase).
 -- Run this ONCE in your Supabase project: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- It creates one table and the rules that let each signed-in user see and change ONLY their own row.
 -- Passwords are NOT stored here: Supabase Auth keeps a salted hash in its own protected schema.

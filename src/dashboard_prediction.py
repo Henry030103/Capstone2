@@ -1,4 +1,4 @@
-"""Compact daily prediction and saved research evidence for Market desk."""
+"""Compact daily prediction and saved research evidence for StockInsight."""
 
 from __future__ import annotations
 

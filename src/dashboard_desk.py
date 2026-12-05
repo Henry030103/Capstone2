@@ -161,7 +161,7 @@ def _bullets(lines: list[str]) -> None:
 
 
 def render_my_desk() -> None:
-    st.caption("MARKET DESK / MY DESK")
+    st.caption("STOCKINSIGHT / MY DESK")
     st.header("My desk")
     if not require_member("My desk"):
         return

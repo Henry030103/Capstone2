@@ -116,7 +116,7 @@ def test_bursa_stock_page_uses_ringgit_malaysia_and_its_own_evidence(backend):
     app = open_malaysia(run())
     text = texts(app)
     assert "Malayan Banking Berhad</h1>" in text and "MAYBANK · 1155 · Bursa Malaysia" in text
-    assert "MARKET DESK / MALAYSIA · BURSA MALAYSIA" in text
+    assert "STOCKINSIGHT / MALAYSIA · BURSA MALAYSIA" in text
     assert "<small>MYR</small>" in text and "RM" in text
     assert "Bursa Malaysia · MYR" in text
     assert "RISK LEVEL" in text and "PREDICTED DIRECTION" in text

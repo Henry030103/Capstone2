@@ -280,11 +280,15 @@ def _render_history(selected: pd.DataFrame, selection_message: str | None,
 
 
 def _render_about() -> None:
-    st.subheader("About the project")
-    st.markdown(f"**{PROJECT_TITLE}**")
+    st.subheader("About StockInsight")
+    st.markdown("**StockInsight** · *Intelligent Stock Monitoring & Decision Support*")
     st.write(
-        "A final-year project building an understandable stock-market decision-support framework. Market desk "
-        "provides validated daily monitoring for every listed US stock and every Bursa Malaysia stock, adjusted "
+        "A stock market decision-support system combining historical and intraday monitoring, "
+        "machine-learning predictions, and explainable AI."
+    )
+    st.markdown(f"Final-year project: **{PROJECT_TITLE}**")
+    st.write(
+        "StockInsight provides validated daily monitoring for every listed US stock and every Bursa Malaysia stock, adjusted "
         "price and volume charts, "
         "technical indicators, next-session direction forecasts with SHAP explanations, separate intraday bars, "
         "data-quality reports, a recorded signal history with outcomes, a personal watchlist and a grounded AI "
@@ -358,7 +362,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         code = f" · {row['code']}" if market is markets.MY and row.get("code") else ""
         st.html(identity_html(
             str(row["name"]), f"{row['symbol']}{code} · {row['exchange']}",
-            f"MARKET DESK / {market.label.upper()} · {row['exchange'].upper()}", str(row["symbol"]),
+            f"STOCKINSIGHT / {market.label.upper()} · {row['exchange'].upper()}", str(row["symbol"]),
             company_profile.logo_url(company_profile.profile(ticker)),
         ))
         if universe.is_evaluated(ticker):
@@ -592,7 +596,7 @@ def _stock_selector() -> str:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Market desk · Daily stock monitoring", page_icon="📈",
+    st.set_page_config(page_title="StockInsight — Stock Market Dashboard", page_icon="📈",
                        layout="wide", initial_sidebar_state="auto")
     apply_dashboard_style()
     if not st.session_state.get("_cleanup_checked"):

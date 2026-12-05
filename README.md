@@ -51,7 +51,7 @@ The fixed active version is `stage4_daily-v1_68147cd646af7d04`: Logistic Regress
 
 Stage 4 reads the explicitly selected `data/research_derived/stage3_daily-ten-v1_56df41c9f9659bac/`, sourced from `research_20261029T131113911416Z_274351db`. It verifies these saved artifacts instead of regenerating them. Stage 3's preparation passed 222 tests and byte-level reproducibility; its feature definitions, partitions and exclusions remain fixed. See [Stage 3 results](docs/stage3-results.md) for that earlier evidence.
 
-The existing **Market desk** remains a dark stock-monitoring dashboard with a compact company header, latest-session summary cards, aligned price and volume charts, quick period controls, and clearly separated history, quality details and project information. A new **Technical indicators** tab lets you inspect adjusted Close with optional SMA5/SMA20 overlays, RSI-14 and MACD for the same selected stock and period. The design is original and uses no third-party platform branding or proprietary assets. The full academic project title is available in **About**.
+The existing **StockInsight** remains a dark stock-monitoring dashboard with a compact company header, latest-session summary cards, aligned price and volume charts, quick period controls, and clearly separated history, quality details and project information. A new **Technical indicators** tab lets you inspect adjusted Close with optional SMA5/SMA20 overlays, RSI-14 and MACD for the same selected stock and period. The design is original and uses no third-party platform branding or proprietary assets. The full academic project title is available in **About**.
 
 The working Stage 2 pipeline remains in place. Collection commands or the **Refresh market data** button download real daily Yahoo Finance history through `yfinance`, preserve original responses, validate and clean them, and save quality reports. The redesign reuses the existing `.venv`, project folder, stock configuration, saved datasets, and refresh safeguards. Changing a stock, chart type, period, or tab does not download or replace completed daily data. Intraday's separate active-view auto-refresh, when explicitly enabled, can request only recent bars for the selected stock.
 
@@ -514,7 +514,7 @@ The dedicated selected-stock refresh command is:
 
 Monitoring commands use the same safeguards as the button. Stocks are collected sequentially. Each provider attempt has a 30-second timeout per HTTP response, with at most three attempts and one-/two-second backoffs. yfinance can make several HTTP calls in an attempt; this is not a 30-second deadline for the whole operation.
 
-## Using Market desk
+## Using StockInsight
 
 ### Select a stock and read its latest session
 

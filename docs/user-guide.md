@@ -1,14 +1,14 @@
-# Market desk: user guide
+# StockInsight: user guide
 
-This guide is for anyone using the **Market desk** dashboard, including user-testing participants, the supervisor and examiners. It explains what each part of the screen means and how to use it. You need no knowledge of programming or trading.
+This guide is for anyone using the **StockInsight** dashboard, including user-testing participants, the supervisor and examiners. It explains what each part of the screen means and how to use it. You need no knowledge of programming or trading.
 
 Screenshots were taken on 29 November 2026, so the prices and dates in them will differ from what you see.
 
-> **Important.** Market desk is a university decision-support prototype. It shows information and model estimates. It does **not** tell you to buy or sell, and it cannot predict prices with certainty. Do not use it as financial advice.
+> **Important.** StockInsight is a university decision-support prototype. It shows information and model estimates. It does **not** tell you to buy or sell, and it cannot predict prices with certainty. Do not use it as financial advice.
 
 ## Contents
 
-1. [What Market desk does](#1-what-market-desk-does)
+1. [What StockInsight does](#1-what-stockinsight-does)
 2. [Opening the dashboard](#2-opening-the-dashboard)
 3. [Choosing a stock](#3-choosing-a-stock)
 4. [Reading a stock page](#4-reading-a-stock-page)
@@ -22,9 +22,9 @@ Screenshots were taken on 29 November 2026, so the prices and dates in them will
 12. [Words used on the screen](#12-words-used-on-the-screen)
 13. [Optional: accounts and My desk](#13-optional-accounts-and-my-desk)
 
-## 1. What Market desk does
+## 1. What StockInsight does
 
-Market desk shows the daily price history of a stock, together with two forecasts made by a model:
+StockInsight shows the daily price history of a stock, together with two forecasts made by a model:
 
 - **Risk outlook.** How much the price is likely to move up or down each day over the next 20 trading days: Low, Medium or High. This was tested as **fairly reliable**.
 - **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. This was tested as **low reliability**, close to a coin toss, and is shown as a secondary signal.
@@ -181,7 +181,7 @@ Choose **View → Watchlist** in the sidebar to see all your saved stocks in one
 
 ## 8. The assistant (chat)
 
-The round chat button at the bottom right opens the **Market desk assistant**. It explains the stock you are viewing in plain language, using only the figures on the dashboard.
+The round chat button at the bottom right opens the **StockInsight assistant**. It explains the stock you are viewing in plain language, using only the figures on the dashboard.
 
 ![The assistant answering "How accurate is this model?"](images/user-guide/05-assistant.png)
 
@@ -228,7 +228,7 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | "You do not have access" (online) | Your email address has not been invited. Ask the developer. |
 | A stock says it could not be downloaded | Very new, suspended or rarely traded stocks may have no usable history. Try again later, or choose another stock. |
 | "Saved data needs a refresh" | Press **Refresh market data**. |
-| The prices differ slightly from another website | Market desk shows **adjusted** prices (corrected for dividends and splits) from completed days. Other sites may show unadjusted or live prices. |
+| The prices differ slightly from another website | StockInsight shows **adjusted** prices (corrected for dividends and splits) from completed days. Other sites may show unadjusted or live prices. |
 | A ⚠ appears next to a direction forecast | The stock's recent behaviour is far outside what the model was trained on, so the direction forecast is even less dependable. |
 | The Technical indicators tab is slow | The first opening for each stock takes about 10 seconds; later openings are quick. |
 | The assistant says it has reached a limit | You have used 20 questions in this visit, or the daily limit was reached. Reload the page for a new visit, or try tomorrow. |
@@ -275,7 +275,7 @@ Signing in is **optional and switched off by default**. When the developer switc
 | **Assistant questions per visit** | 5 | 20 |
 | **My desk** (View → My desk) | locked | yes |
 
-**Creating an account.** Open *Account → Sign in or create an account → Create account*, enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then sign in. Your password is handled by the Supabase service and is never stored by Market desk. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
+**Creating an account.** Open *Account → Sign in or create an account → Create account*, enter your email and a password of at least 8 characters, tick the box about how your data is used, and press *Create account*. Confirm the email you receive, then sign in. Your password is handled by the Supabase service and is never stored by StockInsight. Refreshing the browser tab signs you out; signing in again restores your saved watchlist and defaults.
 
 **My desk** gathers things that only make sense for you:
 

@@ -125,7 +125,7 @@ def _all_options() -> list[str]:
 
 
 def render_watchlist_overview() -> None:
-    st.caption("MARKET DESK / WATCHLIST")
+    st.caption("STOCKINSIGHT / WATCHLIST")
     st.header("Watchlist")
     st.caption("Your saved stocks at a glance. Click a row to open that stock. The list is kept in this page's web "
                "address — bookmark the page to keep it. Risk (how much the price is likely to swing each day) has "

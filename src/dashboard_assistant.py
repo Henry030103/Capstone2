@@ -307,14 +307,14 @@ def _launcher(ticker: str) -> None:
             f'<p class="ma-bubble-text">I can explain {escape(_shown(ticker))}\'s forecast, what drives it, the indicators, '
             'data dates and how the model was evaluated. Where would you like to start?</p></div>'
         )
-        st.button("Open the Market desk assistant", key="assistant-launch", icon=":material/forum:",
+        st.button("Open the StockInsight assistant", key="assistant-launch", icon=":material/forum:",
                   on_click=_open)
 
 
 def _header() -> None:
     state = _state()
     with st.container(key="assistant-header", horizontal=True, vertical_alignment="center", gap="small"):
-        st.html(f'<div class="ma-title">{_avatar()}<span>Market desk assistant</span></div>')
+        st.html(f'<div class="ma-title">{_avatar()}<span>StockInsight assistant</span></div>')
         st.button("History", key="assistant-history", icon=":material/history:", type="tertiary",
                   on_click=_show_history, help="Earlier conversations in this session")
         st.button("New chat", key="assistant-new", icon=":material/edit_square:", type="tertiary",

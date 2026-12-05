@@ -1,6 +1,6 @@
 # Demonstration script
 
-A 14–16 minute live demonstration of Market desk for the supervisor and examiners, with a fallback for everything that can go wrong. Figures change every trading day, so this script says **what to point at**, not exact numbers.
+A 14–16 minute live demonstration of StockInsight for the supervisor and examiners, with a fallback for everything that can go wrong. Figures change every trading day, so this script says **what to point at**, not exact numbers.
 
 ## 1. Preparation
 
@@ -60,7 +60,7 @@ A 14–16 minute live demonstration of Market desk for the supervisor and examin
 
 **Show:** the Apple page in the online app.
 
-**Say:** "Retail investors see a lot of signals with no idea how reliable they are. Market desk is a decision-support dashboard: it shows a stock's data, a model's forecasts, and how reliable each forecast was in testing. It never says buy or sell."
+**Say:** "Retail investors see a lot of signals with no idea how reliable they are. StockInsight is a decision-support dashboard: it shows a stock's data, a model's forecasts, and how reliable each forecast was in testing. It never says buy or sell."
 
 ### 2. A stock page: price, tiles and the risk outlook (2½ min)
 
@@ -159,7 +159,7 @@ No clicking needed; optionally show `docs/stage10-results.md`.
 
 ### 12. Close (½ min)
 
-**Say:** "Market desk gives honest decision support: it shows the data, a fairly reliable risk signal, a clearly labelled weak direction signal, explanations, a tamper-proof record and an assistant that refuses to give advice. Thank you; I'm happy to take questions."
+**Say:** "StockInsight gives honest decision support: it shows the data, a fairly reliable risk signal, a clearly labelled weak direction signal, explanations, a tamper-proof record and an assistant that refuses to give advice. Thank you; I'm happy to take questions."
 
 ## 3. If something goes wrong
 

@@ -4,7 +4,7 @@ This guide is sent to the AI assistant with every question. It describes the sys
 
 ## What the system is
 
-**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation** is a final-year project dashboard ("Market desk"). It monitors selected US stocks and shows a machine-learning estimate of whether the **next exchange trading session** will close higher or lower than the latest completed session.
+**An Intelligent Decision-Support Framework for Stock Market Monitoring and Trading Signal Recommendation** is a final-year project dashboard ("StockInsight"). It monitors selected US stocks and shows a machine-learning estimate of whether the **next exchange trading session** will close higher or lower than the latest completed session.
 
 - It is **decision-support information only**. It does not give buy, hold or sell recommendations, price targets, position sizes or personal financial advice, and it never places trades.
 - Users remain responsible for their own investment decisions.
