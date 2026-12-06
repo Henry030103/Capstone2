@@ -91,7 +91,9 @@ def test_applied_stock_shows_forecast_with_evidence_and_no_history_record(backen
     text = " ".join(e.value for e in list(app.markdown) + list(app.caption))
     assert "PREDICTED DIRECTION" in text and ("Bullish" in text or "Bearish" in text)
     assert "tested on 50 other US stocks" in text
-    assert "RELIABILITY" in text and "Low" in text and "Correct about 52 of 100 times" in text
+    assert "WHY THIS FORECAST" in text and "Top drivers" in text    # direction card; the risk card keeps its own RELIABILITY
+    assert "pushes up" in text and ("↑" in text or "↓" in text)
+    assert "correct about 52 of 100 times" in text      # the test result stays in Forecast details
     assert "internal score, not a confidence" in text
     assert "Signal history records the five evaluated stocks only" in text
     assert backend["calls"]["first"] == []                                     # already saved: no download
@@ -136,7 +138,7 @@ def test_watchlist_toggle_and_overview(backend):
     table = app.dataframe[0].value
     assert list(table["Stock"]) == ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "TSLA"]
     tsla = table.loc[table["Stock"] == "TSLA", "Direction tomorrow"].iloc[0]
-    assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla) and "low reliability" in tsla
+    assert not tsla.startswith("⭐") and ("Bullish" in tsla or "Bearish" in tsla) and "reliab" not in tsla
     assert table.loc[table["Stock"] == "AAPL", "Direction tomorrow"].iloc[0].startswith("⭐")
     risk_value = table.loc[table["Stock"] == "TSLA", "Risk (next 20 days)"].iloc[0]
     assert risk_value.split(" ")[0] in {"Low", "Medium", "High"} and "% a day" in risk_value

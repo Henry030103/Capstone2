@@ -39,7 +39,7 @@ On the hosted copy, saved files last only until the app restarts (Community Clou
 
 - Every stock page shows, next to the forecast: *"Decision-support information only, not financial advice."*
 - The assistant refuses buy/sell/hold advice, price targets and certainty claims. In Stage 10 this was checked with 16 trick questions, all handled correctly.
-- Direction forecasts are shown with their low tested reliability, about 50–53 of 100 correct.
+- Direction forecasts are shown with their tested results (about 50–53 of 100 correct) in Forecast details, and are described as close to chance.
 
 ## 4. User acceptance testing (UAT)
 

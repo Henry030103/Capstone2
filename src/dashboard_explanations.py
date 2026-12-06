@@ -39,6 +39,51 @@ def _localise(features, market):
              **({"value": _name(item["value"])} if item["feature"] == "Ticker" else {})} for item in features]
 
 
+PLAIN_DRIVER_NAMES = {
+    "return_1d": "Latest daily change",
+    "price_range": "Daily price swing",
+    "volume_change": "Trading volume change",
+    "sma5_distance": "Price vs 5-day average",
+    "sma20_distance": "Price vs 20-day average",
+    "momentum_5d": "5-day momentum",
+    "volatility_10d": "Recent volatility",
+    "rsi14": "RSI (14)",
+    "macd": "MACD trend",
+}
+
+
+def _snapshot(result):
+    """The exact input the explanation cache is keyed on (both revisions and forecast dates)."""
+    snapshot = {key: result[key] for key in (
+        "ticker", "input_date", "target_date", "model_version", "model_revision",
+        "monitoring_revision", "explanation_input", "probabilities",
+    )}
+    snapshot["status"] = "available"  # Freshness is displayed separately below.
+    return snapshot
+
+
+def top_drivers(result, count=3):
+    """The strongest drivers of this forecast as (plain name, pushes_up) pairs; [] when unavailable.
+
+    pushes_up is True when the factor moved the model toward Bullish, False toward Bearish.
+    The stock-identity group is left out: it says which stock it is, not what the market did.
+    """
+    if result.get("status") not in ("available", "historical"):
+        return []
+    try:
+        output = _explanation(ex.canonical(ex.source_reference()), ex.canonical(_snapshot(result)))
+        features = [f for f in output["features"] if f["feature"] != "Ticker"]
+        features.sort(key=lambda f: (-abs(f["contribution"]), f["feature"]))
+        return [(PLAIN_DRIVER_NAMES.get(f["feature"], f["name"]), f["contribution"] >= 0) for f in features[:count]]
+    except Exception:  # noqa: BLE001 - the card must still show the forecast without drivers
+        return []
+
+
+def top_driver_text(result, count=3):
+    """'5-day momentum ↑ · MACD trend ↓ · ...' for the forecast card, or '' when unavailable."""
+    return " · ".join(f"{name} {'↑' if up else '↓'}" for name, up in top_drivers(result, count))
+
+
 def render_explanation(result):
     with st.expander("Why this prediction?", expanded=False):
         if result.get("status") == "unavailable":
@@ -47,12 +92,7 @@ def render_explanation(result):
         try:
             reference_json = ex.canonical(ex.source_reference())
             # The cache includes the exact input, both revisions and forecast dates.
-            snapshot = {key: result[key] for key in (
-                "ticker", "input_date", "target_date", "model_version", "model_revision",
-                "monitoring_revision", "explanation_input", "probabilities",
-            )}
-            snapshot["status"] = "available"  # Freshness is displayed separately below.
-            output = _explanation(reference_json, ex.canonical(snapshot))
+            output = _explanation(reference_json, ex.canonical(_snapshot(result)))
             from src import markets
             from src.dashboard_charts import _name
             market = markets.market_for(result["ticker"])

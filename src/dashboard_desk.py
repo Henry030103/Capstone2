@@ -260,7 +260,7 @@ def render_my_desk() -> None:
             st.dataframe(pd.DataFrame([{
                 "Stock": symbols[t], "Last close": markets.market_for(t).money(e["close"]),
                 "Change %": e["change_pct"], "Data up to": e["date"], "Risk": e["risk"] or "–",
-                "Direction tomorrow": (e["direction"] + " (low reliability)") if e["direction"] else "–",
+                "Direction tomorrow": e["direction"] or "–",
                 "My note": (notes.get(t, {}).get("note") or "")[:60],
             } for t, e in snapshots.items()]), hide_index=True, width="stretch",
                 column_config={"Change %": st.column_config.NumberColumn(format="%+.2f%%")})

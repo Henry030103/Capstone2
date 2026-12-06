@@ -156,10 +156,15 @@ def render_prediction(
                 st.markdown(f"### {direction}")
                 st.caption("The needle shows direction only, not confidence.")
             with columns[1]:
-                st.caption("RELIABILITY")
-                st.markdown("### Low")
-                st.caption(f"Correct about {correct} of 100 times in testing" if correct is not None
-                           else "Not yet tested on Bursa Malaysia stocks")
+                from src.dashboard_explanations import top_driver_text
+                drivers = top_driver_text(result)
+                st.caption("WHY THIS FORECAST")
+                st.markdown("### Top drivers")
+                if drivers:
+                    st.write(drivers)
+                    st.caption("↑ pushes up · ↓ pushes down")
+                else:
+                    st.write("Drivers are shown under Why this prediction?")
                 if bursa and not bursa["beats_baseline"]:
                     st.caption("No better than the simple 'same direction as yesterday' guess on Bursa stocks")
             with columns[2]:

@@ -41,7 +41,9 @@ def test_prediction_and_saved_model_information_are_distinct(monkeypatch):
     assert "0.511" in text and "0.515" in text
     assert "separate from the probability" in text
     assert "direction, not movement size" in text
-    assert "RELIABILITY" in text and "Correct about 50 of 100 times in testing" in text
+    assert "WHY THIS FORECAST" in text and "Top drivers" in text
+    assert "RELIABILITY" not in text and "### Low" not in text
+    assert "about 50 of 100 correct" in text            # the test result stays in Forecast details
     assert not app.metric
 
 
@@ -66,3 +68,22 @@ def test_unavailable_is_explained_without_forecast_probability(monkeypatch):
     assert "Prediction unavailable" in app.info[0].value
     assert "Insufficient valid history" in app.info[0].value
     assert all("62.3%" not in element.value for element in app.markdown)
+
+
+def test_top_drivers_are_plain_names_with_direction_and_skip_stock_identity(monkeypatch):
+    from src import dashboard_explanations as de
+    features = [
+        {"feature": "Ticker", "name": "Stock identity", "contribution": 0.9},
+        {"feature": "momentum_5d", "name": "Five-day momentum", "contribution": 0.30},
+        {"feature": "macd", "name": "MACD (USD)", "contribution": -0.20},
+        {"feature": "return_1d", "name": "One-day return", "contribution": 0.10},
+        {"feature": "rsi14", "name": "Wilder RSI (14)", "contribution": 0.01},
+    ]
+    monkeypatch.setattr(de.ex, "source_reference", lambda: {})
+    monkeypatch.setattr(de, "_explanation", lambda *args: {"features": features})
+    result = {**synthetic_result(), "explanation_input": {}, "model_revision": "r", "monitoring_revision": "m",
+              "probabilities": {"Bearish": .4, "Bullish": .6}, "ticker": "AAPL", "input_date": "2026-01-16",
+              "target_date": "2026-01-20", "model_version": "synthetic-model-v1"}
+    assert de.top_drivers(result) == [("5-day momentum", True), ("MACD trend", False), ("Latest daily change", True)]
+    assert de.top_driver_text(result) == "5-day momentum ↑ · MACD trend ↓ · Latest daily change ↑"
+    assert de.top_driver_text({"status": "unavailable"}) == ""

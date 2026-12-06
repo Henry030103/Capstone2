@@ -27,7 +27,7 @@ Screenshots were taken on 29 November 2026, so the prices and dates in them will
 StockInsight shows the daily price history of a stock, together with two forecasts made by a model:
 
 - **Risk outlook.** How much the price is likely to move up or down each day over the next 20 trading days: Low, Medium or High. This was tested as **fairly reliable**.
-- **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. This was tested as **low reliability**, close to a coin toss, and is shown as a secondary signal.
+- **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. In testing it was right about 50 to 53 times in 100, close to a coin toss, so it is shown as a secondary signal.
 
 Each stock page also shows the price and how it has changed over time, a **Key facts** card, **company information**, **key statistics** and **financial charts** (revenue and profit). Gauges show the risk level, the direction estimate and a summary of technical indicators at a glance.
 
@@ -111,9 +111,9 @@ Read the page from top to bottom.
 **Next Trading Day Direction.** This is the secondary forecast, drawn as a dial from strongly bearish (left, red) to strongly bullish (right, green).
 
 - **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12), so the needle does not move with it.
-- **Reliability:** always shown honestly. "Low · Correct about 50 of 100 times in testing" means it is close to a coin toss.
+- **Why this forecast:** the top three drivers behind this forecast, each with ↑ (pushes the forecast up) or ↓ (pushes it down). The full list is under **Why this prediction?**
 - **Exchange trading dates:** the input date (the last finished day the model used) and the target date (the day being forecast).
-- **Forecast details:** the model's score for each direction and when the forecast was made.
+- **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (about 50 of 100 correct, close to a coin toss).
 - **Model information:** the model's test results.
 
 The line starting **"Decision-support information only, not financial advice"** is always shown under the forecast. It is a reminder that these are model estimates.
@@ -225,7 +225,7 @@ When the label says **Saved data needs a refresh**, press **Refresh market data*
 | --- | --- |
 | Show a stock's daily price and volume history, checked for errors | Give real-time prices (daily data is from finished trading days; intraday delay is not verified) |
 | Estimate how much a stock is likely to move each day (fairly reliable in testing) | Tell you whether to buy, sell or hold |
-| Show a direction estimate, honestly labelled as low reliability | Predict prices with certainty; the direction forecast is right only about half the time |
+| Show a direction estimate, with its test results in Forecast details | Predict prices with certainty; the direction forecast is right only about half the time |
 | Explain which indicators drove an estimate | Explain why the market actually moved (news, earnings and events are not used) |
 | Show company facts and reported financial figures from Yahoo Finance | Guarantee those figures are complete or current; they can be delayed or missing, and they are not used by the model |
 | Keep an honest record of past forecasts | Account for your own situation, costs or taxes |

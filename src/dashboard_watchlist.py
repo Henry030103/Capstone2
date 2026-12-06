@@ -107,7 +107,7 @@ def _row(ticker: str, expected) -> dict:
             row["Direction tomorrow"] = f"{prefix}Unavailable"
         else:
             flag = " ⚠ out of range" if (result.get("input_range") or {}).get("extreme") else ""
-            row["Direction tomorrow"] = f"{prefix}{result['direction']} (low reliability){flag}"
+            row["Direction tomorrow"] = f"{prefix}{result['direction']}{flag}"
         if ticker not in DASHBOARD_STOCKS:
             on_demand.touch(ticker)
     except Exception as error:  # noqa: BLE001 - one bad stock must not break the overview
@@ -129,8 +129,8 @@ def render_watchlist_overview() -> None:
     st.header("Watchlist")
     st.caption("Your saved stocks at a glance. Click a row to open that stock. The list is kept in this page's web "
                "address — bookmark the page to keep it. Risk (how much the price is likely to swing each day) has "
-               "tested reliability Good for US stocks and Moderate for Bursa stocks; the direction signal is low "
-               "reliability (close to chance). ⭐ marks the five "
+               "tested reliability Good for US stocks and Moderate for Bursa stocks; the direction signal is a secondary "
+               "signal (tested at about 50–53 of 100 correct). ⭐ marks the five "
                "evaluated stocks; ⚠ means the stock is unusual for the direction model. US and Bursa Malaysia "
                "stocks can be mixed; each price is shown in its own currency.")
     message = st.session_state.pop("_watchlist_message", None)

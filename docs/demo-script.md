@@ -76,9 +76,9 @@ A 14–16 minute live demonstration of StockInsight for the supervisor and exami
 
 ### 3. The direction forecast, honestly (2 min)
 
-**Point at:** the direction dial and the sentence under it, **"The needle shows direction only, not confidence"**; the **Low** reliability label ("about 50 of 100"); the input and target dates; and the "not financial advice" notice.
+**Point at:** the direction dial and the sentence under it, **"The needle shows direction only, not confidence"**; the **Top drivers** line with its ↑ and ↓ arrows; **Forecast details** ("about 50 of 100"); the input and target dates; and the "not financial advice" notice.
 
-**Say:** "Daily direction is close to a coin toss. In the locked final test the model scored a Macro F1 of 0.499, just above the simple 'same as yesterday' baseline at 0.485. The needle deliberately shows only which way the model leans, never how sure it is, because higher scores were not more accurate in testing. Instead of hiding the weakness, the dashboard says so next to the forecast."
+**Say:** "Daily direction is close to a coin toss. In the locked final test the model scored a Macro F1 of 0.499, just above the simple 'same as yesterday' baseline at 0.485. The needle deliberately shows only which way the model leans, never how sure it is, because higher scores were not more accurate in testing. Instead of hiding the weakness, the dashboard puts the test result in Forecast details and leads with why the model leans that way: the top drivers, each pushing up or down."
 
 **Click:** **Why this prediction?**
 
