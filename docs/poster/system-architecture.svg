@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1f2a6b"/></marker>
+  </defs>
+  <rect width="1600" height="800" fill="#ffffff"/>
+
+  <!-- column headings -->
+  <g font-size="26" font-weight="bold" fill="#1f2a6b" text-anchor="middle">
+    <text x="200" y="50">1. DATA</text>
+    <text x="620" y="50">2. INTELLIGENCE</text>
+    <text x="1060" y="50">3. DASHBOARD</text>
+    <text x="1460" y="50">4. USER</text>
+  </g>
+
+  <!-- data -->
+  <g stroke="#1f2a6b" stroke-width="3">
+    <rect x="40" y="80" width="320" height="120" rx="14" fill="#e8ecff"/>
+    <rect x="40" y="250" width="320" height="120" rx="14" fill="#e8ecff"/>
+    <rect x="40" y="420" width="320" height="120" rx="14" fill="#e8ecff"/>
+    <rect x="40" y="590" width="320" height="120" rx="14" fill="#e8ecff"/>
+  </g>
+  <g font-size="22" fill="#1f2a6b" text-anchor="middle">
+    <text x="200" y="125" font-weight="bold">Yahoo Finance</text><text x="200" y="157">daily and intraday prices,</text><text x="200" y="183">company profile, financials</text>
+    <text x="200" y="295" font-weight="bold">Stock lists</text><text x="200" y="327">~5,900 US + ~1,060 Bursa</text><text x="200" y="353">Malaysia stocks</text>
+    <text x="200" y="465" font-weight="bold">Validated storage</text><text x="200" y="497">checked, versioned</text><text x="200" y="523">price history</text>
+    <text x="200" y="635" font-weight="bold">Signal history</text><text x="200" y="667">append-only SQLite record</text><text x="200" y="693">of every forecast</text>
+  </g>
+
+  <!-- intelligence -->
+  <g stroke="#1f2a6b" stroke-width="3">
+    <rect x="450" y="80" width="340" height="150" rx="14" fill="#fff4cc"/>
+    <rect x="450" y="270" width="340" height="150" rx="14" fill="#fff4cc"/>
+    <rect x="450" y="460" width="340" height="120" rx="14" fill="#fff4cc"/>
+    <rect x="450" y="620" width="340" height="120" rx="14" fill="#fff4cc"/>
+  </g>
+  <g font-size="22" fill="#1f2a6b" text-anchor="middle">
+    <text x="620" y="125" font-weight="bold">Feature engineering</text><text x="620" y="157">technical indicators,</text><text x="620" y="183">time-ordered splits with</text><text x="620" y="209">purged boundaries</text>
+    <text x="620" y="315" font-weight="bold">Forecast models</text><text x="620" y="347">Direction: Bullish / Bearish</text><text x="620" y="373">(Logistic Regression)</text><text x="620" y="399">Risk outlook (volatility)</text>
+    <text x="620" y="505" font-weight="bold">Explainability (SHAP)</text><text x="620" y="537">"Why this prediction?"</text><text x="620" y="563">+ reliability label</text>
+    <text x="620" y="665" font-weight="bold">AI assistant (Gemini)</text><text x="620" y="697">answers from page facts only,</text><text x="620" y="723">refuses buy/sell advice</text>
+  </g>
+
+  <!-- dashboard -->
+  <g stroke="#1f2a6b" stroke-width="3">
+    <rect x="900" y="80" width="320" height="660" rx="14" fill="#e6f7ee"/>
+  </g>
+  <g font-size="22" fill="#1f2a6b" text-anchor="middle">
+    <text x="1060" y="125" font-weight="bold">StockInsight (Streamlit)</text>
+    <text x="1060" y="190">Home &#183; Stock &#183; Watchlist</text>
+    <text x="1060" y="225">&#183; My desk</text>
+    <text x="1060" y="290" font-weight="bold">7 stock tabs</text>
+    <text x="1060" y="325">Overview &#183; Intraday</text>
+    <text x="1060" y="355">History &#183; Data quality</text>
+    <text x="1060" y="385">Indicators &#183; Financials</text>
+    <text x="1060" y="415">Signal history</text>
+    <text x="1060" y="480" font-weight="bold">Risk and direction dials</text>
+    <text x="1060" y="515">with plain-language facts</text>
+    <text x="1060" y="580" font-weight="bold">Optional sign-in</text>
+    <text x="1060" y="615">Email or Google (Supabase)</text>
+    <text x="1060" y="680" font-weight="bold">Hosted on</text>
+    <text x="1060" y="715">Streamlit Community Cloud</text>
+  </g>
+
+  <!-- user -->
+  <g stroke="#1f2a6b" stroke-width="3">
+    <circle cx="1460" cy="300" r="60" fill="#1f2a6b"/>
+  </g>
+  <g fill="#ffffff"><circle cx="1460" cy="282" r="20"/><path d="M1420,335 q40,-50 80,0 z"/></g>
+  <g font-size="22" fill="#1f2a6b" text-anchor="middle">
+    <text x="1460" y="400" font-weight="bold">Investor / student</text>
+    <text x="1460" y="432">sees the signal, the</text>
+    <text x="1460" y="458">evidence and the track</text>
+    <text x="1460" y="484">record, then decides</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#1f2a6b" stroke-width="4" fill="none" marker-end="url(#a)">
+    <line x1="360" y1="140" x2="445" y2="150"/>
+    <line x1="360" y1="310" x2="445" y2="330"/>
+    <line x1="360" y1="480" x2="445" y2="400"/>
+    <line x1="790" y1="160" x2="895" y2="200"/>
+    <line x1="790" y1="345" x2="895" y2="345"/>
+    <line x1="790" y1="520" x2="895" y2="500"/>
+    <line x1="790" y1="680" x2="895" y2="650"/>
+    <line x1="1220" y1="300" x2="1390" y2="300"/>
+    <line x1="620" y1="420" x2="620" y2="455"/>
+    <line x1="450" y1="640" x2="365" y2="650"/>
+  </g>
+  <g font-size="18" fill="#1f2a6b"><text x="1235" y="285">views</text></g>
+</svg>
