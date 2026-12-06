@@ -81,7 +81,7 @@ Adds a **Continue with Google** button (and **Sign up with Google**) above the e
 
 1. Go to https://console.cloud.google.com and create a project (for example *StockInsight*).
 2. **Google Auth Platform -> Overview -> Get started**: app name *StockInsight*, your support email, audience **External**, your contact email, agree and create. Add your own Gmail under **Audience -> Test users** for a first try.
-   - Once Google sign-in works for you, press **Audience -> Publish app** (status *In production*) so anyone can use it without being on a list. This is free, and because the app asks Google only for the name and email address (basic scopes), Google does not review it. Leave the logo on the Branding page empty: adding one triggers a review.
+   - **Keep it in Testing.** Add every person who will use Google sign-in under **Audience -> Test users** (up to 100). This matches the invite-only app: whoever you invite on Streamlit, add the same Gmail here. People not on the list can still sign up with email and password. Publishing (*In production*) is only needed for a public app, and Google then requires a public privacy-policy page (and may ask you to prove you own the linked web address); it is free, but not worth it while the app is private. Leave the logo empty: adding one triggers a Google review.
 3. **Google Auth Platform -> Clients -> Create client**: type **Web application**.
    - *Authorized JavaScript origins*: `https://capstone2-stockmarketdesk.streamlit.app` and `http://localhost:8501`
    - *Authorized redirect URIs*: the Supabase callback, `https://YOUR-PROJECT-ID.supabase.co/auth/v1/callback` (Supabase shows this exact address on its Google provider page).
