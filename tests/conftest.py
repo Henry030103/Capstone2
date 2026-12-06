@@ -6,10 +6,32 @@ can call Google even after a key is added to .streamlit/secrets.toml.
 """
 
 import os
+import time
 
 import pytest
 
 from src import assistant, history
+
+
+@pytest.fixture(autouse=True)
+def retry_windows_rename_locks(monkeypatch):
+    """On Windows, antivirus or the indexer can lock a folder just after it is written.
+
+    That makes the publish rename fail with PermissionError at random, so tests
+    retry a locked rename briefly. A lasting error is still raised.
+    """
+    real_rename = os.rename
+
+    def rename_with_retry(source, destination, *args, **kwargs):
+        for attempt in range(30):
+            try:
+                return real_rename(source, destination, *args, **kwargs)
+            except PermissionError:
+                if attempt == 29:
+                    raise
+                time.sleep(0.1)
+
+    monkeypatch.setattr(os, "rename", rename_with_retry)
 
 
 @pytest.fixture(autouse=True)
