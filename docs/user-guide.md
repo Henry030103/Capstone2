@@ -87,10 +87,14 @@ Read the page from top to bottom.
 
 | Label | Meaning |
 | --- | --- |
-| Up to date · Completed daily data (green) | The latest finished trading day is saved. |
-| Saved data needs a refresh (amber) | Newer trading days exist. Press **Refresh market data** (section 9). |
+| Up to date (green) | The latest finished trading day is saved. |
+| Older data · press Refresh market data (amber) | Newer trading days exist. Press **Refresh market data** (section 9). |
+
+Next to the label, *Prices up to* gives the date of the latest saved prices. When and where the data was downloaded is listed in the **Data quality** tab.
 
 **The price** is shown large, with the change from the previous trading day in money and %, in green (up) or red (down). The line under it gives the date of that closing price. Prices are *adjusted* closing prices (section 12).
+
+**At a glance.** Right under the price, two boxes give the short answers: the **risk** for the next 20 trading days (for example *Low, moves about 1.2% a day*) and the **direction** for the next trading day (for example *↓ Bearish (down)*), with how often the direction was right in testing. The full panels further down explain both.
 
 **The price chart** sits directly under the price. Choose a period (1M, 3M, 6M, YTD, 1Y, All or Custom) and *Line* or *Candlestick*. The line and its shading are green when the price rose over the chosen period and red when it fell. Volume (shares traded) is shown underneath. Drag across the chart to zoom; double-click to reset.
 
@@ -98,7 +102,7 @@ Read the page from top to bottom.
 
 ![The price tiles and the Key facts card](images/user-guide/08-tiles-and-key-facts.png)
 
-**Key facts today** is a card with one short fact at a time, such as the latest move, the 52-week range, how big recent daily moves have been, trading volume against normal, and how far the price is from its 20- and 200-day averages. Use the **‹ ›** buttons or the dots to move between facts. The facts are worked out only from the saved daily prices. They are **not news** and **not advice**.
+**Key facts today** is a card with one short fact at a time, such as the latest move, the 52-week range, how big recent daily moves have been, trading volume against normal, and how far the price is from its 20- and 200-day averages. Use the **‹ Previous fact** and **Next fact ›** buttons to move between facts. The facts are worked out only from the saved daily prices. They are **not news** and **not advice**.
 
 **Risk Outlook — Next 20 Trading Days.** This is the main forecast, drawn as a dial with three zones (Low, Medium, High). The needle's position follows the size of the expected daily move.
 
@@ -108,11 +112,11 @@ Read the page from top to bottom.
 
 ![The risk and direction dials, the responsible-use notice and the tabs](images/user-guide/02-forecast.png)
 
-**Next Trading Day Direction.** This is the secondary forecast, drawn as a dial from strongly bearish (left, red) to strongly bullish (right, green).
+**Next Trading Day Direction.** This is the secondary forecast, shown as a green up arrow or a red down arrow.
 
-- **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12), so the needle does not move with it.
+- **Predicted direction:** Bullish (up) or Bearish (down). **The arrow shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The line under it says how often the direction was right in testing, for example *Right about 50 of 100 times in testing: about the same as a coin flip.*
 - **Why this forecast:** the top three drivers behind this forecast, each with ↑ (pushes the forecast up) or ↓ (pushes it down). The full list is under **Why this prediction?**
-- **Exchange trading dates:** the input date (the last finished day the model used) and the target date (the day being forecast).
+- **For trading day:** the day being forecast, and the last finished trading day whose prices the model used. The exact input and target dates are also under **Forecast details**.
 - **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (about 50 of 100 correct, close to a coin toss).
 - **Model information:** the model's test results.
 
@@ -184,7 +188,8 @@ Press **Watchlist** in the top bar to see all your saved stocks in one table.
 
 ![The Watchlist page](images/user-guide/07-watchlist.png)
 
-- Each row shows the last close, the day's change, whether the data is up to date, the risk outlook and the direction forecast.
+- Each row shows the last close, the day's change, whether the data is up to date (*Up to date* or *Older data*), the risk outlook and the direction forecast. **What the columns mean** above the table explains each column.
+- The page opens in a second or two: each stock's forecast is saved after it is first worked out, and worked out again only when the stock's prices or the model change.
 - Click (tick) a row to open that stock.
 - **Edit watchlist** lets you add or remove several stocks at once. It holds up to 30, and US and Malaysian stocks can be mixed.
 - The list starts with the five ⭐ stocks.
@@ -268,7 +273,7 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | **MACD** | Moving Average Convergence Divergence: the gap between a short and a long price average, used to describe momentum. |
 | **SMA5 / SMA20** | Simple moving averages: the average closing price over the last 5 or 20 days. |
 | **Volume** | The number of shares traded in the day. |
-| **Dial (gauge)** | A half-circle with a needle. For the risk outlook the needle follows the expected daily move; for the direction forecast it shows direction only. |
+| **Dial (gauge)** | A half-circle with a needle. For the risk outlook the needle follows the expected daily move; the direction forecast uses an up or down arrow instead. |
 | **TTM** | Trailing twelve months: the most recent four reported quarters added together. |
 | **Net margin** | Net income divided by revenue, as a percentage. |
 | **Waterfall chart** | A chart that starts at one figure and shows each step up or down until it reaches the final figure. |

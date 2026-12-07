@@ -348,6 +348,33 @@ def _first_view_download(ticker: str) -> bool:
     return False
 
 
+def _render_at_a_glance(frame: pd.DataFrame, ticker: str, revision: str, metadata: dict) -> None:
+    """One line under the price with the two answers most people came for. Never blocks the page."""
+    from src import forecast_summary, risk
+    from src.dashboard_prediction import _correct_out_of_100, coin_flip_text
+    from src.dashboard_watchlist import DIRECTION_WORDS
+    items = []
+    try:
+        outlook = risk.risk_outlook(frame)
+        items.append(("RISK · NEXT 20 DAYS", f"{outlook['level']}", f"moves about {outlook['expected_daily_move_pct']:.1f}% a day"))
+    except Exception:  # noqa: BLE001 - the full panel below explains why it is unavailable
+        pass
+    try:
+        summary = forecast_summary.direction_summary(frame, ticker, revision, metadata.get("quality_report"))
+        if summary.get("status") != "unavailable":
+            correct = _correct_out_of_100(ticker, universe.is_evaluated(ticker))
+            items.append(("DIRECTION · NEXT TRADING DAY",
+                          DIRECTION_WORDS.get(summary["direction"], summary["direction"]),
+                          coin_flip_text(correct)))
+    except Exception:  # noqa: BLE001
+        pass
+    if items:
+        from html import escape
+        cells = "".join(f'<div class="md-glance-item"><span>{escape(k)}</span><b>{escape(v)}</b><em>{escape(n)}</em></div>'
+                        for k, v, n in items)
+        st.html(f'<div class="md-glance" role="group" aria-label="At a glance">{cells}</div>')
+
+
 def render_monitoring(ticker: str) -> None:
     """Render one stock, then the floating assistant (available even on early exits)."""
     context = {"frame": pd.DataFrame(), "metadata": {}, "revision": "missing"}
@@ -433,16 +460,15 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
             f"Saved history is displayed. Details: {error}"
         )
     state = "fresh" if expected is not None and last == expected else "stale" if expected is not None else "neutral"
-    label = "Up to date · Completed daily data" if state == "fresh" else "Saved data needs a refresh" if state == "stale" else "Saved daily data · Freshness unverified"
-    status_row(label, f"{row['exchange']} · {market.currency} · Latest available {last.isoformat()}", state)
-    st.caption(
-        f"Last successful retrieval: {retrieval_time_utc(metadata.get('retrieved_at_utc'))}  ·  "
-        f"Latest expected completed session: {expected_text}"
-    )
+    label = ("Up to date" if state == "fresh" else "Older data · press Refresh market data" if state == "stale"
+             else "Saved daily data · freshness not checked")
+    status_row(label, f"Prices up to {last:%a %d %b %Y} · {market.currency}", state)
+    retrieval_text = (f"Last successful retrieval: {retrieval_time_utc(metadata.get('retrieved_at_utc'))}  ·  "
+                      f"Latest expected completed session: {expected_text}")
     if expected is not None and last < expected:
         st.warning(
-            f"Saved history ends on {last.isoformat()}, while completed sessions are expected through "
-            f"{expected.isoformat()}. Refresh to check for newer provider data. Existing data is retained."
+            f"These prices end on {last:%a %d %b}, but the market has closed since then (latest close "
+            f"{expected:%a %d %b}). Press **Refresh market data** to fetch the newer prices."
         )
     elif expected is not None and last > expected:
         st.error("Saved data extends beyond the latest completed session. Charts and summary are withheld; inspect the reports.")
@@ -465,6 +491,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     try:
         summary_parts = _summary_parts(frame, market)
         st.html(summary_parts["hero"])
+        _render_at_a_glance(frame, ticker, revision, metadata)
     except ValueError as error:
         st.error(f"The latest stored session could not be used: {error}")
         render_prediction(frame, ticker, revision, metadata,
@@ -502,6 +529,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         _render_history(selected, selection_message, market)
     with details:
         st.subheader("Data quality")
+        st.caption(retrieval_text)
         _render_quality(metadata)
         with st.expander("Source and retrieval metadata"):
             st.json({key: value for key, value in metadata.items() if key != "quality_report"})
@@ -590,8 +618,9 @@ def _stock_selector() -> str:
         else:
             _, info = universe.directory()
             source = "US directory"
-        st.caption(f"{len(options):,} stocks · {source} {info.get('copy', 'saved copy')} "
-                   f"({str(info.get('fetched_at_utc', ''))[:10] or 'snapshot'})")
+        st.caption(f"{len(options):,} stocks to choose from",
+                   help=f"Stock list: {source}, {info.get('copy', 'saved copy')} "
+                        f"({str(info.get('fetched_at_utc', ''))[:10] or 'snapshot'}).")
     except universe.UniverseError:
         st.caption("Stock directory unavailable; showing configured stocks only.")
     return ticker
@@ -652,19 +681,16 @@ def main() -> None:
         view = st.session_state["main_view"] = "Stock"
     with st.sidebar:
         ticker = _stock_selector()
-        st.caption("Yahoo Finance via yfinance · Adjusted prices in each market's currency · Provider-reported "
-                   "share volume")
         st.divider()
-        st.markdown("**Saved daily history**")
-        st.caption("Daily inputs use completed sessions on each stock's own exchange (US or Bursa Malaysia). A stock "
-                   "is downloaded the first time it is opened; later updates use Refresh market data. Intraday shows "
-                   "separate, periodically requested regular-session bars with unverified feed delay.")
+        st.markdown("**How prices update**")
+        st.caption("Prices come from Yahoo Finance, adjusted for splits and dividends, in each stock's own currency. "
+                   "A stock is downloaded the first time you open it; press **Refresh market data** for newer "
+                   "prices. Forecasts use only days the market has finished trading.")
         with st.expander("Research scope"):
             st.write(", ".join(RESEARCH_STOCKS))
             st.caption("These five US stocks were used to train and test the model (locked final test). Every "
                        "other stock, including Bursa Malaysia stocks, receives applied-model forecasts, tested "
                        "separately on other US and Bursa stocks.")
-        st.caption("Open the sidebar from the top-left button whenever it is collapsed.")
     st.html(dashboard_backdrop_styles())
     render_top_bar(view)
     show_pending_notice()

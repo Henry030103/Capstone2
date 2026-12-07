@@ -113,3 +113,10 @@ def no_real_first_view_downloads(monkeypatch):
         return original(ticker, session, now=now, data_root=data_root, downloader=downloader)
 
     monkeypatch.setattr(on_demand, "first_download", guarded)
+
+
+@pytest.fixture(autouse=True)
+def isolated_forecast_summaries(tmp_path, monkeypatch):
+    """Saved forecast summaries go to a temporary folder, never the real data folder."""
+    from src import forecast_summary
+    monkeypatch.setenv(forecast_summary.CACHE_ENV, str(tmp_path / "forecast_summaries"))

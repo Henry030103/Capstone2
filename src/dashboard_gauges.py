@@ -106,6 +106,29 @@ def direction_gauge(direction: str) -> str:
     )
 
 
+def direction_arrow(direction: str) -> str:
+    """A plain up or down arrow for the next-day direction.
+
+    Used instead of a dial: a needle on a dial reads as "how strong", but the model's score is not a
+    confidence, so the picture only says which way. The words next to it carry the meaning too.
+    """
+    up = direction == "Bullish"
+    known = direction in DIRECTION_POSITION
+    colour = PALETTE["positive"] if up else PALETTE["negative"] if known else "#8a8f98"
+    tint = "#e3f4ef" if up else "#fbe6e8" if known else "#eef0f2"
+    shape = ("M 56 22 L 84 54 L 66 54 L 66 90 L 46 90 L 46 54 L 28 54 Z" if up
+             else "M 56 90 L 84 58 L 66 58 L 66 22 L 46 22 L 46 58 L 28 58 Z" if known
+             else "M 30 50 L 82 50 L 82 62 L 30 62 Z")
+    shown = "up (bullish)" if up else "down (bearish)" if known else "no direction"
+    description = f"Direction arrow: {shown}. The arrow shows direction only, not confidence."
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112">'
+           f'<title>{escape(description)}</title><circle cx="56" cy="56" r="54" fill="{tint}"/>'
+           f'<path d="{shape}" fill="{colour}"/></svg>')
+    encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return (f'<div class="md-gauge md-arrow"><img src="data:image/svg+xml;base64,{encoded}" '
+            f'alt="{escape(description)}" width="112" height="112"/></div>')
+
+
 def _zone_for(score: float) -> int:
     if score <= -0.75:
         return 0

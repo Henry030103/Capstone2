@@ -149,10 +149,10 @@ def _facts_card(facts: list[str], ticker: str, as_of: str) -> None:
     position = st.session_state.get(key, 0) % len(facts)
     st.html(card_html(facts[position], position, len(facts), as_of))
     if len(facts) > 1:
-        previous, following, _ = st.container(key="key-facts-nav").columns([1, 1, 8], gap="small")
-        if previous.button("‹", key=f"{key}_prev", help="Previous fact", width="stretch"):
+        previous, following, _ = st.container(key="key-facts-nav").columns([2, 2, 6], gap="small")
+        if previous.button("‹ Previous fact", key=f"{key}_prev", help="Show the previous fact", width="stretch"):
             st.session_state[key] = (position - 1) % len(facts)
             st.rerun(scope="fragment")
-        if following.button("›", key=f"{key}_next", help="Next fact", width="stretch"):
+        if following.button("Next fact ›", key=f"{key}_next", help="Show the next fact", width="stretch"):
             st.session_state[key] = (position + 1) % len(facts)
             st.rerun(scope="fragment")

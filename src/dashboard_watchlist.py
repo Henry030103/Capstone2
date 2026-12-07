@@ -13,11 +13,12 @@ import pandas as pd
 import streamlit as st
 
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import markets, on_demand, risk, universe
+from src import forecast_summary, markets, on_demand, risk, universe
 
 
 WATCH_PARAM = "watch"
 MAX_ITEMS = 30
+DIRECTION_WORDS = {"Bullish": "↑ Bullish (up)", "Bearish": "↓ Bearish (down)"}
 
 
 def get_watchlist() -> list[str]:
@@ -76,12 +77,12 @@ def _open_selected() -> None:
 
 def _row(ticker: str, expected) -> dict:
     """``expected`` maps a market code to its latest completed session (or None)."""
-    from src import dashboard, prediction
+    from src import dashboard
     from src.dashboard_metrics import latest_session_summary
     market = markets.market_for(ticker)
     info = universe.lookup(ticker) or {"symbol": ticker, "name": ticker, "exchange": market.exchange_label}
     symbol = f"{info['symbol']} ({info['code']})" if market is markets.MY and info.get("code") else info["symbol"]
-    row = {"Stock": symbol, "Company": info["name"], "Exchange": info["exchange"],
+    row = {"Stock": symbol, "Company": info["name"],
            "Last close": "—", "Change %": None, "Data up to": "—", "Status": "Not downloaded yet",
            "Risk (next 20 days)": "—", "Direction tomorrow": "Open to see"}
     latest_expected = (expected or {}).get(market.code)
@@ -95,19 +96,19 @@ def _row(ticker: str, expected) -> dict:
         row.update({"Last close": market.money(summary["latest_close"]), "Change %": summary["change_pct"],
                     "Data up to": summary["latest_date"].isoformat(),
                     "Status": ("Up to date" if latest_expected and summary["latest_date"] >= latest_expected
-                               else "Needs refresh")})
+                               else "Older data")})
         try:
             outlook = risk.risk_outlook(frame)
             row["Risk (next 20 days)"] = f"{outlook['level']} · {outlook['expected_daily_move_pct']:.1f}% a day"
         except risk.RiskUnavailable:
             row["Risk (next 20 days)"] = "Unavailable"
-        result = prediction.predict_monitoring(frame, ticker, revision, metadata.get("quality_report"))
+        summary = forecast_summary.direction_summary(frame, ticker, revision, metadata.get("quality_report"))
         prefix = "⭐ " if universe.is_evaluated(ticker) else ""
-        if result.get("status") == "unavailable":
+        if summary.get("status") == "unavailable":
             row["Direction tomorrow"] = f"{prefix}Unavailable"
         else:
-            flag = " ⚠ out of range" if (result.get("input_range") or {}).get("extreme") else ""
-            row["Direction tomorrow"] = f"{prefix}{result['direction']}{flag}"
+            flag = " ⚠" if summary.get("out_of_range") else ""
+            row["Direction tomorrow"] = f"{prefix}{DIRECTION_WORDS.get(summary['direction'], summary['direction'])}{flag}"
         if ticker not in DASHBOARD_STOCKS:
             on_demand.touch(ticker)
     except Exception as error:  # noqa: BLE001 - one bad stock must not break the overview
@@ -127,12 +128,16 @@ def _all_options() -> list[str]:
 def render_watchlist_overview() -> None:
     st.caption("STOCKINSIGHT / WATCHLIST")
     st.header("Watchlist")
-    st.caption("Your saved stocks at a glance. Click a row to open that stock. The list is kept in this page's web "
-               "address — bookmark the page to keep it. Risk (how much the price is likely to swing each day) has "
-               "tested reliability Good for US stocks and Moderate for Bursa stocks; the direction signal is a secondary "
-               "signal (tested at about 50–53 of 100 correct). ⭐ marks the five "
-               "evaluated stocks; ⚠ means the stock is unusual for the direction model. US and Bursa Malaysia "
-               "stocks can be mixed; each price is shown in its own currency.")
+    st.caption("Your saved stocks at a glance. Click a row to open that stock.")
+    with st.expander("What the columns mean"):
+        st.markdown(
+            "- **Risk** — how much the price usually moves in a day over the next 20 trading days. This is the "
+            "more dependable signal; each stock page shows how well it tested.\n"
+            "- **Direction tomorrow** — whether the next trading day may close up or down. In testing it was right "
+            "about 50–53 times out of 100, close to a coin flip, so treat it as a hint only.\n"
+            "- ⭐ one of the five evaluated stocks · ⚠ the stock is unusual for the direction model.\n"
+            "- Prices are in each stock's own currency ($ or RM). Signed out, the list lives in this page's web "
+            "address, so bookmark the page to keep it.")
     message = st.session_state.pop("_watchlist_message", None)
     if message:
         st.warning(message)
@@ -141,7 +146,7 @@ def render_watchlist_overview() -> None:
     for market in markets.MARKETS.values():
         try:
             expected[market.code] = markets.latest_completed_session(market)
-        except Exception:  # noqa: BLE001 - freshness then shows "Needs refresh" rather than failing
+        except Exception:  # noqa: BLE001 - freshness then shows "Older data" rather than failing
             expected[market.code] = None
     if not items:
         st.info("Your watchlist is empty. Open a stock and choose ☆ Add to watchlist, or add one below.")
@@ -155,10 +160,12 @@ def render_watchlist_overview() -> None:
                 "Last close": st.column_config.TextColumn(help="Adjusted daily close in the stock's own currency "
                                                                "($ for US stocks, RM for Bursa Malaysia)."),
                 "Change %": st.column_config.NumberColumn(format="%+.2f%%"),
+                "Status": st.column_config.TextColumn(help="Older data: newer prices exist. Open the stock and press "
+                                                           "Refresh market data to fetch them."),
             },
         )
-        st.caption(f"{len(items)} of {MAX_ITEMS} stocks · Prices are adjusted daily closes from saved data; nothing "
-                   "is downloaded on this page. Stocks marked 'Not downloaded yet' download when opened.")
+        st.caption(f"{len(items)} of {MAX_ITEMS} stocks · A stock marked 'Not downloaded yet' downloads when you "
+                   "open it.")
     with st.expander("Edit watchlist"):
         add_col, button_col = st.columns([4, 1], vertical_alignment="bottom")
         with add_col:

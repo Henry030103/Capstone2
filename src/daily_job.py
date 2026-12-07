@@ -6,7 +6,8 @@
 2. Score earlier forecasts whose target session has now completed (``history resolve``).
 3. Record the next-session forecast for each stock (``history record``). The history only
    saves a forecast whose target session has NOT opened yet, so a late run saves nothing.
-4. Append one JSON line to data/logs/daily_job.jsonl.
+4. Save each stock's forecast summary, so the Watchlist and My desk open quickly.
+5. Append one JSON line to data/logs/daily_job.jsonl.
 
 Run time: 7 pm Malaysia time on weekdays is after the US close (4-5 am) and before the next
 US open (9:30-10:30 pm), so every weekday's forecast is recorded in advance.
@@ -18,7 +19,7 @@ import sys
 
 from config.datasets import DATA_ROOT
 from config.stocks import RESEARCH_STOCKS
-from src import collection, history
+from src import collection, forecast_summary, history
 
 LOG = DATA_ROOT / "logs" / "daily_job.jsonl"
 
@@ -34,6 +35,7 @@ def run(tickers=tuple(RESEARCH_STOCKS), *, refresh=collection.refresh_monitoring
             report["refresh"][ticker] = f"failed: {type(error).__name__}: {error}"
     report["resolve"] = history.command_resolve(list(tickers))
     report["record"] = history.command_record(list(tickers))
+    report["summaries"] = forecast_summary.warm(list(tickers))     # so the Watchlist opens quickly
     report["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
     report["saved"] = sorted(t for t, r in report["record"].items() if r.get("status") == "saved")
     report["failed"] = sorted({t for t, s in report["refresh"].items() if str(s).startswith("failed")}

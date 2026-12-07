@@ -118,7 +118,7 @@ def test_bursa_stock_page_uses_ringgit_malaysia_and_its_own_evidence(backend):
     assert "Malayan Banking Berhad</h1>" in text and "MAYBANK · 1155 · Bursa Malaysia" in text
     assert "STOCKINSIGHT / MALAYSIA · BURSA MALAYSIA" in text
     assert "<small>MYR</small>" in text and "RM" in text
-    assert "Bursa Malaysia · MYR" in text
+    assert "Prices up to " in text and " · MYR" in text
     assert "RISK LEVEL" in text and "PREDICTED DIRECTION" in text
     assert "Bursa" in text and "tested on 50 other US stocks" not in text
     assert "Signal history records the five evaluated stocks only" in text

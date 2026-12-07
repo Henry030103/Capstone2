@@ -84,6 +84,12 @@ _STYLES_TEMPLATE = """
 .md-facts b {color:@text@;font-weight:600;font-variant-numeric:tabular-nums;}
 .md-gauge {max-width:230px;margin:.1rem 0 .3rem;}
 .md-gauge img {display:block;width:100%;height:auto;}
+.md-arrow {max-width:96px;margin:.4rem 0 .5rem;}
+.md-glance {display:flex;flex-wrap:wrap;gap:.75rem;margin:.2rem 0 1rem;}
+.md-glance-item {flex:1 1 240px;border:1px solid @border@;border-radius:12px;padding:.65rem .9rem;background:#fff;}
+.md-glance-item span {display:block;font-size:.7rem;letter-spacing:.08em;color:@muted@;font-weight:600;}
+.md-glance-item b {display:block;font-size:1.15rem;color:@text@;margin:.15rem 0;}
+.md-glance-item em {display:block;font-style:normal;font-size:.82rem;color:@muted@;}
 .md-gauge-label {margin-top:-.2rem;text-align:center;font-size:1.35rem;font-weight:700;color:@text@;}
 .md-gauge-sub {margin-top:.15rem;text-align:center;font-size:.82rem;color:@muted@;font-variant-numeric:tabular-nums;}
 .md-reading {display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid @border@;font-size:.9rem;}
@@ -114,7 +120,7 @@ _STYLES_TEMPLATE = """
 .md-account-line {margin:.2rem 0 .6rem;font-size:.9rem;color:@text@;overflow-wrap:anywhere;}
 .st-key-financial-charts [data-testid="stColumn"] {min-width:340px;}
 .st-key-key-facts-nav [data-testid="stHorizontalBlock"] {flex-direction:row;flex-wrap:nowrap;gap:.5rem;}
-.st-key-key-facts-nav [data-testid="stColumn"] {flex:0 0 3.2rem;width:3.2rem;min-width:3.2rem;}
+.st-key-key-facts-nav [data-testid="stColumn"] {flex:0 0 auto;width:auto;min-width:0;}
 .st-key-key-facts-nav [data-testid="stColumn"]:last-child {display:none;}
 @media (max-width:640px) {.md-facts-text {font-size:1.1rem;}}
 @media (max-width:640px) {.md-price {font-size:2.4rem;}.md-name {font-size:1.5rem;}.md-avatar {width:48px;height:48px;}}

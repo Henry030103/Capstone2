@@ -71,9 +71,11 @@ def test_daily_job_reports_each_step_and_isolates_failures(monkeypatch):
     monkeypatch.setattr(history, "command_resolve", lambda tickers: {t: {"resolved": 0} for t in tickers})
     monkeypatch.setattr(history, "command_record",
                         lambda tickers: {t: {"status": "saved" if t == "AAPL" else "not_saved"} for t in tickers})
+    monkeypatch.setattr(daily_job.forecast_summary, "warm", lambda tickers: {t: "saved" for t in tickers})
     report = daily_job.run(("AAPL", "MSFT"), refresh=refresh)
     assert report["refresh"] == {"AAPL": "updated", "MSFT": "failed: TimeoutError: provider down"}
     assert report["saved"] == ["AAPL"] and report["failed"] == ["MSFT"]
+    assert report["summaries"] == {"AAPL": "saved", "MSFT": "saved"}   # Watchlist forecasts saved too
 
 
 def _history_with_one_forecast(path):

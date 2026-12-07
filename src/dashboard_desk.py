@@ -128,7 +128,7 @@ def render_notes_panel(ticker: str) -> None:
 
 def _entry_and_frame(ticker: str):
     """(snapshot entry, saved frame) for one stock from saved data, or (None, None). Never downloads."""
-    from src import dashboard, prediction
+    from src import dashboard
     if not on_demand.has_data(ticker):
         return None, None
     try:
@@ -144,7 +144,8 @@ def _entry_and_frame(ticker: str):
     except Exception:  # noqa: BLE001
         pass
     try:
-        result = prediction.predict_monitoring(frame, ticker, revision, metadata.get("quality_report"))
+        from src import forecast_summary          # saved summary: avoids 2-3 s of work per stock
+        result = forecast_summary.direction_summary(frame, ticker, revision, metadata.get("quality_report"))
         if result.get("status") != "unavailable":
             entry["direction"] = result.get("direction")
     except Exception:  # noqa: BLE001

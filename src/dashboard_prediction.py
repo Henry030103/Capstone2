@@ -7,7 +7,8 @@ import streamlit as st
 
 from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTREME_EVIDENCE, evidence_sentence
 from src import markets, prediction, universe
-from src.dashboard_gauges import direction_gauge
+from src import forecast_summary
+from src.dashboard_gauges import direction_arrow
 
 RESPONSIBLE_USE_NOTICE = (
     "ⓘ Decision-support information only, not financial advice. The risk level and direction are model "
@@ -110,6 +111,21 @@ def _unusual_warning(result: dict) -> None:
     )
 
 
+def _pretty_date(iso: str, year: bool = False) -> str:
+    try:
+        return pd.Timestamp(iso).strftime("%a %d %b %Y" if year else "%a %d %b")
+    except (TypeError, ValueError):
+        return str(iso)
+
+
+def coin_flip_text(correct: int | None) -> str:
+    """One honest line under the direction: how often it was right, in plain words."""
+    if correct is None:
+        return "Not yet tested on stocks like this one, so treat it with extra caution."
+    closeness = "about the same as" if correct <= 53 else "only a little better than"
+    return f"Right about {correct} of 100 times in testing: {closeness} a coin flip."
+
+
 def _save_to_history(result: dict) -> None:
     """Record a current forecast once; a history problem never hides the forecast."""
     from src import history
@@ -136,6 +152,7 @@ def render_prediction(
         result = {"status": "unavailable", "reason": unavailable_reason} if unavailable_reason else prediction.predict_monitoring(
             full_frame, ticker, revision, monitoring_metadata.get("quality_report"),
         )
+        forecast_summary.remember(ticker, revision, result)          # lets the Watchlist reuse it
         if result["status"] == "unavailable":
             st.info(f"**Prediction unavailable** · {result['reason']}")
         else:
@@ -151,10 +168,10 @@ def render_prediction(
             bursa = _bursa_direction(ticker) if markets.is_bursa(ticker) else None
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
-                st.html(direction_gauge(result["direction"]))
+                st.html(direction_arrow(result["direction"]))
                 st.caption("PREDICTED DIRECTION")
                 st.markdown(f"### {direction}")
-                st.caption("The needle shows direction only, not confidence.")
+                st.caption(coin_flip_text(correct))
             with columns[1]:
                 from src.dashboard_explanations import top_driver_text
                 drivers = top_driver_text(result)
@@ -168,12 +185,14 @@ def render_prediction(
                 if bursa and not bursa["beats_baseline"]:
                     st.caption("No better than the simple 'same direction as yesterday' guess on Bursa stocks")
             with columns[2]:
-                st.caption("EXCHANGE TRADING DATES")
-                st.write(f"Input trading date: **{result['input_date']}** · Target trading date: **{result['target_date']}**")
+                st.caption("FOR TRADING DAY")
+                st.markdown(f"### {_pretty_date(result['target_date'])}")
+                st.caption(f"Based on completed prices up to {_pretty_date(result['input_date'], year=True)}.")
             _unusual_warning(result)
             from src.dashboard_desk import render_guess_card
             render_guess_card(ticker, result)
             with st.expander("Forecast details"):
+                st.caption(f"Input trading date: {result['input_date']} · Target trading date: {result['target_date']}")
                 if result["status"] != "historical":
                     st.caption(f"{result['freshness']} · Latest completed session {result['latest_completed_session']}")
                 st.caption(
