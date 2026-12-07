@@ -5,7 +5,7 @@ hosted copy would, and check that every part works.
 
 * The data folder is a new temporary folder (CAPSTONE_DATA_ROOT), so the project's own data/
   is never read or changed. Research data is therefore absent too, exactly as on a host.
-* As a first-time visitor: open Apple (downloaded on first view), check the summary, risk
+* As a first-time visitor: see the home page, go on to the dashboard, open Apple (downloaded on first view), check the summary, risk
   outlook, forecast, the visible responsible-use notice, the SHAP explanation (from the
   packaged background) and all seven tabs; then switch to Malaysia (Maybank downloads) and
   repeat; then open the watchlist.
@@ -77,8 +77,9 @@ def check_stock(app, label: str, currency: str, problems: list, timings: dict) -
     text = texts(app)
     found = {
         "header": [h.value for h in app.header][:1],
-        "price_in_currency": any(m.label.startswith("Adjusted close") and m.value.startswith(currency)
-                                 for m in app.metric),
+        # the latest close sits in the page header (class md-price), followed by its currency code
+        "price_in_currency": any('class="md-price"' in str(e.proto.body) and f"<small>{currency}</small>" in str(e.proto.body)
+                                 for e in app.get("html")),
         "risk_level": "RISK LEVEL" in text,
         "direction": "PREDICTED DIRECTION" in text,
         "notice_visible": any(NOTICE in c.value for c in app.caption),
@@ -100,11 +101,18 @@ def main() -> int:
         raise SystemExit("Refusing to run: the data folder override was not applied.")
     problems, timings = [], {}
     app = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=300)
+    run(app, "home page", problems, timings)
+    keys = {b.key for b in app.button if b.key}
+    if not any("hm-title" in str(e.proto.body) for e in app.get("html")):
+        problems.append("home page: not shown to a first-time visitor")
+    # a first-time visitor leaves the home page for the dashboard ("Explore as guest" when accounts are
+    # on, "Open the dashboard" when they are off)
+    app.button(key="home-cta-guest" if "home-cta-guest" in keys else "home-cta-primary").click()
     run(app, "first view AAPL", problems, timings)
-    results = {"AAPL": check_stock(app, "AAPL", "$", problems, timings)}
+    results = {"AAPL": check_stock(app, "AAPL", "USD", problems, timings)}
     app.selectbox(key="market").set_value("MY")
     run(app, "first view MAYBANK", problems, timings)
-    results["MY.1155"] = check_stock(app, "MAYBANK", "RM", problems, timings)
+    results["MY.1155"] = check_stock(app, "MAYBANK", "MYR", problems, timings)
     app.button(key="nav_watchlist").click()
     run(app, "watchlist", problems, timings)
     if not app.dataframe:
