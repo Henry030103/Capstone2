@@ -88,7 +88,7 @@ HOME_STYLES = """
 .hm-spot {position:absolute;right:-10%;top:5%;width:70%;height:110%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(127,224,195,.15),rgba(127,224,195,0));}
 .hm-kicker {margin:0;font-size:.78rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:#7fe0c3;}
-.hm-title {margin:.6rem 0 0;font-size:3.6rem;line-height:1.02;font-weight:750;letter-spacing:-.04em;color:#ffffff;}
+.hm-title {padding:0;font-family:inherit;margin:.6rem 0 0;font-size:3.6rem;line-height:1.02;font-weight:750;letter-spacing:-.04em;color:#ffffff;}
 .hm-tagline {margin:.7rem 0 0;font-size:1.3rem;font-weight:600;color:#e9ebee;}
 .hm-lead {margin:1rem 0 1.3rem;max-width:34rem;font-size:1.02rem;line-height:1.6;color:rgba(255,255,255,.72);}
 .hm-note {margin:.7rem 0 0;font-size:.82rem;color:rgba(255,255,255,.6);}
@@ -100,8 +100,8 @@ HOME_STYLES = """
 .st-key-home-cta-guest button p {color:#ffffff;font-weight:600;}
 .st-key-home-cta-guest button:hover {border-color:#ffffff;background:rgba(255,255,255,.06);}
 .hm-section {margin:2.8rem 0 1rem;}
-.hm-eyebrow {margin:0 0 .35rem;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#0f8f72;}
-.hm-h2 {margin:0;font-size:1.75rem;font-weight:750;letter-spacing:-.03em;color:#16171a;}
+.hm-eyebrow {margin:0 0 .35rem;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#02735c;}
+.hm-h2 {padding:0;font-family:inherit;line-height:1.2;margin:0;font-size:1.75rem;font-weight:750;letter-spacing:-.03em;color:#16171a;}
 .hm-h2-sub {margin:.3rem 0 0;font-size:.95rem;color:#585c63;}
 .hm-tile {padding:1rem 1rem .8rem;border:1px solid #e1e3e6;border-radius:14px;background:#ffffff;
   box-shadow:0 1px 2px rgba(22,23,26,.04),0 8px 24px -12px rgba(22,23,26,.12);transition:transform .2s,box-shadow .2s;}
@@ -141,11 +141,12 @@ HOME_STYLES = """
 .hm-proof-num {font-size:2.3rem;font-weight:800;letter-spacing:-.03em;color:#7fe0c3;font-variant-numeric:tabular-nums;}
 .hm-proof-label {margin-top:.25rem;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.74);}
 .st-key-home-band {position:relative;overflow:hidden;margin:2.8rem 0 .6rem;padding:2rem 2.2rem;border-radius:22px;
-  background:linear-gradient(120deg,#0f8f72 0%,#13a383 45%,#2bb99a 100%);}
+  background:linear-gradient(120deg,#0b6b57 0%,#047a62 55%,#0a7d64 100%);}
 .st-key-home-band::after {content:"";position:absolute;inset:0;pointer-events:none;background:@BAND@ no-repeat right bottom/60% auto;}
 .st-key-home-band > div {position:relative;z-index:1;}
-.hm-band-title {margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:#ffffff;}
-.hm-band-text {margin:.35rem 0 0;font-size:.98rem;color:rgba(255,255,255,.86);}
+.hm-band-title {padding:0;font-family:inherit;line-height:1.25;margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:#ffffff;}
+.hm-band-text {margin:.35rem 0 0;font-size:.98rem;color:#ffffff;}
+.st-key-home-hero button:focus-visible, .st-key-home-band button:focus-visible {outline-color:#ffffff !important;}
 .st-key-home-band-btn button {background:#ffffff;border:none;padding:.55rem 1.2rem;}
 .st-key-home-band-btn button p {color:#0b5e4b;font-weight:700;}
 .st-key-home-band-btn button:hover {background:#eafaf4;}
@@ -268,7 +269,7 @@ def render_home(tiles: list[dict], choose_stock) -> None:
         with text:
             st.html(
                 '<p class="hm-kicker">Stock market decision support</p>'
-                '<p class="hm-title">StockInsight</p>'
+                '<h1 class="hm-title">StockInsight</h1>'
                 '<p class="hm-tagline">Intelligent Stock Monitoring &amp; Decision Support</p>'
                 '<p class="hm-lead">A stock market decision-support system combining historical and intraday '
                 'monitoring, machine-learning predictions, and explainable AI.</p>'
@@ -285,7 +286,7 @@ def render_home(tiles: list[dict], choose_stock) -> None:
             st.html(f'<img class="hm-scene" alt="" src="{_data_uri(scene_svg())}">')
 
     if tiles:
-        st.html('<div class="hm-section"><p class="hm-eyebrow">Markets</p><p class="hm-h2">Markets at a glance</p>'
+        st.html('<div class="hm-section"><p class="hm-eyebrow">Markets</p><h2 class="hm-h2">Markets at a glance</h2>'
                 '<p class="hm-h2-sub">Latest completed session from saved daily data. Open any stock for the full '
                 'picture.</p></div>')
         columns = st.columns(6, gap="small")                 # fixed width: one tile does not fill the row
@@ -296,20 +297,20 @@ def render_home(tiles: list[dict], choose_stock) -> None:
                           icon=":material/arrow_forward:", icon_position="right",
                           on_click=_open_stock, args=(tile["ticker"], choose_stock))
 
-    st.html('<div class="hm-section"><p class="hm-eyebrow">Features</p><p class="hm-h2">What StockInsight does</p>'
+    st.html('<div class="hm-section"><p class="hm-eyebrow">Features</p><h2 class="hm-h2">What StockInsight does</h2>'
             '<p class="hm-h2-sub">Everything you need to understand a stock, in one place.</p></div>')
     for column, (title, body), accent in zip(st.columns(4, gap="medium"), FEATURES, ACCENTS):
         with column:
             st.html(_feature_card(title, body, accent))
 
-    st.html('<div class="hm-section"><p class="hm-eyebrow">Process</p><p class="hm-h2">How it works</p></div>'
+    st.html('<div class="hm-section"><p class="hm-eyebrow">Process</p><h2 class="hm-h2">How it works</h2></div>'
             '<div class="hm-steps">' + "".join(
                 f'<div class="hm-step"><span class="hm-step-no">{number}</span>'
                 f'<p class="hm-card-title">{escape(title)}</p><p class="hm-card-text">{escape(body)}</p></div>'
                 for number, (title, body) in enumerate(STEPS, start=1)) + '</div>')
 
     st.html(
-        '<div class="hm-section"><p class="hm-eyebrow">Evidence</p><p class="hm-h2">Tested honestly</p>'
+        '<div class="hm-section"><p class="hm-eyebrow">Evidence</p><h2 class="hm-h2">Tested honestly</h2>'
         '<p class="hm-h2-sub">Results from the project\'s own evaluation, shown as they are.</p></div>'
         '<div class="hm-proof">'
         '<div><div class="hm-proof-num">0.499</div><div class="hm-proof-label">Macro F1 on the locked final test '
@@ -322,7 +323,7 @@ def render_home(tiles: list[dict], choose_stock) -> None:
     with st.container(key="home-band"):
         words, action = st.columns([3, 1], vertical_alignment="center")
         with words:
-            st.html('<p class="hm-band-title">Look closer. Decide calmer.</p>'
+            st.html('<h2 class="hm-band-title">Look closer. Decide calmer.</h2>'
                     '<p class="hm-band-text">' + ("Create a free account to keep a watchlist, alerts and your own "
                                                   "scorecard." if members else "Open any US or Bursa Malaysia stock "
                                                   "and read the evidence.") + '</p>')

@@ -9,6 +9,7 @@ from config.applied_model import APPLIED_LABEL, EVALUATED_LABEL, EVIDENCE, EXTRE
 from src import markets, prediction, universe
 from src import forecast_summary
 from src.dashboard_gauges import direction_dial
+from src.dashboard_theme import big_value
 
 RESPONSIBLE_USE_NOTICE = (
     "ⓘ Decision-support information only, not financial advice. The risk level and direction are model "
@@ -170,13 +171,13 @@ def render_prediction(
             with columns[0]:
                 st.html(direction_dial(result["direction"]))
                 st.caption("PREDICTED DIRECTION")
-                st.markdown(f"### {direction}")
+                big_value(direction)
                 st.caption(coin_flip_text(correct))
             with columns[1]:
                 from src.dashboard_explanations import top_driver_text
                 drivers = top_driver_text(result)
                 st.caption("WHY THIS FORECAST")
-                st.markdown("### Top drivers")
+                big_value("Top drivers")
                 if drivers:
                     st.write(drivers)
                     st.caption("↑ pushes up · ↓ pushes down")
@@ -186,7 +187,7 @@ def render_prediction(
                     st.caption("No better than the simple 'same direction as yesterday' guess on Bursa stocks")
             with columns[2]:
                 st.caption("FOR TRADING DAY")
-                st.markdown(f"### {_pretty_date(result['target_date'])}")
+                big_value(_pretty_date(result["target_date"]))
                 st.caption(f"Based on completed prices up to {_pretty_date(result['input_date'], year=True)}.")
             _unusual_warning(result)
             from src.dashboard_desk import render_guess_card

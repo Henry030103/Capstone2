@@ -8,6 +8,7 @@ import streamlit as st
 from config.risk_model import EVIDENCE, HORIZON_SESSIONS, LEVEL_CUTOFFS, RECENT_SESSIONS, reliability_for
 from src import markets, risk, universe
 from src.dashboard_gauges import risk_gauge
+from src.dashboard_theme import big_value
 
 
 def _bursa_evidence(ticker: str) -> dict | None:
@@ -77,10 +78,10 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
         with columns[0]:
             st.html(risk_gauge(outlook["level"], outlook["expected_daily_move_pct"], LEVEL_CUTOFFS))
             st.caption("RISK LEVEL")
-            st.markdown(f"### {outlook['level']}")
+            big_value(outlook['level'])
         with columns[1]:
             st.caption("TYPICAL DAILY PRICE MOVE")
-            st.markdown(f"### {outlook['expected_daily_move_pct']:.1f}%")
+            big_value(f"{outlook['expected_daily_move_pct']:.1f}%")
             if outlook["usual_daily_move_pct"] is not None:
                 st.caption(f"Up or down · usually {outlook['usual_daily_move_pct']:.1f}% for this stock "
                            f"({outlook['compared_with_usual']})")
@@ -88,6 +89,6 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
                 st.caption("Up or down")
         with columns[2]:
             st.caption("RELIABILITY")
-            st.markdown(f"### {reliability_label(ticker)}")
+            big_value(reliability_label(ticker))
             st.caption(reliability_caption(ticker))
         return outlook

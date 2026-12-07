@@ -42,7 +42,7 @@ def test_prediction_and_saved_model_information_are_distinct(monkeypatch):
     assert "separate from the probability" in text
     assert "direction, not movement size" in text
     assert "WHY THIS FORECAST" in text and "Top drivers" in text
-    assert "RELIABILITY" not in text and "### Low" not in text
+    assert "RELIABILITY" not in text and 'md-value">Low<' not in text
     assert "about 50 of 100 correct" in text            # the test result stays in Forecast details
     assert not app.metric
 

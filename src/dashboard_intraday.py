@@ -15,7 +15,7 @@ import streamlit as st
 
 from config.intraday import INTERVAL, REFRESH_SECONDS
 from src import intraday, markets
-from src.dashboard_theme import PALETTE
+from src.dashboard_theme import PALETTE, big_value
 
 
 TIMEZONES = ("America/New_York", "Asia/Kuala_Lumpur", "UTC")
@@ -173,7 +173,7 @@ def _render_result(result: dict, ticker: str, display_range: str, view: str, dis
     columns = st.columns([1,2],gap="medium",wrap=True)
     with columns[0]:
         st.caption("LATEST AVAILABLE INTRADAY BAR CLOSE")
-        st.markdown(f"### {market.money(float(latest['Close']), 4)}")
+        big_value(market.money(float(latest['Close']), 4))
     with columns[1]:
         st.write(f"Bar beginning: **{_time_text(latest['Timestamp'],display_timezone)}**")
         st.caption(f"Bar end: {_time_text(latest['BarEnd'],display_timezone)} · {'Completed interval' if bool(latest['IsComplete']) else 'Provisional as retrieved'}")

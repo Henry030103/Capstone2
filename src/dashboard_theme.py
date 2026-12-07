@@ -50,6 +50,10 @@ _STYLES_TEMPLATE = """
   [class*="st-key-topbar-menu"] {display:block;}
 }
 @media (max-width:640px) {.md-brand.top .md-tagline {display:none;}}
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible, [role="switch"]:focus-visible,
+input:focus-visible, textarea:focus-visible, summary:focus-visible {outline:3px solid @text@ !important;outline-offset:2px;}
+[data-testid="stJson"] span, [data-testid="stJson"] div {color:@text@ !important;}
+.md-value {margin:0 0 .6rem;font-size:1.5rem;font-weight:600;line-height:1.3;color:@text@;}
 .md-phone-hint {display:none;margin:.2rem 0 0;font-size:.85rem;color:@muted@;}
 @media (max-width:767px) {.md-phone-hint {display:block;}}
 @media (max-width:640px) {
@@ -206,3 +210,12 @@ def status_row(label: str, detail: str, state: str = "neutral") -> None:
         f'<div class="md-status-row"><span class="md-status {safe_state}">{escape(label)}</span>'
         f'<span class="md-meta">{escape(detail)}</span></div>'
     )
+
+
+def big_value(text: str) -> None:
+    """Show a headline number or word in large type without marking it as a page heading.
+
+    Screen readers list headings as a page outline, so values such as "Low" or "1.2%"
+    are plain paragraphs styled to look large.
+    """
+    st.markdown(f'<p class="md-value">{escape(str(text))}</p>', unsafe_allow_html=True)

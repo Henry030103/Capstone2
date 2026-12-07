@@ -133,7 +133,7 @@ def test_panel_is_above_tabs_and_below_historical_summary_for_all_five_stocks(vi
         panel = assert_panel_order(app)
         expected = result_for(ticker)
         text = " ".join(node.value for node in list(panel.markdown) + list(panel.caption))
-        assert f"### {expected['direction']}" in text
+        assert f'md-value">{expected["direction"]}' in text
         assert f"{expected['probability']:.1%}" in text
         assert "Input trading date:" in text and expected["input_date"] in text
         assert "Target trading date:" in text and expected["target_date"] in text
@@ -172,7 +172,7 @@ def test_early_monitoring_failure_has_visible_labelled_prediction_panel(visible_
     message = " ".join(node.value for node in panel.info)
     assert "Prediction unavailable" in message
     assert message.strip() != "Prediction unavailable"
-    assert not any("### Bullish" in node.value or "### Bearish" in node.value for node in panel.markdown)
+    assert not any('md-value">Bullish' in node.value or 'md-value">Bearish' in node.value for node in panel.markdown)
     assert not visible_backend["inference_calls"]
 
 
@@ -183,4 +183,4 @@ def test_feature_pipeline_unavailable_result_is_visible_above_tabs(visible_backe
     app = run_app()
     panel = assert_panel_order(app)
     assert any("Latest daily row has insufficient consecutive history" in node.value for node in panel.info)
-    assert not any(node.value.startswith("### ") for node in panel.markdown)
+    assert not any('class="md-value"' in node.value for node in panel.markdown)

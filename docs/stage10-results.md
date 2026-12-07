@@ -159,6 +159,36 @@ Eight live forecasts are far too few to judge accuracy. They are reported for co
 - **Charts.** Every chart has a text description for screen readers (after D-05).
 - **Phone width.** At 375 px in the built-in browser, the page has no sideways scrolling. Text wraps inside 16 px margins, and only the tab strip scrolls sideways, which is how it is designed. Microsoft Edge and Firefox were not checked by the developer; Chromium was. Edge is to be checked during the pilot.
 
+### Second accessibility pass (7 December 2026)
+
+The pages had changed since Stage 10, with a new home page, login page and gauges. I checked them again against WCAG 2.1 AA in the built-in browser (Chromium). A script measured the contrast of every visible piece of text against the colour actually behind it, and listed images without alt text and controls without a name. I also moved through each page with the Tab key.
+
+| Found | WCAG | Fix |
+|---|---|---|
+| Green section labels on the home page ("Markets", "Features") were 3.8:1 | 1.4.3 | Darker green, now 5.4:1 |
+| White text on the green "Look closer" band fell to 2.5:1 at the light end | 1.4.3 | Darker gradient, now at least 5.1:1 |
+| The "or" line on the login page was 3.3:1 | 1.4.3 | Darker grey, now 6.0:1 |
+| The raw data viewer in Data quality used Streamlit's pale syntax colours (3.2–3.7:1) | 1.4.3 | Viewer text set to the main text colour |
+| The home page and login page had no headings, so a screen reader could not jump between sections | 1.3.1 | Titles are now real headings (one main heading and four section headings on the home page) |
+| Values such as "Low", "1.2%" and "Bearish (down)" were marked as headings, cluttering the page outline | 1.3.1 | Now large plain text, with the same look |
+| The keyboard focus ring was a faint grey shadow, invisible on the dark hero area | 2.4.7 | A 3 px dark outline everywhere, white on dark areas |
+
+Checked and already fine:
+- Every image has alt text, or empty alt text when it only decorates.
+- Every button and form field has a name.
+- The login fields are labelled "Email" and "Password" and support autofill.
+- Errors are written out in words.
+- The page language is set.
+- A "Skip to main content" link comes first.
+- Tab order follows the page.
+- The page works at 375 px wide, which also covers 200% zoom on a laptop.
+
+Known limits, which come from Streamlit itself:
+- The Watchlist table is drawn on a canvas, so screen readers read it poorly. The same stocks can be opened from the stock picker.
+- The disabled "Pause" button is pale, which WCAG allows for controls that are switched off.
+
+Not done: testing with a real screen reader such as NVDA. This should be included in user testing if possible. `tests/test_accessibility.py` checks the new colours, headings and focus outline.
+
 ## Coverage and fresh install (TC-32, TC-33)
 
 - **Coverage:** 75.1% of all lines.
