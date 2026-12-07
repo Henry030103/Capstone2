@@ -5,8 +5,8 @@ dynamic string is escaped. The gauges describe; they never say buy or sell.
 
 Needle meaning (kept honest on purpose):
 * Risk outlook: position follows the expected daily move between the Low/Medium/High cut-offs.
-* Next-day direction: the needle shows the direction only (it leans left for Bearish, right for
-  Bullish). Model scores are uncalibrated and were not more accurate when higher, so the needle
+* Next-day direction: a two-half dial (down / up); the needle points to the middle of the predicted
+  half, so it shows the direction only. Model scores are uncalibrated and were not more accurate when higher, so the needle
   never scales with the score.
 * Technical summary: a plain tally of indicator readings, see technical_summary().
 """
@@ -106,27 +106,22 @@ def direction_gauge(direction: str) -> str:
     )
 
 
-def direction_arrow(direction: str) -> str:
-    """A plain up or down arrow for the next-day direction.
+def direction_dial(direction: str) -> str:
+    """Two-half dial for the next-day direction, drawn like the risk dial.
 
-    Used instead of a dial: a needle on a dial reads as "how strong", but the model's score is not a
-    confidence, so the picture only says which way. The words next to it carry the meaning too.
+    Left half = down (red), right half = up (green). The predicted half is coloured and the other is
+    grey; the needle points to the middle of the predicted half and never moves with the model score,
+    because the score is not a confidence. There are only two outcomes, so there are no "strong" zones.
     """
-    up = direction == "Bullish"
-    known = direction in DIRECTION_POSITION
-    colour = PALETTE["positive"] if up else PALETTE["negative"] if known else "#8a8f98"
-    tint = "#e3f4ef" if up else "#fbe6e8" if known else "#eef0f2"
-    shape = ("M 56 22 L 84 54 L 66 54 L 66 90 L 46 90 L 46 54 L 28 54 Z" if up
-             else "M 56 90 L 84 58 L 66 58 L 66 22 L 46 22 L 46 58 L 28 58 Z" if known
-             else "M 30 50 L 82 50 L 82 62 L 30 62 Z")
-    shown = "up (bullish)" if up else "down (bearish)" if known else "no direction"
-    description = f"Direction arrow: {shown}. The arrow shows direction only, not confidence."
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112">'
-           f'<title>{escape(description)}</title><circle cx="56" cy="56" r="54" fill="{tint}"/>'
-           f'<path d="{shape}" fill="{colour}"/></svg>')
-    encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-    return (f'<div class="md-gauge md-arrow"><img src="data:image/svg+xml;base64,{encoded}" '
-            f'alt="{escape(description)}" width="112" height="112"/></div>')
+    grey = "#dfe2e6"
+    if direction == "Bullish":
+        zones, position, shown = (("Down", grey), ("Up", PALETTE["positive"])), 0.75, "up (bullish)"
+    elif direction == "Bearish":
+        zones, position, shown = (("Down", PALETTE["negative"]), ("Up", grey)), 0.25, "down (bearish)"
+    else:
+        zones, position, shown = (("Down", grey), ("Up", grey)), 0.5, "no direction"
+    return gauge_html(position, zones, f"Direction dial: {shown}. Left half is down, right half is up. "
+                                       "The needle shows direction only, not confidence.")
 
 
 def _zone_for(score: float) -> int:

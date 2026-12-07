@@ -250,7 +250,8 @@ def _render_price_chart(frame: pd.DataFrame, ticker: str, revision: str, market:
                 f"Adjusted OHLC in {market.currency} · Green: close ≥ open; red: close < open. Exact values are "
                 "in History. Price and volume share dates and zoom."
                 if view == "Candlestick" else
-                "Adjusted closing price above; reported share volume below. Drag to zoom, choose Pan in the toolbar to move the view, or double-click to reset."
+                "Adjusted closing price above; reported share volume below. Drag to zoom and double-click (double-tap on a phone) "
+                "to reset. On a computer, choose Pan in the chart toolbar to move the view."
             )
     return selected, selection_message, view
 
@@ -398,6 +399,8 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
             status_row("⭐ Evaluated · next-session forecast", "Included in the locked final test", "fresh")
         else:
             status_row("Applied model · next-session forecast", applied_model_note(ticker), "neutral")
+        # Phones start with the sidebar closed, so say where the stock picker is (hidden on wider screens).
+        st.html('<p class="md-phone-hint">To choose another stock, tap <b>»</b> at the top left.</p>')
     with actions:
         refresh_clicked = st.button(
             "Refresh market data", key=f"refresh_{ticker}", type="primary", width="stretch",

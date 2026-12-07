@@ -42,6 +42,12 @@ def _go_view(view: str) -> None:
     open_page(None)
 
 
+def _menu_pick(target, *args) -> None:
+    """Callback for the phone menu: a new menu key after each choice, so the menu comes back closed."""
+    st.session_state["_menu_generation"] = st.session_state.get("_menu_generation", 0) + 1
+    target(*args)
+
+
 # --------------------------------------------------------------------------- artwork
 
 def _iso(x: float, y: float, z: float, scale: float = 26.0, ox: float = 330.0, oy: float = 120.0) -> tuple[float, float]:
@@ -262,12 +268,13 @@ def render_top_bar(view: str | None) -> None:
         with account_col:
             with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                               gap="small", key="topbar-account"):
-                with st.popover("Menu", icon=":material/menu:", key="topbar-menu"):   # phones only (CSS)
+                menu_key = f"topbar-menu-{st.session_state.get('_menu_generation', 0)}"
+                with st.popover("Menu", icon=":material/menu:", key=menu_key):   # phones only (CSS)
                     for name, icon in views:
                         slug = name.lower().replace(" ", "_")
-                        target = (open_page, ("home",)) if name == "Home" else (_go_view, (name,))
+                        target = (open_page, "home") if name == "Home" else (_go_view, name)
                         st.button(name, key=f"nav_m_{slug}", type="tertiary", icon=icon, width="stretch",
-                                  on_click=target[0], args=target[1])
+                                  on_click=_menu_pick, args=target)
                 if not accounts.is_enabled():
                     pass
                 elif session is None:

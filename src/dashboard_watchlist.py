@@ -156,6 +156,9 @@ def render_watchlist_overview() -> None:
         st.dataframe(
             table, key="watchlist_table", on_select=_open_selected, selection_mode="single-row", hide_index=True,
             width="stretch",
+            # The forecast columns come straight after the symbol so a phone shows them without scrolling.
+            column_order=["Stock", "Direction tomorrow", "Risk (next 20 days)", "Last close", "Change %",
+                          "Company", "Data up to", "Status"],
             column_config={
                 "Last close": st.column_config.TextColumn(help="Adjusted daily close in the stock's own currency "
                                                                "($ for US stocks, RM for Bursa Malaysia)."),

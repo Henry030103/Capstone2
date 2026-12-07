@@ -217,7 +217,7 @@ def dashboard_backdrop_styles() -> str:
         'box-shadow:0 1px 3px rgba(22,23,26,.05),0 24px 60px -28px rgba(22,23,26,.22);'
         'padding:1.6rem 2.6rem 2.2rem !important;}'
         '@media (max-width:760px) {[data-testid="stMain"] {padding:3.2rem .5rem 1rem;}'
-        '[data-testid="stMainBlockContainer"] {border-radius:18px;padding:1.1rem 1rem 1.6rem !important;}}'
+        '[data-testid="stMainBlockContainer"] {border-radius:18px;padding:1.1rem 1rem 6rem !important;}}'
         '</style>'
     )
 

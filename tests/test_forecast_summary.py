@@ -3,7 +3,7 @@
 import json
 
 from src import forecast_summary, prediction
-from src.dashboard_gauges import direction_arrow
+from src.dashboard_gauges import direction_dial
 from src.dashboard_prediction import coin_flip_text
 
 
@@ -72,10 +72,10 @@ def test_tests_never_write_to_the_real_data_folder():
     assert DATA_ROOT not in forecast_summary.cache_dir().parents
 
 
-def test_direction_arrow_differs_by_direction_and_has_a_text_alternative():
-    up, down = direction_arrow("Bullish"), direction_arrow("Bearish")
-    assert up != down
-    assert 'alt="Direction arrow: up (bullish)' in up and 'alt="Direction arrow: down (bearish)' in down
+def test_direction_dial_differs_by_direction_and_has_a_text_alternative():
+    up, down, other = direction_dial("Bullish"), direction_dial("Bearish"), direction_dial("Neutral")
+    assert len({up, down, other}) == 3
+    assert 'alt="Direction dial: up (bullish)' in up and 'alt="Direction dial: down (bearish)' in down
     assert "not confidence" in up and "<script" not in up
 
 

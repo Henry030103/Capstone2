@@ -56,7 +56,7 @@ The top bar runs across the top of every page: **Home**, **Stock**, **Watchlist*
 
 The dashboard has two parts:
 
-- the **sidebar** on the left, where you choose the market and the stock. On a phone or narrow window it folds away; open it with the arrow button (**>**) at the top left;
+- the **sidebar** on the left, where you choose the market and the stock. On a phone or narrow window it folds away; open it with the arrow button (**»**) at the top left. On a phone the Stock page reminds you of this just under the stock name;
 - the **main area** on the right, which shows the chosen stock.
 
 ## 3. Choosing a stock
@@ -96,7 +96,7 @@ Next to the label, *Prices up to* gives the date of the latest saved prices. Whe
 
 **At a glance.** Right under the price, two boxes give the short answers: the **risk** for the next 20 trading days (for example *Low, moves about 1.2% a day*) and the **direction** for the next trading day (for example *↓ Bearish (down)*), with how often the direction was right in testing. The full panels further down explain both.
 
-**The price chart** sits directly under the price. Choose a period (1M, 3M, 6M, YTD, 1Y, All or Custom) and *Line* or *Candlestick*. The line and its shading are green when the price rose over the chosen period and red when it fell. Volume (shares traded) is shown underneath. Drag across the chart to zoom; double-click to reset.
+**The price chart** sits directly under the price. Choose a period (1M, 3M, 6M, YTD, 1Y, All or Custom) and *Line* or *Candlestick*. The line and its shading are green when the price rose over the chosen period and red when it fell. Volume (shares traded) is shown underneath. Drag across the chart to zoom; double-click (double-tap on a phone) to reset. On a phone the chart toolbar is hidden so it does not cover the chart title.
 
 **The period tiles** under the chart show how much the price has changed over 1 day, 5 days, 1 month, 3 months, 6 months, year to date, 1 year, 5 years and all saved time. Green is a rise and red a fall. A tile reads **n/a** when the saved history does not go back far enough, so it never guesses.
 
@@ -112,9 +112,9 @@ Next to the label, *Prices up to* gives the date of the latest saved prices. Whe
 
 ![The risk and direction dials, the responsible-use notice and the tabs](images/user-guide/02-forecast.png)
 
-**Next Trading Day Direction.** This is the secondary forecast, shown as a green up arrow or a red down arrow.
+**Next Trading Day Direction.** This is the secondary forecast, shown as a dial split into two halves: red on the left for down, green on the right for up. The predicted half is coloured and the needle points to it; the other half is grey.
 
-- **Predicted direction:** Bullish (up) or Bearish (down). **The arrow shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The line under it says how often the direction was right in testing, for example *Right about 50 of 100 times in testing: about the same as a coin flip.*
+- **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The line under it says how often the direction was right in testing, for example *Right about 50 of 100 times in testing: about the same as a coin flip.*
 - **Why this forecast:** the top three drivers behind this forecast, each with ↑ (pushes the forecast up) or ↓ (pushes it down). The full list is under **Why this prediction?**
 - **For trading day:** the day being forecast, and the last finished trading day whose prices the model used. The exact input and target dates are also under **Forecast details**.
 - **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (about 50 of 100 correct, close to a coin toss).
@@ -188,7 +188,7 @@ Press **Watchlist** in the top bar to see all your saved stocks in one table.
 
 ![The Watchlist page](images/user-guide/07-watchlist.png)
 
-- Each row shows the last close, the day's change, whether the data is up to date (*Up to date* or *Older data*), the risk outlook and the direction forecast. **What the columns mean** above the table explains each column.
+- Each row shows the direction forecast and the risk outlook first (so they fit on a phone screen), then the last close, the day's change, the company name and whether the data is up to date (*Up to date* or *Older data*). On a phone, swipe the table sideways to see the rest. **What the columns mean** above the table explains each column.
 - The page opens in a second or two: each stock's forecast is saved after it is first worked out, and worked out again only when the stock's prices or the model change.
 - Click (tick) a row to open that stock.
 - **Edit watchlist** lets you add or remove several stocks at once. It holds up to 30, and US and Malaysian stocks can be mixed.
@@ -251,7 +251,7 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | The assistant says it has reached a limit | You have used 20 questions in this visit, or the daily limit was reached. Reload the page for a new visit, or try tomorrow. |
 | The assistant says it is not set up | The Gemini key is missing on this copy. Everything else still works; tell the developer. |
 | My watchlist disappeared | The list lives in the web address. Use the bookmarked address, or add the stocks again. |
-| The sidebar is gone | Press the arrow button (**>**) at the top left. |
+| The sidebar is gone | Press the arrow button (**»**) at the top left. |
 | The company logo is missing (a circle with the ticker is shown instead) | Logos load from a public icon service. If it is unavailable or the company's website is unknown, the ticker is shown. Nothing else is affected. |
 | A key statistic says **Not available**, or the Financials section says statements are unavailable | Yahoo Finance did not provide that figure for this stock. This is common for some Malaysian stocks. Nothing is estimated. |
 | A period tile says **n/a** | The saved history does not go back that far. |
@@ -273,7 +273,7 @@ The data comes from **Yahoo Finance** through the `yfinance` tool and is for per
 | **MACD** | Moving Average Convergence Divergence: the gap between a short and a long price average, used to describe momentum. |
 | **SMA5 / SMA20** | Simple moving averages: the average closing price over the last 5 or 20 days. |
 | **Volume** | The number of shares traded in the day. |
-| **Dial (gauge)** | A half-circle with a needle. For the risk outlook the needle follows the expected daily move; the direction forecast uses an up or down arrow instead. |
+| **Dial (gauge)** | A half-circle with a needle. For the risk outlook the needle follows the expected daily move; for the direction forecast the dial has just two halves (down, up) and the needle only shows which one was predicted. |
 | **TTM** | Trailing twelve months: the most recent four reported quarters added together. |
 | **Net margin** | Net income divided by revenue, as a percentage. |
 | **Waterfall chart** | A chart that starts at one figure and shows each step up or down until it reaches the final figure. |
