@@ -1,0 +1,219 @@
+{
+  "started_at_utc": "2026-12-09T07:40:44.415405+00:00",
+  "seed": 42,
+  "design": {
+    "based_on": "reports\\generalisation_20261118T150706Z\\report.json",
+    "training_stocks": 100,
+    "holdout_stocks": 50,
+    "train_last_input": "2025-12-30",
+    "test_first_input": "2026-01-02",
+    "base_features": [
+      "return_1d",
+      "price_range",
+      "volume_change",
+      "sma5_distance",
+      "sma20_distance",
+      "momentum_5d",
+      "volatility_10d",
+      "rsi14",
+      "macd"
+    ],
+    "decision_rule": "gain >= 0.010 and 95% date-bootstrap interval above zero"
+  },
+  "profiles": {
+    "stocks": 155,
+    "unknown_sector": 0,
+    "sectors": {
+      "Financial Services": 43,
+      "Healthcare": 28,
+      "Technology": 23,
+      "Consumer Cyclical": 14,
+      "Industrials": 11,
+      "Energy": 7,
+      "Communication Services": 7,
+      "Basic Materials": 7,
+      "Consumer Defensive": 6,
+      "Real Estate": 5,
+      "Utilities": 4
+    },
+    "industries": 66
+  },
+  "training": {
+    "rows": 175849,
+    "first_input": "2016-03-30",
+    "last_input": "2025-12-30"
+  },
+  "results": {
+    "holdout_stocks_2026": {
+      "group": "holdout_stocks_2026",
+      "stocks": 50,
+      "overall": {
+        "C_control": {
+          "rows": 10629,
+          "accuracy": 0.5283657917019475,
+          "macro_f1": 0.5245030655006966,
+          "balanced_accuracy": 0.5258504445794993,
+          "predicted_bullish_share": 0.42741556120048924,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "D_sector": {
+          "rows": 10629,
+          "accuracy": 0.5185812400037633,
+          "macro_f1": 0.5185369017550063,
+          "balanced_accuracy": 0.5188834798438293,
+          "predicted_bullish_share": 0.5079499482547747,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "D2_industry_exploratory": {
+          "rows": 10629,
+          "accuracy": 0.525072913726597,
+          "macro_f1": 0.5242761149534177,
+          "balanced_accuracy": 0.5242823705858615,
+          "predicted_bullish_share": 0.47662056637501177,
+          "actual_bullish_share": 0.48245366450277544
+        },
+        "baseline_previous_direction": {
+          "rows": 10629,
+          "accuracy": 0.47765547088155047,
+          "macro_f1": 0.4774971831413908,
+          "balanced_accuracy": 0.47763287826550327,
+          "predicted_bullish_share": 0.5001411233418007,
+          "actual_bullish_share": 0.48245366450277544
+        }
+      },
+      "difference_vs_control": {
+        "D_sector": {
+          "dates": 220,
+          "difference": -0.009784551698184213,
+          "ci95_low": -0.023210394036926766,
+          "ci95_high": 0.0032970035793924053
+        },
+        "D2_industry_exploratory": {
+          "dates": 220,
+          "difference": -0.0032928779753504563,
+          "ci95_low": -0.015358813237458059,
+          "ci95_high": 0.00913864556842798
+        }
+      }
+    },
+    "training_stocks_2026": {
+      "group": "training_stocks_2026",
+      "stocks": 100,
+      "overall": {
+        "C_control": {
+          "rows": 21289,
+          "accuracy": 0.5257644793085631,
+          "macro_f1": 0.5255202479520483,
+          "balanced_accuracy": 0.5256630424262834,
+          "predicted_bullish_share": 0.49635962234017567,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "D_sector": {
+          "rows": 21289,
+          "accuracy": 0.5267509042228381,
+          "macro_f1": 0.5263993780003208,
+          "balanced_accuracy": 0.5264770757183849,
+          "predicted_bullish_share": 0.4918032786885246,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "D2_industry_exploratory": {
+          "rows": 21289,
+          "accuracy": 0.5258584245384941,
+          "macro_f1": 0.5255194770669654,
+          "balanced_accuracy": 0.5256030111113614,
+          "predicted_bullish_share": 0.4923199774531448,
+          "actual_bullish_share": 0.48095260463149986
+        },
+        "baseline_previous_direction": {
+          "rows": 21289,
+          "accuracy": 0.4819860021607403,
+          "macro_f1": 0.48177162107768534,
+          "balanced_accuracy": 0.48191054167390324,
+          "predicted_bullish_share": 0.49870825308844946,
+          "actual_bullish_share": 0.48095260463149986
+        }
+      },
+      "difference_vs_control": {
+        "D_sector": {
+          "dates": 220,
+          "difference": 0.0009864249142749776,
+          "ci95_low": -0.0013608666377080644,
+          "ci95_high": 0.003425396842022405
+        },
+        "D2_industry_exploratory": {
+          "dates": 220,
+          "difference": 9.394522993095025e-05,
+          "ci95_low": -0.002161895444515486,
+          "ci95_high": 0.0024458981142344086
+        }
+      }
+    },
+    "evaluated_five_2026": {
+      "group": "evaluated_five_2026",
+      "stocks": 5,
+      "overall": {
+        "C_control": {
+          "rows": 1162,
+          "accuracy": 0.4965576592082616,
+          "macro_f1": 0.49477622534063975,
+          "balanced_accuracy": 0.4957567855872941,
+          "predicted_bullish_share": 0.4483648881239243,
+          "actual_bullish_share": 0.49225473321858865
+        },
+        "D_sector": {
+          "rows": 1162,
+          "accuracy": 0.4965576592082616,
+          "macro_f1": 0.4898747143645103,
+          "balanced_accuracy": 0.4949034016830627,
+          "predicted_bullish_share": 0.39328743545611017,
+          "actual_bullish_share": 0.49225473321858865
+        },
+        "D2_industry_exploratory": {
+          "rows": 1162,
+          "accuracy": 0.48967297762478484,
+          "macro_f1": 0.4836983438719215,
+          "balanced_accuracy": 0.4881237406661136,
+          "predicted_bullish_share": 0.40017211703958694,
+          "actual_bullish_share": 0.49225473321858865
+        },
+        "baseline_previous_direction": {
+          "rows": 1162,
+          "accuracy": 0.49827882960413084,
+          "macro_f1": 0.49817142052883245,
+          "balanced_accuracy": 0.4981717435107266,
+          "predicted_bullish_share": 0.49311531841652323,
+          "actual_bullish_share": 0.49225473321858865
+        }
+      },
+      "difference_vs_control": {
+        "D_sector": {
+          "dates": 234,
+          "difference": 0.0,
+          "ci95_low": -0.021367521367521368,
+          "ci95_high": 0.022298456260720412
+        },
+        "D2_industry_exploratory": {
+          "dates": 234,
+          "difference": -0.0068846815834767644,
+          "ci95_low": -0.039586919104991396,
+          "ci95_high": 0.026588908931486775
+        }
+      }
+    }
+  },
+  "decision": {
+    "holdout_gain": -0.009784551698184213,
+    "ci95": [
+      -0.023210394036926766,
+      0.0032970035793924053
+    ],
+    "required_gain": 0.01,
+    "improvement": false
+  },
+  "protected_files": {
+    "count": 536,
+    "unchanged": true,
+    "differences": []
+  },
+  "finished_at_utc": "2026-12-09T08:04:38.340654+00:00"
+}

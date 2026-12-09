@@ -2,7 +2,7 @@
 
 **Question.** Would telling the model which sector a company belongs to make the next-trading-day direction forecast more accurate?
 
-**Status.** The plan below was committed **before** the experiment was run. Results are added at the end after the run.
+**Status.** Run on 9 December 2026. The plan and decision rule were committed (4546c50) **before** the run. **Result: no reliable improvement.**
 
 ## Why this is separate from the website
 
@@ -36,4 +36,28 @@ Quarterly financial statements and news are not included, for the reasons given 
 
 ## Results
 
-*(added after the run)*
+### Outcome
+
+**Adding the sector did not help.** On the 50 holdout stocks in 2026 the control scored 52.8% and the sector model 51.9%, a change of **-1.0 percentage point** (95% interval -2.3 to +0.3). The decision rule asked for at least +1.0 point with the interval above zero, so the answer is **no reliable improvement**. The control matches the earlier pilot exactly (52.8% on the same 10,629 rows).
+
+| Group (2026) | Rows | C: control | D: + sector | Change (95% interval) |
+|---|---:|---:|---:|---|
+| 50 holdout stocks (decision) | 10,629 | 52.8% | 51.9% | -0.98 pts (-2.32 to +0.33) |
+| 100 training stocks | 21,289 | 52.6% | 52.7% | +0.10 pts (-0.14 to +0.34) |
+| 5 evaluated stocks | 1,162 | 49.7% | 49.7% | +0.00 pts (-2.14 to +2.23) |
+
+Exploratory (not used for the decision), adding industry instead of sector: 52.5% on the holdout stocks (-0.33 points, interval -1.54 to +0.91).
+
+All 155 stocks had a sector (11 sectors, 66 industries). Financial Services (43), Healthcare (28) and Technology (23) were the largest groups.
+
+### What this means
+
+- Knowing the sector did not make next-day direction easier to predict. Every change was within chance variation of zero, and the only visible difference was a small loss on the holdout stocks.
+- This was expected for this kind of model: a sector label can only shift the model's overall lean towards "up" or "down" for that group. It cannot say anything about tomorrow's move.
+- Limits: one test year, one model type, 155 stocks, and today's sector applied to past dates (see Design).
+
+### Taken together with the market-wide experiment
+
+Neither market-wide data nor sector information improved next-day direction under the same test. The result supports keeping the current price-and-volume model. Financial statements and news remain untested.
+
+Integrity check: 536 protected files (saved model, research data, monitoring data, history) were hashed before and after the run and are unchanged. Full output: `reports/profile_features_20261209T074043Z/`.
