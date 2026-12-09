@@ -305,8 +305,7 @@ def _render_about() -> None:
     )
     st.write(bursa_about_text())
     st.info(
-        "Forecasts are close to chance and are decision-support information only: they describe an estimated "
-        "direction, not advice, and cannot guarantee market outcomes."
+        "Forecasts are estimates and are decision-support information only, not advice, and cannot guarantee market outcomes."
     )
     st.markdown(
         "**Data and privacy.** Prices come from Yahoo Finance through yfinance, which is intended for personal use, "

@@ -252,8 +252,8 @@ def render_my_desk() -> None:
         else:
             st.caption("No guesses yet. Open a stock and press 'I think Up' or 'I think Down' in the direction panel.")
         st.caption("Scored on adjusted daily closes: a higher close than the previous session counts as Up. Unchanged "
-                   "days are not scored. This is for learning, not advice. The model's direction forecast is close to "
-                   "chance, so a few days prove nothing either way.")
+                   "days are not scored. This is for learning, not advice. A few days is too short to judge how well a "
+                   "forecast does.")
 
     with st.container(border=True, key="desk-watchlist"):
         st.subheader("Watchlist at a glance", anchor=False)

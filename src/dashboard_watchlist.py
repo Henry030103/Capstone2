@@ -131,10 +131,9 @@ def render_watchlist_overview() -> None:
     st.caption("Your saved stocks at a glance. Click a row to open that stock.")
     with st.expander("What the columns mean"):
         st.markdown(
-            "- **Risk** — how much the price usually moves in a day over the next 20 trading days. This is the "
-            "more dependable signal; each stock page shows how well it tested.\n"
-            "- **Direction tomorrow** — whether the next trading day may close up or down. In testing it was right "
-            "about 50–53 times out of 100, close to a coin flip, so treat it as a hint only.\n"
+            "- **Risk** — how much the price usually moves in a day over the next 20 trading days.\n"
+            "- **Direction tomorrow** — whether the next trading day may close up or down. An estimate for "
+            "decision support, not advice.\n"
             "- ⭐ one of the five evaluated stocks · ⚠ the stock is unusual for the direction model.\n"
             "- Prices are in each stock's own currency ($ or RM). Signed out, the list lives in this page's web "
             "address, so bookmark the page to keep it.")

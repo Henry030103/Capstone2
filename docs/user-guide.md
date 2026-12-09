@@ -27,7 +27,7 @@ Screenshots were taken on 29 November 2026, so the prices and dates in them will
 StockInsight shows the daily price history of a stock, together with two forecasts made by a model:
 
 - **Risk outlook.** How much the price is likely to move up or down each day over the next 20 trading days: Low, Medium or High. This was tested as **fairly reliable**.
-- **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. In testing it was right about 50 to 53 times in 100, close to a coin toss, so it is shown as a secondary signal.
+- **Next trading day direction.** Whether the model leans towards the price going up (**Bullish**) or down (**Bearish**) in the next session. It is shown as a secondary signal; the test results are in the **?** next to its title.
 
 Each stock page also shows the price and how it has changed over time, a **Key facts** card, **company information**, **key statistics** and **financial charts** (revenue and profit). Gauges show the risk level, the direction estimate and a summary of technical indicators at a glance.
 
@@ -117,7 +117,7 @@ Next to the label, *Prices up to* gives the date of the latest saved prices. Whe
 - **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The test results are in the **?** next to the title.
 - **Why this forecast:** the top three drivers behind this forecast, each with ↑ (pushes the forecast up) or ↓ (pushes it down). The full list is under **Why this prediction?**
 - **For trading day:** the day being forecast, and the last finished trading day whose prices the model used. The exact input and target dates are also under **Forecast details**.
-- **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (about 50 of 100 correct, close to a coin toss).
+- **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (52 of 100 correct on 50 other US stocks).
 - **Model information:** the model's test results.
 
 The line starting **"Decision-support information only, not financial advice"** is always shown under the forecast. It is a reminder that these are model estimates.
@@ -304,7 +304,7 @@ Signing in is **optional and switched off by default**. When the developer switc
 
 - **Alerts** from your own rules, for example "AAPL: the risk level is High". Set rules under **My notes and alerts** on a stock page: a private note (up to 500 characters; do not enter personal information), *alert me when the risk level is High* and *alert me when a one-day move is larger than X%*. Alerts appear when you open My desk; nothing is emailed.
 - **Since your last visit** lists what changed in your watchlist (price, risk level, direction forecast). Press **Mark all as seen** to count changes from now.
-- **You vs the model.** On a stock page, under the direction forecast, press **I think Up** or **I think Down** to make your own call for the next trading day. After that day closes, My desk scores your call against the real result and against the model's forecast. A higher close than the previous session counts as Up; unchanged days are not scored. This is for learning, not advice, and a few days prove nothing because the model's direction forecast is itself close to chance.
+- **You vs the model.** On a stock page, under the direction forecast, press **I think Up** or **I think Down** to make your own call for the next trading day. After that day closes, My desk scores your call against the real result and against the model's forecast. A higher close than the previous session counts as Up; unchanged days are not scored. This is for learning, not advice, and a few days is too short to judge how well a forecast does.
 - **Watchlist at a glance** with your notes.
 
 To remove your saved data, open your menu (the round button with your initial) and use *Delete my saved settings*. Ask the developer if you want your account deleted completely. See [Data use and privacy](data-use-and-privacy.md) for exactly what is stored.

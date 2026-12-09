@@ -38,13 +38,12 @@ def _evidence_caption(ticker: str, evaluated: bool, correct: int | None) -> str:
         evidence = _bursa_direction(ticker)
         if not evidence:
             return f"{APPLIED_LABEL} · trained on 5 large US tech stocks; not yet tested on Bursa Malaysia stocks."
-        return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
-                f"tested on {evidence['stocks']} {evidence['group_label']} ({evidence['test_period']}), versus "
-                f"{round(evidence['baseline'] * 100)} for the simple 'same direction as yesterday' guess; "
-                "not validated for this specific stock.")
-    return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; correct about {correct} of 100 times when "
-            f"tested on {EVIDENCE['holdout_stocks']} other US stocks ({EVIDENCE['test_period']}); "
-            "not validated for this specific stock.")
+        return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; tested on {evidence['stocks']} "
+                f"{evidence['group_label']} ({evidence['test_period']}): {correct} of 100 correct, against "
+                f"{round(evidence['baseline'] * 100)} for the simple 'same direction as yesterday' rule. "
+                "Not tested on this stock individually.")
+    return (f"{APPLIED_LABEL} · trained on 5 large US tech stocks; tested on {EVIDENCE['holdout_stocks']} other "
+            f"US stocks ({EVIDENCE['test_period']}): {correct} of 100 correct. Not tested on this stock individually.")
 
 
 def _coverage_text(coverage: dict) -> str:
@@ -119,6 +118,25 @@ def _pretty_date(iso: str, year: bool = False) -> str:
         return str(iso)
 
 
+def direction_help(ticker: str) -> str:
+    """The "?" next to the direction title: what it is, plus the test result set against a simple rule."""
+    intro = "A secondary signal: whether the price may close higher or lower on the next trading day. "
+    outro = " Day-to-day moves are hard for any method to predict. Decision-support information only, not investment advice."
+    if markets.is_bursa(ticker):
+        evidence = _bursa_direction(ticker)
+        if not evidence:
+            return intro + "Built on US stocks; not yet tested on Bursa Malaysia stocks." + outro
+        tested = (f"Tested on {evidence['stocks']} {evidence['group_label']} ({evidence['test_period']}): right "
+                  f"{round(evidence['accuracy'] * 100)} times in 100, against {round(evidence['baseline'] * 100)} for the "
+                  "simple 'same direction as yesterday' rule.")
+    else:
+        tested = (f"Tested on {EVIDENCE['holdout_stocks']} US stocks the model never saw: right "
+                  f"{round(EVIDENCE['accuracy'] * 100)} times in 100, against "
+                  f"{round(EVIDENCE['baseline_previous_direction_accuracy'] * 100)} for the simple "
+                  "'same direction as yesterday' rule.")
+    return intro + tested + outro
+
+
 def direction_note(correct: int | None) -> str:
     """Only a missing-evidence warning is shown under the direction; test scores are in the "?" help."""
     if correct is None:
@@ -146,9 +164,7 @@ def render_prediction(
 ) -> None:
     with st.container(border=True, key="prediction-panel"):
         st.subheader("Next Trading Day Direction", anchor=False,
-                     help="A secondary signal: whether the price may close higher or lower on the next trading day. "
-                          "Daily direction is hard to predict (close to chance in testing), so rely more "
-                          "on the risk outlook above. Decision-support information only, not investment advice.")
+                     help=direction_help(ticker))
         result = {"status": "unavailable", "reason": unavailable_reason} if unavailable_reason else prediction.predict_monitoring(
             full_frame, ticker, revision, monitoring_metadata.get("quality_report"),
         )
@@ -165,7 +181,6 @@ def render_prediction(
             evaluated = result.get("scope", "evaluated") == "evaluated"
             direction = {"Bullish": "Bullish (up)", "Bearish": "Bearish (down)"}.get(result["direction"], result["direction"])
             correct = _correct_out_of_100(ticker, evaluated)
-            bursa = _bursa_direction(ticker) if markets.is_bursa(ticker) else None
             columns = st.columns([1, 1, 2], gap="medium", wrap=True)
             with columns[0]:
                 st.html(direction_dial(result["direction"]))
@@ -183,8 +198,6 @@ def render_prediction(
                     st.caption("↑ pushes up · ↓ pushes down")
                 else:
                     st.write("Drivers are shown under Why this prediction?")
-                if bursa and not bursa["beats_baseline"]:
-                    st.caption("No better than the simple 'same direction as yesterday' guess on Bursa stocks")
             with columns[2]:
                 st.caption("FOR TRADING DAY")
                 big_value(_pretty_date(result["target_date"]))

@@ -93,7 +93,7 @@ def test_applied_stock_shows_forecast_with_evidence_and_no_history_record(backen
     assert "tested on 50 other US stocks" in text
     assert "WHY THIS FORECAST" in text and "Top drivers" in text    # direction card; the risk card keeps its own RELIABILITY
     assert "pushes up" in text and ("↑" in text or "↓" in text)
-    assert "correct about 52 of 100 times" in text      # the test result stays in Forecast details
+    assert "52 of 100 correct" in text                  # the test result stays in Forecast details
     assert "internal score, not a confidence" in text
     assert "Signal history records the five evaluated stocks only" in text
     assert backend["calls"]["first"] == []                                     # already saved: no download
