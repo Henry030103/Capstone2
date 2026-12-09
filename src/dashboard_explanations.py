@@ -138,9 +138,8 @@ def render_explanation(result):
                 "Contribution (log-odds)": f["contribution"],
             } for f in output["features"]]), hide_index=True, width="stretch")
             st.caption("These are explanations of the model, not causes of market movements. "
-                       "The method uses independent feature masking; correlated indicators can receive "
-                       "different credit under other SHAP assumptions. It does not improve the model's "
-                       "near-chance research performance or guarantee correctness.")
+                       "Indicators that move together can share credit differently under other methods. "
+                       "An explanation does not guarantee the forecast is correct.")
         except Exception as error:
             # Explanation-only failures must not remove the existing daily prediction.
             st.warning(f"Explanation unavailable: {type(error).__name__}: {error}")
