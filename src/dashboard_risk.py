@@ -24,21 +24,10 @@ def reliability_label(ticker: str) -> str:
 
 
 def reliability_caption(ticker: str) -> str:
-    if markets.is_bursa(ticker):
-        evidence = _bursa_evidence(ticker)
-        if not evidence:
-            return "Not yet tested on Bursa Malaysia stocks"
-        return (f"Correct {round(evidence['level_accuracy'] * 100)} of 100 times on {evidence['stocks']} "
-                f"{evidence['group_label']} (random guess: 33)")
-    return reliability_text(universe.is_evaluated(ticker))
-
-
-def reliability_text(evaluated_stock: bool) -> str:
-    if evaluated_stock:
-        return (f"Correct {round(EVIDENCE['evaluated_five_level_accuracy'] * 100)} of 100 times on the five "
-                "evaluated stocks (random guess: 33)")
-    return (f"Correct {round(EVIDENCE['level_accuracy'] * 100)} of 100 times on {EVIDENCE['holdout_stocks']} "
-            "untested US stocks (random guess: 33)")
+    """Only a missing-evidence warning is shown on the card; test scores are in the "?" help."""
+    if markets.is_bursa(ticker) and not _bursa_evidence(ticker):
+        return "Not yet tested on Bursa Malaysia stocks"
+    return ""
 
 
 def help_text(outlook: dict | None = None, ticker: str = "") -> str:
@@ -90,5 +79,6 @@ def render_risk_outlook(frame: pd.DataFrame, ticker: str) -> dict | None:
         with columns[2]:
             st.caption("RELIABILITY")
             big_value(reliability_label(ticker))
-            st.caption(reliability_caption(ticker))
+            if caption := reliability_caption(ticker):
+                st.caption(caption)
         return outlook

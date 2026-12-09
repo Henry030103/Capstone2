@@ -70,7 +70,7 @@ A 14–16 minute live demonstration of StockInsight for the supervisor and exami
 - the **Up to date** label and the date of the latest completed trading day;
 - the large **price** and its change in green or red, and the **chart directly under it**;
 - the **period tiles** (1 day to all time) and the **Key facts today** card; press **›** once to show a second fact;
-- **Risk Outlook**: the dial, the risk level, the typical daily move, and the **Reliability** line with its "correct … out of 100, random guess 33".
+- **Risk Outlook**: the dial, the risk level, the typical daily move, and the **Reliability** label (Good or Moderate); the test results are in the **?** next to the title.
 
 **Say:** "The page reads like a market data site, but every signal comes with its tested reliability. The main signal is risk: how much the price is likely to move each day over the next month. It was tested on 50 stocks the model had never seen, and got the level right 67 times in 100, against 33 by guessing. Key facts are plain arithmetic on the saved prices: no news, no advice."
 

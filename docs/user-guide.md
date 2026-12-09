@@ -108,7 +108,7 @@ Next to the label, *Prices up to* gives the date of the latest saved prices. Whe
 
 - **Risk level:** Low, Medium or High.
 - **Typical daily price move:** the size of an ordinary day's move, up or down, for example 1.8%. Below it, the stock's own usual move is shown for comparison.
-- **Reliability:** how often the risk level was right in testing, compared with guessing. For example, "Correct 57 of 100 times … (random guess: 33)".
+- **Reliability:** Good or Moderate, based on how well the risk level matched what happened in testing. The test results are in the **?** next to the title.
 
 ![The risk and direction dials, the responsible-use notice and the tabs](images/user-guide/02-forecast.png)
 

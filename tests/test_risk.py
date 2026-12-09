@@ -89,6 +89,6 @@ render_risk_outlook(pd.DataFrame({"Date": pd.to_datetime(days), "Ticker": "TSLA"
     assert not app.exception
     text = " ".join(e.value for e in list(app.markdown) + list(app.caption))
     assert 'md-value">High<' in text and 'md-value">4.1%<' in text and 'md-value">Good<' in text
-    assert "Correct 67 of 100 times" in text and "±" not in text
+    assert "Correct 67 of 100 times" not in text and "±" not in text
     assert [s.value for s in app.subheader] == ["Risk Outlook — Next 20 Trading Days"]
     assert "does not predict direction" in app.subheader[0].proto.help
