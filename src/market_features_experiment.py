@@ -272,7 +272,7 @@ def summary_table(results: dict, decision_result: dict) -> str:
     verdict = "IMPROVEMENT" if decision_result["improvement"] else "no reliable improvement"
     lines += ["", f"**Decision (declared in advance):** holdout gain {decision_result['holdout_gain'] * 100:+.2f} points, "
               f"95% interval {decision_result['ci95'][0] * 100:+.2f} to {decision_result['ci95'][1] * 100:+.2f}, "
-              f"required at least +{MIN_GAIN * 100:.1f} with the interval above zero → **{verdict}**."]
+              f"required at least +{MIN_GAIN * 100:.1f} with the interval above zero -> **{verdict}**."]
     return "\n".join(lines) + "\n"
 
 

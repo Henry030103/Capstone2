@@ -1,0 +1,301 @@
+{
+  "started_at_utc": "2026-12-09T07:23:54.634928+00:00",
+  "seed": 42,
+  "design": {
+    "based_on": "reports\\generalisation_20261118T150706Z\\report.json",
+    "training_stocks": 100,
+    "holdout_stocks": 50,
+    "train_last_input": "2025-12-30",
+    "test_first_input": "2026-01-02",
+    "base_features": [
+      "return_1d",
+      "price_range",
+      "volume_change",
+      "sma5_distance",
+      "sma20_distance",
+      "momentum_5d",
+      "volatility_10d",
+      "rsi14",
+      "macd"
+    ],
+    "market_features": [
+      "mkt_return_1d",
+      "mkt_return_5d",
+      "rel_return_1d",
+      "vix_level",
+      "vix_change_1d",
+      "yield_change_1d"
+    ],
+    "decision_rule": "gain >= 0.010 and 95% date-bootstrap interval above zero"
+  },
+  "market_data": {
+    "first_date": "2016-01-04",
+    "last_date": "2026-11-18",
+    "rows": 2738
+  },
+  "training": {
+    "rows": 175757,
+    "dropped_without_market_data": 92,
+    "first_input": "2016-03-30",
+    "last_input": "2025-12-30"
+  },
+  "results": {
+    "holdout_stocks_2026": {
+      "group": "holdout_stocks_2026",
+      "stocks": 50,
+      "overall": {
+        "C_control": {
+          "rows": 10433,
+          "accuracy": 0.529377935397297,
+          "macro_f1": 0.525746033474204,
+          "balanced_accuracy": 0.5271739390321193,
+          "predicted_bullish_share": 0.4279689446947187,
+          "actual_bullish_share": 0.48452027221316973
+        },
+        "D_market": {
+          "rows": 10433,
+          "accuracy": 0.5122208377264449,
+          "macro_f1": 0.5064927755643623,
+          "balanced_accuracy": 0.5093736470413404,
+          "predicted_bullish_share": 0.40774465637879803,
+          "actual_bullish_share": 0.48452027221316973
+        },
+        "D1_index_only": {
+          "rows": 10433,
+          "accuracy": 0.5282277389053963,
+          "macro_f1": 0.5241397096163184,
+          "balanced_accuracy": 0.5258622427378421,
+          "predicted_bullish_share": 0.42279306048116555,
+          "actual_bullish_share": 0.48452027221316973
+        },
+        "D2_vix_only": {
+          "rows": 10433,
+          "accuracy": 0.5277484903671044,
+          "macro_f1": 0.5244568607906457,
+          "balanced_accuracy": 0.525676594279585,
+          "predicted_bullish_share": 0.4322821815393463,
+          "actual_bullish_share": 0.48452027221316973
+        },
+        "D3_yield_only": {
+          "rows": 10433,
+          "accuracy": 0.5218058084922841,
+          "macro_f1": 0.5140743181716528,
+          "balanced_accuracy": 0.5183975157609914,
+          "predicted_bullish_share": 0.38934151250838683,
+          "actual_bullish_share": 0.48452027221316973
+        },
+        "baseline_previous_direction": {
+          "rows": 10433,
+          "accuracy": 0.4768522956004984,
+          "macro_f1": 0.47673680007098473,
+          "balanced_accuracy": 0.47684939448145525,
+          "predicted_bullish_share": 0.5006230230997796,
+          "actual_bullish_share": 0.48452027221316973
+        }
+      },
+      "difference_vs_control": {
+        "D_market": {
+          "dates": 216,
+          "difference": -0.017157097670852103,
+          "ci95_low": -0.03580412179331751,
+          "ci95_high": 0.001344965946802947
+        },
+        "D1_index_only": {
+          "dates": 216,
+          "difference": -0.0011501964919006997,
+          "ci95_low": -0.007578046747744332,
+          "ci95_high": 0.005550452009578548
+        },
+        "D2_vix_only": {
+          "dates": 216,
+          "difference": -0.0016294450301926578,
+          "ci95_low": -0.014478926462912161,
+          "ci95_high": 0.01093725776923196
+        },
+        "D3_yield_only": {
+          "dates": 216,
+          "difference": -0.00757212690501294,
+          "ci95_low": -0.020677638924287818,
+          "ci95_high": 0.006539080604993891
+        }
+      },
+      "rows_dropped_without_market_data": 196
+    },
+    "training_stocks_2026": {
+      "group": "training_stocks_2026",
+      "stocks": 100,
+      "overall": {
+        "C_control": {
+          "rows": 20906,
+          "accuracy": 0.5258777384482923,
+          "macro_f1": 0.5256863030021055,
+          "balanced_accuracy": 0.5258079692767379,
+          "predicted_bullish_share": 0.49708217736534965,
+          "actual_bullish_share": 0.48282789629771355
+        },
+        "D_market": {
+          "rows": 20906,
+          "accuracy": 0.521285755285564,
+          "macro_f1": 0.520282620374007,
+          "balanced_accuracy": 0.5203289870628596,
+          "predicted_bullish_share": 0.47144360470678276,
+          "actual_bullish_share": 0.48282789629771355
+        },
+        "D1_index_only": {
+          "rows": 20906,
+          "accuracy": 0.5265952358174687,
+          "macro_f1": 0.5262756529619601,
+          "balanced_accuracy": 0.5263240119275407,
+          "predicted_bullish_share": 0.4911986989381039,
+          "actual_bullish_share": 0.48282789629771355
+        },
+        "D2_vix_only": {
+          "rows": 20906,
+          "accuracy": 0.5253994068688415,
+          "macro_f1": 0.5248848494266987,
+          "balanced_accuracy": 0.5248882846782237,
+          "predicted_bullish_share": 0.4842628910360662,
+          "actual_bullish_share": 0.48282789629771355
+        },
+        "D3_yield_only": {
+          "rows": 20906,
+          "accuracy": 0.5260212379221276,
+          "macro_f1": 0.5254282458725361,
+          "balanced_accuracy": 0.5254269687358366,
+          "predicted_bullish_share": 0.48182339998086676,
+          "actual_bullish_share": 0.48282789629771355
+        },
+        "baseline_previous_direction": {
+          "rows": 20906,
+          "accuracy": 0.48172773366497657,
+          "macro_f1": 0.48156796851070577,
+          "balanced_accuracy": 0.4816929977706415,
+          "predicted_bullish_share": 0.4996173347364393,
+          "actual_bullish_share": 0.48282789629771355
+        }
+      },
+      "difference_vs_control": {
+        "D_market": {
+          "dates": 216,
+          "difference": -0.004591983162728404,
+          "ci95_low": -0.013153255995905472,
+          "ci95_high": 0.0035960685719870758
+        },
+        "D1_index_only": {
+          "dates": 216,
+          "difference": 0.000717497369176313,
+          "ci95_low": -0.0020586031664002425,
+          "ci95_high": 0.0036821008060832156
+        },
+        "D2_vix_only": {
+          "dates": 216,
+          "difference": -0.00047833157945087533,
+          "ci95_low": -0.005302714585887653,
+          "ci95_high": 0.004538429921952189
+        },
+        "D3_yield_only": {
+          "dates": 216,
+          "difference": 0.00014349947383526261,
+          "ci95_low": -0.005738724152283309,
+          "ci95_high": 0.005882305177603843
+        }
+      },
+      "rows_dropped_without_market_data": 383
+    },
+    "evaluated_five_2026": {
+      "group": "evaluated_five_2026",
+      "stocks": 5,
+      "overall": {
+        "C_control": {
+          "rows": 1090,
+          "accuracy": 0.4963302752293578,
+          "macro_f1": 0.4949491539442512,
+          "balanced_accuracy": 0.4963302752293578,
+          "predicted_bullish_share": 0.44770642201834865,
+          "actual_bullish_share": 0.5
+        },
+        "D_market": {
+          "rows": 1090,
+          "accuracy": 0.4853211009174312,
+          "macro_f1": 0.48478988941548184,
+          "balanced_accuracy": 0.4853211009174312,
+          "predicted_bullish_share": 0.46788990825688076,
+          "actual_bullish_share": 0.5
+        },
+        "D1_index_only": {
+          "rows": 1090,
+          "accuracy": 0.48623853211009177,
+          "macro_f1": 0.4843479671280277,
+          "balanced_accuracy": 0.48623853211009177,
+          "predicted_bullish_share": 0.43944954128440367,
+          "actual_bullish_share": 0.5
+        },
+        "D2_vix_only": {
+          "rows": 1090,
+          "accuracy": 0.4944954128440367,
+          "macro_f1": 0.4930099888656184,
+          "balanced_accuracy": 0.4944954128440367,
+          "predicted_bullish_share": 0.44587155963302755,
+          "actual_bullish_share": 0.5
+        },
+        "D3_yield_only": {
+          "rows": 1090,
+          "accuracy": 0.4944954128440367,
+          "macro_f1": 0.48976063547352544,
+          "balanced_accuracy": 0.49449541284403675,
+          "predicted_bullish_share": 0.4036697247706422,
+          "actual_bullish_share": 0.5
+        },
+        "baseline_previous_direction": {
+          "rows": 1090,
+          "accuracy": 0.4954128440366973,
+          "macro_f1": 0.4954128440366973,
+          "balanced_accuracy": 0.4954128440366973,
+          "predicted_bullish_share": 0.5,
+          "actual_bullish_share": 0.5
+        }
+      },
+      "difference_vs_control": {
+        "D_market": {
+          "dates": 218,
+          "difference": -0.011009174311926606,
+          "ci95_low": -0.04956422018348624,
+          "ci95_high": 0.026605504587155965
+        },
+        "D1_index_only": {
+          "dates": 218,
+          "difference": -0.010091743119266056,
+          "ci95_low": -0.024770642201834864,
+          "ci95_high": 0.0045871559633027525
+        },
+        "D2_vix_only": {
+          "dates": 218,
+          "difference": -0.001834862385321101,
+          "ci95_low": -0.031192660550458717,
+          "ci95_high": 0.025711009174311805
+        },
+        "D3_yield_only": {
+          "dates": 218,
+          "difference": -0.001834862385321101,
+          "ci95_low": -0.03488532110091743,
+          "ci95_high": 0.031192660550458717
+        }
+      }
+    }
+  },
+  "decision": {
+    "holdout_gain": -0.017157097670852103,
+    "ci95": [
+      -0.03580412179331751,
+      0.001344965946802947
+    ],
+    "required_gain": 0.01,
+    "improvement": false
+  },
+  "protected_files": {
+    "count": 536,
+    "unchanged": true,
+    "differences": []
+  },
+  "finished_at_utc": "2026-12-09T07:32:11.383380+00:00"
+}

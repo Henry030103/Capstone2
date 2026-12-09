@@ -2,7 +2,7 @@
 
 **Question.** Would adding market-wide information to the next-trading-day direction model make it more accurate?
 
-**Status.** The plan below was committed **before** the experiment was run. Results are added at the end after the run.
+**Status.** Run on 9 December 2026. The plan and decision rule were committed (abde35a) **before** the run. **Result: no reliable improvement.**
 
 ## Why this is separate from the website
 
@@ -45,4 +45,31 @@ Company profile, quarterly financial statements and news are not included. Free 
 
 ## Results
 
-*(added after the run)*
+### Outcome
+
+**Adding market-wide inputs did not help.** On the 50 holdout stocks in 2026 the control scored 52.9% and the market model 51.2%, a change of **-1.7 percentage points** (95% interval -3.6 to +0.1). The decision rule asked for at least +1.0 point with the interval above zero, so the answer is **no reliable improvement**. The control reproduces the earlier pilot (52.8% earlier, 52.9% here, on slightly fewer rows because days without market data were dropped).
+
+| Group (2026) | Rows | C: control | D: + market | Change (95% interval) |
+|---|---:|---:|---:|---|
+| 50 holdout stocks (decision) | 10,433 | 52.9% | 51.2% | -1.72 pts (-3.58 to +0.13) |
+| 100 training stocks | 20,906 | 52.6% | 52.1% | -0.46 pts (-1.32 to +0.36) |
+| 5 evaluated stocks | 1,090 | 49.6% | 48.5% | -1.10 pts (-4.96 to +2.66) |
+
+For reference, "same direction as yesterday" scored 47.7%, 48.2% and 49.5% on the same three groups.
+
+Exploratory variants on the holdout stocks (not used for the decision):
+
+| Added inputs | Accuracy | Change vs control (95% interval) |
+|---|---:|---|
+| S&P 500 only | 52.8% | -0.12 pts (-0.76 to +0.56) |
+| VIX only | 52.8% | -0.16 pts (-1.45 to +1.09) |
+| 10-year yield only | 52.2% | -0.76 pts (-2.07 to +0.65) |
+
+### What this means
+
+- Day-level market information did not make next-day direction easier to predict. Every variant landed within about two points of the control, and none was better beyond chance variation.
+- The full six-input model was the weakest. A plausible reason is that these inputs carry the *same* number for every stock on a given day, and the model can fit that day-level pattern in the training years without it carrying over to 2026. This is an explanation, not something this experiment tested.
+- The result supports keeping the current model: its simple price-and-volume inputs are not improved by market-wide data, so the near-chance direction accuracy is not caused by missing market context.
+- Limits: one test year (2026), one model type (Logistic Regression), 50 holdout stocks. A different model or more history could behave differently. Company profile, financial statements and news were not tested (see above).
+
+Integrity check: 536 protected files (saved model, research data, monitoring data, history) were hashed before and after the run and are unchanged. Full output: `reports/market_features_20261209T072353Z/`.
