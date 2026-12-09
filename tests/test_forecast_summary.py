@@ -4,7 +4,7 @@ import json
 
 from src import forecast_summary, prediction
 from src.dashboard_gauges import direction_dial
-from src.dashboard_prediction import coin_flip_text
+from src.dashboard_prediction import direction_note
 
 
 def _result(direction="Bullish", extreme=None, status="available"):
@@ -79,7 +79,6 @@ def test_direction_dial_differs_by_direction_and_has_a_text_alternative():
     assert "not confidence" in up and "<script" not in up
 
 
-def test_coin_flip_wording_is_plain_and_honest():
-    assert coin_flip_text(50) == "Right about 50 of 100 times in testing: about the same as a coin flip."
-    assert "a little better than a coin flip" in coin_flip_text(54)
-    assert "Not yet tested" in coin_flip_text(None)
+def test_direction_note_only_warns_when_there_is_no_test_evidence():
+    assert direction_note(50) == "" and direction_note(54) == ""
+    assert "Not yet tested" in direction_note(None)

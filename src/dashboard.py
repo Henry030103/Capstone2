@@ -352,7 +352,7 @@ def _first_view_download(ticker: str) -> bool:
 def _render_at_a_glance(frame: pd.DataFrame, ticker: str, revision: str, metadata: dict) -> None:
     """One line under the price with the two answers most people came for. Never blocks the page."""
     from src import forecast_summary, risk
-    from src.dashboard_prediction import _correct_out_of_100, coin_flip_text
+    from src.dashboard_prediction import _correct_out_of_100, direction_note
     from src.dashboard_watchlist import DIRECTION_WORDS
     items = []
     try:
@@ -366,12 +366,12 @@ def _render_at_a_glance(frame: pd.DataFrame, ticker: str, revision: str, metadat
             correct = _correct_out_of_100(ticker, universe.is_evaluated(ticker))
             items.append(("DIRECTION · NEXT TRADING DAY",
                           DIRECTION_WORDS.get(summary["direction"], summary["direction"]),
-                          coin_flip_text(correct)))
+                          direction_note(correct)))
     except Exception:  # noqa: BLE001
         pass
     if items:
         from html import escape
-        cells = "".join(f'<div class="md-glance-item"><span>{escape(k)}</span><b>{escape(v)}</b><em>{escape(n)}</em></div>'
+        cells = "".join(f'<div class="md-glance-item"><span>{escape(k)}</span><b>{escape(v)}</b>{f'<em>{escape(n)}</em>' if n else ''}</div>'
                         for k, v, n in items)
         st.html(f'<div class="md-glance" role="group" aria-label="At a glance">{cells}</div>')
 

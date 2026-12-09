@@ -119,12 +119,11 @@ def _pretty_date(iso: str, year: bool = False) -> str:
         return str(iso)
 
 
-def coin_flip_text(correct: int | None) -> str:
-    """One honest line under the direction: how often it was right, in plain words."""
+def direction_note(correct: int | None) -> str:
+    """Only a missing-evidence warning is shown under the direction; test scores are in the "?" help."""
     if correct is None:
         return "Not yet tested on stocks like this one, so treat it with extra caution."
-    closeness = "about the same as" if correct <= 53 else "only a little better than"
-    return f"Right about {correct} of 100 times in testing: {closeness} a coin flip."
+    return ""
 
 
 def _save_to_history(result: dict) -> None:
@@ -172,7 +171,8 @@ def render_prediction(
                 st.html(direction_dial(result["direction"]))
                 st.caption("PREDICTED DIRECTION")
                 big_value(direction)
-                st.caption(coin_flip_text(correct))
+                if note := direction_note(correct):
+                    st.caption(note)
             with columns[1]:
                 from src.dashboard_explanations import top_driver_text
                 drivers = top_driver_text(result)

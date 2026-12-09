@@ -114,7 +114,7 @@ Next to the label, *Prices up to* gives the date of the latest saved prices. Whe
 
 **Next Trading Day Direction.** This is the secondary forecast, shown as a dial split into two halves: red on the left for down, green on the right for up. The predicted half is coloured and the needle points to it; the other half is grey.
 
-- **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The line under it says how often the direction was right in testing, for example *Right about 50 of 100 times in testing: about the same as a coin flip.*
+- **Predicted direction:** Bullish (up) or Bearish (down). **The needle shows the direction only, not how confident the model is.** The model's score is not a measure of confidence (see section 12). The test results are in the **?** next to the title.
 - **Why this forecast:** the top three drivers behind this forecast, each with ↑ (pushes the forecast up) or ↓ (pushes it down). The full list is under **Why this prediction?**
 - **For trading day:** the day being forecast, and the last finished trading day whose prices the model used. The exact input and target dates are also under **Forecast details**.
 - **Forecast details:** the model's score for each direction, when the forecast was made, and how it did in testing (about 50 of 100 correct, close to a coin toss).
