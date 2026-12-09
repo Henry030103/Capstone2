@@ -69,7 +69,7 @@ Exploratory variants on the holdout stocks (not used for the decision):
 
 - Day-level market information did not make next-day direction easier to predict. Every variant landed within about two points of the control, and none was better beyond chance variation.
 - The full six-input model was the weakest. A plausible reason is that these inputs carry the *same* number for every stock on a given day, and the model can fit that day-level pattern in the training years without it carrying over to 2026. This is an explanation, not something this experiment tested.
-- The result supports keeping the current model: its simple price-and-volume inputs are not improved by market-wide data, so the near-chance direction accuracy is not caused by missing market context.
+- The result supports keeping the current model: its simple price-and-volume inputs are not improved by market-wide data, so this experiment gives no evidence that missing market context explains the near-chance direction accuracy.
 - Limits: one test year (2026), one model type (Logistic Regression), 50 holdout stocks. A different model or more history could behave differently. Company profile, financial statements and news were not tested (see above).
 
 Integrity check: 536 protected files (saved model, research data, monitoring data, history) were hashed before and after the run and are unchanged. Full output: `reports/market_features_20261209T072353Z/`.
