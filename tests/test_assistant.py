@@ -341,6 +341,18 @@ def test_busy_or_exhausted_model_falls_back_to_backup(failure):
     assert [call["model"] for call in models.calls] == ["gemini-test", "gemini-backup"]
 
 
+@pytest.mark.parametrize("failure", [
+    api_error(504, "DEADLINE_EXCEEDED", "Deadline expired before operation could complete."),
+    api_error(500, "INTERNAL", "internal"),
+])
+def test_server_side_failure_falls_back_to_backup(failure):
+    provider, models = gemini({"gemini-test": failure, "gemini-backup": response("Backup answer")},
+                              ("gemini-test", "gemini-backup"))
+    result = provider.generate("S", [{"role": "user", "text": "q"}], 10)
+    assert result["text"] == "Backup answer" and result["fallback_used"] is True
+    assert [call["model"] for call in models.calls] == ["gemini-test", "gemini-backup"]
+
+
 def test_no_fallback_for_errors_a_backup_cannot_fix():
     provider, models = gemini({"gemini-test": api_error(403, "PERMISSION_DENIED", "denied"),
                                "gemini-backup": response("unused")}, ("gemini-test", "gemini-backup"))

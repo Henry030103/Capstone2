@@ -499,7 +499,8 @@ QUOTA_MESSAGE = ("The free Gemini usage limit has been reached. Wait a minute an
                  "today's free quota is used up; it resets at midnight Pacific time (about 3–4 pm Malaysia time).")
 
 
-FALLBACK_KINDS = {"quota", "busy"}   # try the next model when one is overloaded or out of free quota
+FALLBACK_KINDS = {"quota", "busy", "provider"}   # try the next model when one is overloaded, out of free quota
+#                                                   or failing on Google's side (a 500/504 server error, a timeout)
 
 
 class GeminiProvider:
