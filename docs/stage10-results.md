@@ -189,6 +189,16 @@ Known limits, which come from Streamlit itself:
 
 Not done: testing with a real screen reader such as NVDA. This should be included in user testing if possible. `tests/test_accessibility.py` checks the new colours, headings and focus outline.
 
+### Pain test and "What if I had bought?" (17 December 2026)
+
+The two new features (the Pain test card on the Overview tab and the What if tab) were checked on the online app with the same script and browser, using Apple (US, dollars) and Maybank (Bursa, ringgit).
+
+- **Contrast:** no text on either feature falls below 4.5:1 (WCAG 1.4.3). They reuse the existing theme colours. The only low-contrast text on the page is the assistant button's "forum" icon, which was already listed.
+- **Charts:** the What if chart has a written description, for example "Value of RM5,000 put into Malayan Banking Berhad on 16 Dec 2025: RM5,040 on the last saved day" (1.1.1). Its lowest and latest points are also written in the metric tiles, so the chart is never the only place a figure appears.
+- **Inputs:** the amount box is named "Amount (MYR)". The date field is named "Bought on" through Streamlit's date control, so its day, month and year segments are announced with that name (3.3.2, 4.1.2).
+- **Structure:** "Pain test" and "What if I had bought?" are real headings (1.3.1). The three tiles are plain text, and on a 375 px wide window they stack in one column with no sideways scrolling (1.4.10).
+- **Not done:** testing with a real screen reader such as NVDA.
+
 ## Coverage and fresh install (TC-32, TC-33)
 
 - **Coverage:** 75.1% of all lines.
