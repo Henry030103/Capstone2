@@ -252,7 +252,7 @@ def render_top_bar(view: str | None) -> None:
     if accounts.is_enabled():
         views.append(("My desk", ":material/dashboard:"))
     with st.container(key="topbar"):
-        brand_col, nav_col, account_col = st.columns([2.8, 3.3, 1.9], vertical_alignment="center", gap="small")
+        brand_col, nav_col, account_col = st.columns([2.3, 4.0, 1.9], vertical_alignment="center", gap="small")
         with brand_col:
             st.html(TOPBAR_BRAND)
         with nav_col:
@@ -287,6 +287,7 @@ def render_top_bar(view: str | None) -> None:
                     with st.popover(initial, key="account-menu", help="Your account"):
                         acct.signed_in_menu(session, go_view=_go_view)
     active = (view or "Stock").lower().replace(" ", "_")
-    st.html(f'<style>.st-key-nav_{active} button {{border-bottom:2px solid #16171a;border-radius:0;}}'
-            f'.st-key-nav_{active} button p, .st-key-nav_m_{active} button p {{font-weight:700;color:#16171a;}}'
+    st.html(f'<style>.st-key-nav_{active} button, .st-key-nav_m_{active} button {{background:#16171a;border-radius:999px;}}'
+            f'.st-key-nav_{active} button:hover, .st-key-nav_m_{active} button:hover {{background:#2b2e34;}}'
+            f'.st-key-nav_{active} button *, .st-key-nav_m_{active} button * {{color:#ffffff !important;font-weight:650;}}'
             '</style>')

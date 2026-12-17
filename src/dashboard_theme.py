@@ -40,7 +40,16 @@ _STYLES_TEMPLATE = """
 .md-brand.top .md-tagline {margin-top:.15rem;font-size:.86rem;font-weight:600;color:@text@;opacity:.78;}
 .st-key-topbar {padding:.1rem 0 .7rem;margin:-.6rem 0 1rem;border-bottom:1px solid @border@;}
 .st-key-topbar-nav button p, .st-key-topbar-account button p {font-size:.92rem;}
-.st-key-topbar-nav button {padding:.3rem .2rem;}
+.st-key-topbar-nav {gap:.15rem !important;}
+.st-key-topbar-nav button {padding:.35rem .7rem;border-radius:999px;transition:background-color .15s;}
+.st-key-topbar-nav button:hover {background:@panel@;}
+[role="tablist"]::after {display:none !important;}
+[role="tablist"] {gap:.35rem !important;padding:.15rem 0 .5rem;}
+[data-testid="stTab"] {padding:.45rem 1.05rem !important;border-radius:999px;transition:background-color .15s;}
+[data-testid="stTab"] p {position:relative;z-index:1;font-size:.9rem;font-weight:500;}
+[data-testid="stTab"][aria-selected="false"]:hover {background:@panel@;}
+[data-testid="stTab"] .react-aria-SelectionIndicator {inset:0 !important;height:auto !important;width:auto !important;border-radius:999px;background:@text@ !important;z-index:0;}
+[data-testid="stTab"][aria-selected="true"] p {color:#ffffff !important;font-weight:650;}
 .st-key-account-menu button {border-radius:999px;background:@text@;color:#ffffff;min-height:2.4rem;font-weight:650;}
 .st-key-account-menu button p {color:#ffffff;}
 [class*="st-key-topbar-menu"] {display:none;}
