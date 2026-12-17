@@ -85,6 +85,17 @@ def test_single_session_view_keeps_a_visible_time_span():
     assert figure.layout.xaxis.range[0] < frame.iloc[0]["Date"] < figure.layout.xaxis.range[1]
 
 
+def test_zooming_out_stops_at_the_first_and_last_date_of_the_data():
+    frame = synthetic_ohlcv()
+    first, last = pd.Timestamp(frame["Date"].min()), pd.Timestamp(frame["Date"].max())
+    for figure in (market_figure(frame, "AAPL"), market_figure(frame, "AAPL", "Candlestick"),
+                   price_figure(frame, "AAPL"), volume_figure(frame, "AAPL")):
+        for axis in (a for name, a in figure.layout.to_plotly_json().items() if name.startswith("xaxis")):
+            assert pd.Timestamp(axis["minallowed"]) <= first and first - pd.Timestamp(axis["minallowed"]) <= pd.Timedelta(days=1)
+            assert pd.Timestamp(axis["maxallowed"]) >= last and pd.Timestamp(axis["maxallowed"]) - last <= pd.Timedelta(days=1)
+            assert tuple(axis["range"]) == (axis["minallowed"], axis["maxallowed"])   # opens fully zoomed out, never beyond
+
+
 def test_standalone_helpers_keep_reusable_units_and_saved_precision():
     frame = synthetic_ohlcv()
     price, volume = price_figure(frame, "AAPL"), volume_figure(frame, "AAPL")

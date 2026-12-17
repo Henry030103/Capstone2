@@ -124,7 +124,8 @@ def _style_figure(figure: go.Figure, frame: pd.DataFrame, ticker: str, *, height
         bargap=0.18,
     )
     figure.update_xaxes(
-        type="date", range=bounds, rangeslider_visible=False, showgrid=False,
+        type="date", range=bounds, minallowed=bounds[0], maxallowed=bounds[1],   # zooming out stops at the data
+        rangeslider_visible=False, showgrid=False,
         zeroline=False, showline=True, linecolor=PALETTE["border"],
         tickfont=dict(color=PALETTE["muted"]), ticks="outside", tickcolor=PALETTE["border"],
         tickformat="%d %b\n%Y", nticks=7, automargin=True,
