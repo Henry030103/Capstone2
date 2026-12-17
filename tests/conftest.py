@@ -35,6 +35,12 @@ def retry_windows_rename_locks(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_home_stock_warm_up(monkeypatch):
+    """The home-stock warm-up downloads from Yahoo; tests must never do that."""
+    monkeypatch.setenv("CAPSTONE_NO_WARMUP", "1")
+
+
+@pytest.fixture(autouse=True)
 def isolated_history_database(tmp_path, monkeypatch):
     path = tmp_path / "history" / "predictions.sqlite3"
     monkeypatch.setenv(history.DATABASE_ENV, str(path))

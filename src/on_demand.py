@@ -30,6 +30,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import threading
 import time
 
 from filelock import FileLock, Timeout
@@ -153,6 +154,43 @@ def first_download(ticker: str, session: SessionDownloads, *, now: datetime | No
     if result.get("status") in {"updated", "unchanged"}:
         touch(ticker, instant, force=True)
     return result
+
+
+# --------------------------------------------------------------------------- warm-up of the home stocks
+
+WARMUP_ENV = "CAPSTONE_NO_WARMUP"       # set to "1" (tests, offline use) to turn the warm-up off
+
+
+def warm_up(tickers, *, data_root: Path | None = None, downloader=None, now: datetime | None = None) -> dict:
+    """Download the given stocks that have no saved data yet. Best effort: never raises.
+
+    A hosted copy starts with an empty data folder, so the stocks shown on the home page and the
+    default Watchlist would otherwise read "Open to see" until someone opened each one.
+    """
+    results: dict[str, str] = {}
+    for ticker in tickers:
+        try:
+            if has_data(ticker, data_root):
+                results[ticker] = "present"
+                continue
+            outcome = first_download(ticker, SessionDownloads(), now=now, data_root=data_root, downloader=downloader)
+            results[ticker] = str(outcome.get("status", "unknown"))
+        except Exception as error:  # noqa: BLE001 - a failed warm-up only means the stock downloads when opened
+            results[ticker] = f"failed: {type(error).__name__}"
+    return results
+
+
+def start_warm_up(tickers, *, data_root: Path | None = None) -> threading.Thread | None:
+    """Start the warm-up in a background thread. Returns None when nothing is missing or it is switched off."""
+    if os.environ.get(WARMUP_ENV) == "1":
+        return None
+    missing = [ticker for ticker in tickers if not has_data(ticker, data_root)]
+    if not missing:
+        return None
+    thread = threading.Thread(target=warm_up, args=(missing,), kwargs={"data_root": data_root},
+                              name="home-stock-warm-up", daemon=True)
+    thread.start()
+    return thread
 
 
 # --------------------------------------------------------------------------- usage and tidy-up

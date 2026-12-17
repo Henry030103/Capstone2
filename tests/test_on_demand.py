@@ -169,3 +169,38 @@ def test_cleanup_runs_at_most_daily(tmp_path, with_data):
     assert first is not None
     assert on_demand.cleanup_if_due(NOW + timedelta(hours=3), data_root=tmp_path) is None
     assert on_demand.cleanup_if_due(NOW + timedelta(days=1, hours=1), data_root=tmp_path) is not None
+
+
+# --- warm-up of the home stocks -------------------------------------------------
+
+def test_warm_up_downloads_only_missing_stocks(tmp_path):
+    on_demand.first_download("TSLA", on_demand.SessionDownloads(), now=NOW, data_root=tmp_path, downloader=downloader(history()))
+    calls = []
+    result = on_demand.warm_up(["TSLA", "JPM"], data_root=tmp_path, now=NOW, downloader=downloader(history(), calls))
+    assert result["TSLA"] == "present" and result["JPM"] in {"updated", "unchanged"}
+    assert on_demand.has_data("JPM", tmp_path) and len(calls) == 1          # one download, for JPM only
+
+
+def test_warm_up_never_raises_when_a_download_fails(tmp_path):
+    def broken(*args):
+        raise RuntimeError("provider down")
+    result = on_demand.warm_up(["TSLA"], data_root=tmp_path, now=NOW, downloader=broken)
+    assert "TSLA" in result and not on_demand.has_data("TSLA", tmp_path)
+    assert on_demand.warm_up(["ZZZZQ"], data_root=tmp_path, now=NOW)["ZZZZQ"].startswith(("failed", "not_listed", "error"))
+
+
+def test_start_warm_up_is_off_in_tests_and_does_nothing_when_nothing_is_missing(tmp_path, monkeypatch):
+    assert on_demand.start_warm_up(["TSLA"], data_root=tmp_path) is None            # CAPSTONE_NO_WARMUP=1 in tests
+    monkeypatch.delenv(on_demand.WARMUP_ENV)
+    on_demand.first_download("TSLA", on_demand.SessionDownloads(), now=NOW, data_root=tmp_path, downloader=downloader(history()))
+    assert on_demand.start_warm_up(["TSLA"], data_root=tmp_path) is None            # nothing missing: no thread
+
+
+def test_start_warm_up_runs_in_the_background_when_stocks_are_missing(tmp_path, monkeypatch):
+    monkeypatch.delenv(on_demand.WARMUP_ENV)
+    started = []
+    monkeypatch.setattr(on_demand, "warm_up", lambda tickers, **kw: started.append(list(tickers)))
+    thread = on_demand.start_warm_up(["TSLA", "JPM"], data_root=tmp_path)
+    assert thread is not None and thread.daemon
+    thread.join(timeout=5)
+    assert started == [["TSLA", "JPM"]]

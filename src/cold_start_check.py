@@ -21,6 +21,7 @@ import time
 
 TEMP_ROOT = tempfile.mkdtemp(prefix="capstone_cold_")
 os.environ["CAPSTONE_DATA_ROOT"] = TEMP_ROOT        # must be set before any project module is imported
+os.environ["CAPSTONE_NO_WARMUP"] = "1"          # this check opens each stock itself; the background warm-up is tested separately
 
 import ctypes  # noqa: E402
 from ctypes import wintypes  # noqa: E402

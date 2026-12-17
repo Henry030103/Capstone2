@@ -631,6 +631,27 @@ def _stock_selector() -> str:
 HOME_STOCKS = (*RESEARCH_STOCKS, "MY.1155")          # the five evaluated stocks and Maybank
 
 
+@st.cache_resource(ttl=1800, show_spinner=False)
+def _start_warm_up():
+    """Once per server process (and again after 30 minutes if stocks are still missing)."""
+    return on_demand.start_warm_up(HOME_STOCKS)
+
+
+@st.fragment(run_every=3)
+def _warm_up_waiting() -> None:
+    thread = _start_warm_up()
+    if thread is not None and thread.is_alive():
+        st.caption("Loading today's market data for the first time. This takes a few seconds.")
+    else:
+        st.rerun()                                          # data is ready: redraw the whole page
+
+
+def _warm_up_notice() -> None:
+    thread = _start_warm_up()
+    if thread is not None and thread.is_alive():
+        _warm_up_waiting()
+
+
 def _home_tiles() -> list[dict]:
     """Market strip for the home page, from saved data only (stocks with no saved data are skipped)."""
     tiles = []
@@ -664,6 +685,7 @@ def main() -> None:
     if not st.session_state.get("_cleanup_checked"):
         st.session_state["_cleanup_checked"] = True
         on_demand.cleanup_if_due()
+    _start_warm_up()
     prepare_account()
     page = requested_page()
     if page is not None:
@@ -675,6 +697,7 @@ def main() -> None:
     if show_home(is_member()):
         render_top_bar("Home")
         show_pending_notice()
+        _warm_up_notice()
         render_home(_home_tiles(), choose_stock)
         return
     views = ("Stock", "Watchlist", *(("My desk",) if accounts.is_enabled() else ()))
@@ -697,6 +720,7 @@ def main() -> None:
     render_top_bar(view)
     show_pending_notice()
     if view in ("Watchlist", "My desk"):
+        _warm_up_notice()
         render_my_desk() if view == "My desk" else render_watchlist_overview()
         frame, metadata, revision = pd.DataFrame(), {}, "missing"
         if on_demand.has_data(ticker):
