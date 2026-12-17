@@ -13,7 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from config.stocks import DASHBOARD_STOCKS, RESEARCH_STOCKS
-from src import forecast_summary, markets, on_demand, risk, universe
+from src import forecast_summary, markets, on_demand, risk, universe, watchlist_summary
 
 
 WATCH_PARAM = "watch"
@@ -100,6 +100,7 @@ def _row(ticker: str, expected) -> dict:
         try:
             outlook = risk.risk_outlook(frame)
             row["Risk (next 20 days)"] = f"{outlook['level']} · {outlook['expected_daily_move_pct']:.1f}% a day"
+            row["_level"], row["_move"] = outlook["level"], outlook["expected_daily_move_pct"]   # for the summary card
         except risk.RiskUnavailable:
             row["Risk (next 20 days)"] = "Unavailable"
         summary = forecast_summary.direction_summary(frame, ticker, revision, metadata.get("quality_report"))
@@ -150,8 +151,12 @@ def render_watchlist_overview() -> None:
     if not items:
         st.info("Your watchlist is empty. Open a stock and choose ☆ Add to watchlist, or add one below.")
     else:
-        table = pd.DataFrame([_row(ticker, expected) for ticker in items])
+        rows = [_row(ticker, expected) for ticker in items]
+        table = pd.DataFrame(rows)
         st.session_state["_watchlist_rows"] = items
+        summary = watchlist_summary.summarise([(r["Stock"], r.get("_level"), r.get("_move")) for r in rows])
+        if summary:
+            st.html(watchlist_summary.summary_html(summary))
         st.dataframe(
             table, key="watchlist_table", on_select=_open_selected, selection_mode="single-row", hide_index=True,
             width="stretch",

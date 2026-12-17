@@ -98,6 +98,13 @@ input:focus-visible, textarea:focus-visible, summary:focus-visible {outline:3px 
 .wi-label {margin:0;font-size:.82rem;color:@muted@;}
 .wi-value {margin:.15rem 0 0;font-size:1.5rem;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;color:@text@;}
 .wi-sub {margin:.1rem 0 0;font-size:.82rem;color:@muted@;}
+.ws-card {margin:.4rem 0 1rem;padding:.9rem 1rem 1rem;border:1px solid @border@;border-radius:12px;background:@background@;}
+.ws-title {margin:0 0 .5rem;font-size:.9rem;font-weight:650;color:@text@;}
+.ws-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0 0 .7rem;}
+@media (max-width:640px) {.ws-grid {grid-template-columns:1fr;}}
+.ws-bar {display:flex;height:10px;border-radius:999px;overflow:hidden;margin:0 0 .7rem;}
+.ws-sentence {margin:0 0 .25rem;font-size:.95rem;line-height:1.5;color:@text@;}
+.wi-value.ws-mid {color:#8a5a00;}
 .wi-value.md-up, .wi-sub.md-up {color:@positive@;}
 .wi-value.md-down, .wi-sub.md-down {color:@negative@;}
 .wi-line {margin:.2rem 0 .3rem;font-size:1rem;font-weight:500;color:@text@;}

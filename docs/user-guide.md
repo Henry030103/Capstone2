@@ -196,6 +196,7 @@ Press **Watchlist** in the top bar to see all your saved stocks in one table.
 
 ![The Watchlist page](images/user-guide/07-watchlist.png)
 
+- **Your watchlist at a glance** sits above the table. It counts how many of your stocks have Low, Medium and High risk, shows the mix as a coloured bar, and adds one plain sentence (for example, which stock is the most volatile). It uses the same risk levels as the table, so it adds no new forecast. A stock that has not been downloaded yet is left out, and the card says so.
 - Each row shows the direction forecast and the risk outlook first (so they fit on a phone screen), then the last close, the day's change, the company name and whether the data is up to date (*Up to date* or *Older data*). On a phone, swipe the table sideways to see the rest. **What the columns mean** above the table explains each column.
 - The page opens in a second or two: each stock's forecast is saved after it is first worked out, and worked out again only when the stock's prices or the model change.
 - Click (tick) a row to open that stock.
