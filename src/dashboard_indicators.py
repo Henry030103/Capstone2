@@ -16,7 +16,7 @@ import streamlit as st
 
 from config.features import FEATURE_COLUMNS, FEATURE_VERSION, MIN_HISTORY_SESSIONS
 from src import markets
-from src.dashboard_charts import _name, _style_figure
+from src.dashboard_charts import _lock_axis, _name, _style_figure
 from src.dashboard_gauges import technical_gauge, technical_summary
 from src.dashboard_theme import PALETTE
 from src.market_data import compute_features
@@ -105,8 +105,15 @@ def indicator_figure(
     )
     figure.update_yaxes(title_text=f"Adjusted {market.currency}", tickprefix=market.currency_symbol,
                         tickformat=",.2f", row=1, col=1)
-    figure.update_yaxes(title_text="RSI-14", range=[0, 100], tickvals=[0, 30, 50, 70, 100], row=2, col=1)
+    figure.update_yaxes(title_text="RSI-14", range=[0, 100], minallowed=0, maxallowed=100,
+                        tickvals=[0, 30, 50, 70, 100], row=2, col=1)
     figure.update_yaxes(title_text=f"MACD ({market.currency})", tickformat=",.2f", nticks=4, row=3, col=1)
+    # Each panel stops zooming out at the view that fits its own data.
+    price_columns = ["Close"] + (["SMA5"] if show_sma5 else []) + (["SMA20"] if show_sma20 else [])
+    for columns, row in ((price_columns, 1), (["macd"], 3)):
+        values = history[columns].stack().dropna()
+        if not values.empty:
+            _lock_axis(figure, float(values.min()), float(values.max()), row=row, col=1)
     figure.update_xaxes(title_text="Exchange trading date", row=3, col=1)
     return figure
 

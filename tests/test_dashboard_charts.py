@@ -96,6 +96,24 @@ def test_zooming_out_stops_at_the_first_and_last_date_of_the_data():
             assert tuple(axis["range"]) == (axis["minallowed"], axis["maxallowed"])   # opens fully zoomed out, never beyond
 
 
+def test_zooming_out_vertically_stops_at_the_view_that_fits_the_data():
+    frame = synthetic_ohlcv()
+    for figure in (market_figure(frame, "AAPL"), market_figure(frame, "AAPL", "Candlestick"),
+                   price_figure(frame, "AAPL"), volume_figure(frame, "AAPL")):
+        axes = [a for name, a in figure.layout.to_plotly_json().items() if name.startswith("yaxis")]
+        assert axes
+        for axis in axes:
+            low, high = axis["range"]
+            assert axis["minallowed"] == low and axis["maxallowed"] == high   # start view is the zoom-out limit
+    price = market_figure(frame, "AAPL").layout.yaxis
+    assert price.minallowed < float(frame["Close"].min()) and price.maxallowed > float(frame["Close"].max())
+    assert price.minallowed > 0   # never stretched down to zero, so the line cannot be flattened
+    candles = market_figure(frame, "AAPL", "Candlestick").layout.yaxis
+    assert candles.minallowed < float(frame["Low"].min()) and candles.maxallowed > float(frame["High"].max())
+    volume = market_figure(frame, "AAPL").layout.yaxis2
+    assert volume.minallowed == 0 and volume.maxallowed > float(frame["Volume"].max())
+
+
 def test_standalone_helpers_keep_reusable_units_and_saved_precision():
     frame = synthetic_ohlcv()
     price, volume = price_figure(frame, "AAPL"), volume_figure(frame, "AAPL")

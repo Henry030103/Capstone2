@@ -65,11 +65,27 @@ def _line_trace(frame: pd.DataFrame, ticker: str) -> go.Scatter:
     )
 
 
-def _fit_price_axis(figure: go.Figure, frame: pd.DataFrame, **position) -> None:
-    """Fix the price axis to the data (padded) so the area fill does not stretch the axis to zero."""
-    low, high = float(frame["Close"].min()), float(frame["Close"].max())
+def _lock_axis(figure: go.Figure, low: float, high: float, **position) -> None:
+    """Fix a vertical axis to the data (padded) and stop zooming out past that view.
+
+    The padded range is both the starting view and the limit, so the fully zoomed-out chart is the
+    one that fits the data and the line can never be flattened by zooming out further."""
     pad = (high - low) * 0.08 or max(abs(high) * 0.02, 0.01)
-    figure.update_yaxes(range=[low - pad, high + pad], **position)
+    low, high = low - pad, high + pad
+    figure.update_yaxes(range=[low, high], minallowed=low, maxallowed=high, **position)
+
+
+def _fit_price_axis(figure: go.Figure, frame: pd.DataFrame, *, low_column: str = "Close",
+                    high_column: str = "Close", **position) -> None:
+    """Fix the price axis to the data so the area fill does not stretch the axis to zero."""
+    _lock_axis(figure, float(frame[low_column].min()), float(frame[high_column].max()), **position)
+
+
+def _lock_volume_axis(figure: go.Figure, frame: pd.DataFrame, **position) -> None:
+    """Volume starts at zero and stops zooming out at the tallest bar (plus a little headroom)."""
+    top = float(frame["Volume"].max())
+    top = top * 1.08 if top > 0 else 1.0
+    figure.update_yaxes(range=[0, top], minallowed=0, maxallowed=top, **position)
 
 
 def _candle_trace(frame: pd.DataFrame, ticker: str) -> go.Candlestick:
@@ -156,7 +172,10 @@ def market_figure(frame: pd.DataFrame, ticker: str, view: str = "Line") -> go.Fi
     figure.update_yaxes(title_text=price_label, tickprefix=market.currency_symbol, tickformat=",.2f", row=1, col=1)
     if view == "Line":
         _fit_price_axis(figure, history, row=1, col=1)
+    else:
+        _fit_price_axis(figure, history, low_column="Low", high_column="High", row=1, col=1)
     figure.update_yaxes(title_text="Volume (shares)", tickformat=".3s", rangemode="tozero", nticks=3, row=2, col=1)
+    _lock_volume_axis(figure, history, row=2, col=1)
     figure.update_xaxes(title_text="Exchange trading date", row=2, col=1)
     return figure
 
@@ -182,5 +201,6 @@ def volume_figure(frame: pd.DataFrame, ticker: str) -> go.Figure:
     _style_figure(figure, history, ticker, height=280)
     figure.update_layout(title=dict(text=f"{escape(_name(ticker))} daily reported volume", font=dict(size=14)))
     figure.update_yaxes(title_text="Volume (provider-reported shares)", tickformat=".3s", rangemode="tozero")
+    _lock_volume_axis(figure, history)
     figure.update_xaxes(title_text="Exchange trading date")
     return figure
