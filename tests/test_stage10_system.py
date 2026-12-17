@@ -143,6 +143,7 @@ def test_user_journey_on_real_data(ticker, protected, offline):
 
 TAB_CHECKS = {
     "Overview": "Adjusted prices in",
+    "What if": "What if I had bought?",
     "Intraday": "Intraday",
     "Technical indicators": "Technical",
     "Signal history": "Each forecast is stored once and never edited",
@@ -157,7 +158,7 @@ def test_every_tab_renders_on_real_data(ticker, protected, offline):
     if not (DATA / "monitoring" / ticker).exists():
         pytest.skip(f"{ticker} has no saved data")
     app = _open(ticker)
-    assert [tab.label for tab in app.tabs][:7] == list(TAB_CHECKS)
+    assert [tab.label for tab in app.tabs][:8] == list(TAB_CHECKS)
     for tab, expected in TAB_CHECKS.items():
         app.session_state["market_tabs"] = tab
         _run(app)

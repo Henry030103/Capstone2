@@ -29,6 +29,7 @@ from src.dashboard_assistant import render_assistant_widget
 from src.dashboard_history import render_signal_history
 from src.dashboard_prediction import render_prediction
 from src.dashboard_risk import render_risk_outlook
+from src.dashboard_whatif import render_pain_test, render_whatif
 from src.dashboard_metrics import PERIODS, latest_session_summary, quick_date_range
 from src.dashboard_periods import format_pct, period_changes
 from src.dashboard_theme import apply_dashboard_style, hero_html, identity_html, status_row, tiles_html
@@ -509,14 +510,18 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
     render_risk_outlook(frame, ticker)
     render_prediction(frame, ticker, revision, metadata)
     render_notes_panel(ticker)
-    overview, intraday_view, technical, signal_history, history, details, about = st.tabs(
-        ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],
+    overview, what_if, intraday_view, technical, signal_history, history, details, about = st.tabs(
+        ["Overview", "What if", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"],
         key="market_tabs", on_change="rerun",
     )
     with overview:
+        render_pain_test(frame, market)
         render_company_overview(ticker)
         render_financials(ticker)
         st.caption(f"Saved coverage: {first.isoformat()} – {last.isoformat()} · {len(frame):,} daily rows · No automatic polling or intraday quotes")
+    if what_if.open:
+        with what_if:
+            render_whatif(frame, ticker, str(row["name"]), market)
     if intraday_view.open:
         with intraday_view:
             render_intraday(ticker, row["name"])

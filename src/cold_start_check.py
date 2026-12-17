@@ -33,7 +33,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from config.datasets import DATA_ROOT, PROJECT_ROOT  # noqa: E402
 
-TABS = ["Overview", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"]
+TABS = ["Overview", "What if", "Intraday", "Technical indicators", "Signal history", "History", "Data quality", "About"]
 NOTICE = "Decision-support information only, not financial advice"
 
 

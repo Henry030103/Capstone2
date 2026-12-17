@@ -83,6 +83,15 @@ input:focus-visible, textarea:focus-visible, summary:focus-visible {outline:3px 
 .md-up {color:@positive@;}
 .md-down {color:@negative@;}
 .md-flat {color:@muted@;}
+.wi-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.6rem 0 .8rem;}
+@media (max-width:640px) {.wi-grid {grid-template-columns:1fr;}}
+.wi-metric {padding:.8rem .95rem;border-radius:10px;background:@panel@;}
+.wi-label {margin:0;font-size:.82rem;color:@muted@;}
+.wi-value {margin:.15rem 0 0;font-size:1.5rem;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;color:@text@;}
+.wi-sub {margin:.1rem 0 0;font-size:.82rem;color:@muted@;}
+.wi-value.md-up, .wi-sub.md-up {color:@positive@;}
+.wi-value.md-down, .wi-sub.md-down {color:@negative@;}
+.wi-line {margin:.2rem 0 .3rem;font-size:1rem;font-weight:500;color:@text@;}
 .md-asof {margin:.5rem 0 0;font-size:.9rem;color:@muted@;}
 .md-tiles {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1.1rem 0 .2rem;}
 @media (min-width:1500px) {.md-tiles {grid-template-columns:repeat(9,1fr);}}
