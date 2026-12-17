@@ -142,7 +142,7 @@ Below the forecasts are eight tabs. Changing tab never changes the forecast.
 
 | Tab | What it shows |
 | --- | --- |
-| **Overview** | The **Pain test** (section 6.4), then **Company info** (sector, industry, CEO, headquarters, employees, website and a short description), **Key stats** and **Financials** (section 6.1). |
+| **Overview** | The **Biggest drop in 5 years** card (section 6.4), then **Company info** (sector, industry, CEO, headquarters, employees, website and a short description), **Key stats** and **Financials** (section 6.1). |
 | **What if** | **What if I had bought?** Choose a past date and an amount to see what it would be worth today and how rough the ride was (section 6.4). |
 | **Intraday** | Today's prices in five-minute steps during market hours. Press the refresh button for new bars. Auto-refresh (every two minutes) starts **off**. The provider's delay is not verified, so this is not a live trading feed. |
 | **Technical indicators** | An **Indicator summary** dial (section 6.2), then the price with 5-day and 20-day averages, plus RSI-14 and MACD, two common momentum measures. The first opening for a stock can take about 10 seconds. |
@@ -181,11 +181,11 @@ The **Indicator summary** counts five simple readings on the latest saved day (p
 
 Each summary is shown next to a simple **baseline** ("the price will move the same way as yesterday"), so you can see whether the model does better than that. A handful of recorded forecasts is too few to judge the model; the locked test under *Model information* is the main result.
 
-### 6.4 Pain test and "What if I had bought?"
+### 6.4 Biggest drop in 5 years and "What if I had bought?"
 
 Both look only at what already happened to the stock's saved daily closing prices (adjusted for splits and dividends). They do **not** predict anything, and past results do not predict the future.
 
-- **Pain test** (top of the Overview tab) shows the stock's **worst fall** in the last five years, how long it took to get back to the earlier high, and the **biggest dip in a typical year**. A line underneath turns the worst fall into money: for every 1,000 invested, what it would have shown at the lowest point. A stock with less than about a year of saved prices shows a short note instead.
+- **Biggest drop in 5 years** (top of the Overview tab) shows the stock's **worst fall** in the last five years, how long it took to get back to the earlier high, and the **biggest dip in a typical year**. A line underneath turns the worst fall into money: for every 1,000 invested, what it would have shown at the lowest point. A stock with less than about a year of saved prices shows a short note instead.
 - **What if I had bought?** (the **What if** tab) asks for a **Bought on** date and an **Amount**. It shows what that amount would be worth on the last saved day, the **worst point on the way** (the lowest value and when), and the **longest wait to break even** (the longest stretch below the amount you put in). If the date is not a trading day, the next trading day's closing price is used. Fees, taxes and the exact price a real order would have received are ignored.
 
 ## 7. Watchlist

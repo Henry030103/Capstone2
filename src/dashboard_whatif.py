@@ -1,4 +1,4 @@
-"""'Pain test' card (Overview tab) and the 'What if I had bought?' tab.
+"""'Biggest drop in 5 years' card (Overview tab) and the 'What if I had bought?' tab.
 
 Both only describe what already happened to the saved, adjusted daily closing prices.
 They never predict, and every result carries the same plain limits.
@@ -54,10 +54,10 @@ def pain_html(result: dict, market: markets.Market) -> str:
 
 
 def render_pain_test(frame: pd.DataFrame, market: markets.Market) -> None:
-    st.subheader("Pain test")
+    st.subheader("Biggest drop in 5 years")
     result = whatif.pain_test(frame)
     if result is None:
-        st.caption("The pain test needs about a year of saved prices, and this stock has less.")
+        st.caption("This card needs about a year of saved prices, and this stock has less.")
         return
     years = result["years"]
     span = f"the last {whatif.PAIN_YEARS} years" if years >= whatif.PAIN_YEARS - 0.1 else f"the {years:.1f} years saved"

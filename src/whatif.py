@@ -1,4 +1,4 @@
-"""Past-price calculations for the "What if I had bought?" tab and the pain-test card.
+"""Past-price calculations for the "What if I had bought?" tab and the 'Biggest drop in 5 years' card.
 
 Nothing here predicts anything. Every number is plain arithmetic on the saved daily
 closing prices (already adjusted for splits and dividends), so the results describe
