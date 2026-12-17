@@ -16,10 +16,10 @@ const YOUR_NAME = '[your name]';
 const YOUR_CONTACT = '[your contact]';
 
 const WEBSITE = 'https://capstone2-stockmarketdesk.streamlit.app';
-const AGREE = ['1 – Strongly disagree', '2 – Disagree', '3 – Neutral', '4 – Agree', '5 – Strongly agree'];
+const AGREE = ['1 \u2013 Strongly disagree', '2 \u2013 Disagree', '3 \u2013 Neutral', '4 \u2013 Agree', '5 \u2013 Strongly agree'];
 
 function buildStockInsightForm() {
-  const form = FormApp.create('StockInsight – Usability Evaluation Questionnaire');
+  const form = FormApp.create('StockInsight \u2013 Usability Evaluation Questionnaire');
 
   // ---- Section 1: introduction ------------------------------------------------------------
   form.setDescription(
@@ -49,7 +49,7 @@ function buildStockInsightForm() {
       .setValidation(FormApp.createTextValidation().requireTextIsEmail()
           .setHelpText('Please enter a valid email address.').build());
   form.addMultipleChoiceItem().setTitle('Age group').setRequired(true)
-      .setChoiceValues(['18–24', '25–34', '35–44', '45 and above']);
+      .setChoiceValues(['18\u201324', '25\u201334', '35\u201344', '45 and above']);
   form.addMultipleChoiceItem().setTitle('How much experience do you have with stocks or share trading?')
       .setRequired(true).setChoiceValues(['None', 'Beginner', 'Some experience', 'Experienced']);
   form.addMultipleChoiceItem().setTitle('How familiar are you with technical indicators such as Relative ' +
