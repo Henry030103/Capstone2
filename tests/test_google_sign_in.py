@@ -130,7 +130,7 @@ def test_no_button_until_google_is_switched_on(synthetic_backend, service):
 
 def test_login_and_signup_pages_show_the_button(synthetic_backend, google):
     app = open_page(run_app(), "login")
-    assert "Continue with Google" in html_of(app) and 'target="_self"' in html_of(app)
+    assert "Continue with Google" in html_of(app) and 'target="_blank"' in html_of(app)
     assert google_link(app).startswith(f"{BASE}/auth/v1/authorize?")
     assert "account_signin_email" in {t.key for t in app.text_input}       # email sign-in is still there
     app = open_page(run_app(), "signup")

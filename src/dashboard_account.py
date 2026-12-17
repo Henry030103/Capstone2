@@ -188,14 +188,15 @@ def _google_link() -> str | None:
 def google_button(label: str = "Continue with Google") -> None:
     """A full-width 'Continue with Google' link and an 'or' divider (only when Google is switched on).
 
-    It is a plain link that opens in the same tab (Google's own page then asks which account to use)."""
+    It is a plain link that opens in a NEW tab: on Streamlit Cloud the app sits inside a frame that
+    cannot be taken over, and Google refuses to load inside a frame (it shows a 403 page)."""
     if not accounts.google_enabled():
         return
     url = _google_link()
     if not url:
         return
     st.html(
-        f'<a class="si-google" href="{escape(url)}" target="_self" rel="noopener">'
+        f'<a class="si-google" href="{escape(url)}" target="_blank" rel="noopener noreferrer">'
         f'<img src="{GOOGLE_ICON}" alt="" width="18" height="18"><span>{escape(label)}</span></a>'
         '<div class="si-or"><span>or</span></div>'
     )
