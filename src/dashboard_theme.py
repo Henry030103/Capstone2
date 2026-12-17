@@ -47,6 +47,9 @@ _STYLES_TEMPLATE = """
 [role="tablist"] {gap:.35rem !important;padding:.15rem 0 .5rem;}
 [data-testid="stTab"] {padding:.45rem 1.05rem !important;border-radius:999px;transition:background-color .15s;}
 [data-testid="stTab"] p {position:relative;z-index:1;font-size:.9rem;font-weight:500;}
+/* Section titles (st.subheader) sit in a soft grey band with a dark left edge, so a title is easy to tell apart from its content. */
+[data-testid="stHeading"]:has(h3) [data-testid="stHeadingWithActionElements"] {background:#e8eaee;border-left:4px solid @text@;border-radius:10px;padding:.55rem .95rem;margin:.6rem 0 .5rem;}
+[data-testid="stHeading"] h3 {padding:0 !important;margin:0 !important;font-size:1.1rem;line-height:1.35;}
 [data-testid="stTab"][aria-selected="false"]:hover {background:@panel@;}
 [data-testid="stTab"] .react-aria-SelectionIndicator {inset:0 !important;height:auto !important;width:auto !important;border-radius:999px;background:@text@ !important;z-index:0;}
 [data-testid="stTab"][aria-selected="true"] p {color:#ffffff !important;font-weight:650;}
