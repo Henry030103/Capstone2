@@ -38,13 +38,14 @@ def _metric(label: str, value: str, sub: str, tone: str = "", sub_tone: str = ""
 def pain_html(result: dict, market: markets.Market) -> str:
     """The three tiles and the 'per 1,000 invested' line of the pain test (every string escaped)."""
     recovery = result["recovery_days"]
-    recover_value, recover_sub = (("Not yet", "still below the earlier high") if recovery is None
-                                  else (whatif.duration_text(recovery), "to get back to the earlier high"))
+    # Counted from the lowest point, not from the peak, so the title says so; no line underneath.
+    recover_title, recover_value = (("Recovery from low to high", "Not yet") if recovery is None
+                                    else ("Previous recovery from low to high", whatif.duration_text(recovery)))
     typical = result["typical_pct"]
     tiles = (
         _metric("Worst fall", _signed(result["worst_pct"]), whatif.period_text(result["peak_date"], result["trough_date"]),
                 "md-down", "") +
-        _metric("Time to recover", recover_value, recover_sub) +
+        _metric(recover_title, recover_value, "") +
         _metric("In a typical year", "Not enough years" if typical is None else _signed(typical),
                 "" if typical is None else "biggest dip within a year")
     )
