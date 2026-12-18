@@ -99,3 +99,27 @@ def test_ceo_is_found_and_the_name_is_tidied():
     assert cp._officer({"companyOfficers": [{"name": "Dr. Ann Lee", "title": "Chief Executive Officer"}]}) == "Dr. Ann Lee"
     assert cp._officer({"companyOfficers": [{"name": "X", "title": "Director of Ceoline"}]}) is None
     assert cp._officer({}) is None
+
+
+def test_home_stock_logo_does_not_depend_on_yahoo():
+    assert "microsoft.com" in cp.logo_url({}, "MSFT")
+    assert "maybank.com" in cp.logo_url({}, "MY.1155")
+    assert cp.logo_url({}, "ZZZZ") is None and cp.logo_url({}) is None          # other stocks still need Yahoo
+    assert "example.org" in cp.logo_url({"website": "https://www.example.org"}, "MSFT")   # Yahoo's value wins
+
+
+def test_profile_tries_twice_and_retries_failures_after_five_minutes(monkeypatch, tmp_path):
+    monkeypatch.setenv(cp.CACHE_DIR_ENV, str(tmp_path))
+    monkeypatch.delenv(cp.OFFLINE_ENV)
+    monkeypatch.setattr(cp, "_failures", {})
+    answers = iter([{}, {"website": "https://www.microsoft.com"}])
+    calls = []
+    monkeypatch.setattr(cp, "_fetch", lambda ticker: calls.append(ticker) or next(answers))
+    assert cp.profile("MSFT") == {"website": "https://www.microsoft.com"} and len(calls) == 2
+    monkeypatch.setattr(cp, "_fetch", lambda ticker: calls.append(ticker) or {})
+    assert cp.profile("NOPE") == {} and len(calls) == 4                         # two tries, then remembered
+    assert cp.profile("NOPE") == {} and len(calls) == 4                         # held, no new request
+    assert cp.FAILURE_RETRY_SECONDS == 300
+    monkeypatch.setitem(cp._failures, "NOPE", cp.time.time() - 301)
+    cp.profile("NOPE")
+    assert len(calls) == 6                                                      # asked again after five minutes

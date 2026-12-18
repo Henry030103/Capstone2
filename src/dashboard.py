@@ -393,7 +393,7 @@ def _render_monitoring_body(ticker: str, context: dict) -> None:
         st.html(identity_html(
             str(row["name"]), f"{row['symbol']}{code} · {row['exchange']}",
             f"STOCKINSIGHT / {market.label.upper()} · {row['exchange'].upper()}", str(row["symbol"]),
-            company_profile.logo_url(company_profile.profile(ticker)),
+            company_profile.logo_url(company_profile.profile(ticker), ticker),
         ))
         if universe.is_evaluated(ticker):
             status_row("⭐ Evaluated · next-session forecast", "Included in the locked final test", "fresh")

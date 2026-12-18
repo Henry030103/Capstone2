@@ -2,8 +2,9 @@
 
 Used for the stock-page logo and, later, the company-information block. Profile data is
 descriptive only; it never feeds the forecasting models. Results are cached on disk for
-30 days; failures are remembered in memory for an hour so a slow or blocked network does
-not delay every page view. Offline mode (``CAPSTONE_UNIVERSE_OFFLINE=1``, also set by the
+30 days; failures are remembered in memory for five minutes so a slow or blocked network does
+not delay every page view. The home stocks also have a built-in website address, so their logos
+still show when Yahoo does not answer. Offline mode (``CAPSTONE_UNIVERSE_OFFLINE=1``, also set by the
 tests) never touches the network.
 """
 
@@ -20,7 +21,7 @@ from config.datasets import DATA_ROOT
 from src import markets
 
 CACHE_DAYS = 30
-FAILURE_RETRY_SECONDS = 3600
+FAILURE_RETRY_SECONDS = 300
 OFFLINE_ENV = "CAPSTONE_UNIVERSE_OFFLINE"
 CACHE_DIR_ENV = "CAPSTONE_UNIVERSE_DIR"
 FIELDS = ("longName", "shortName", "website", "sector", "industry", "city", "state", "country",
@@ -29,6 +30,10 @@ FIELDS = ("longName", "shortName", "website", "sector", "industry", "city", "sta
           "netIncomeToCommon", "currency", "financialCurrency")
 CACHE_VERSION = 3          # raise when FIELDS change so older saved copies are fetched again
 LOGO_SERVICE = "https://www.google.com/s2/favicons?domain={domain}&sz=128"
+# Website of each home stock, used for the logo only when Yahoo returns no profile. Yahoo's own
+# website value, when present, always wins. Other stocks still depend on Yahoo for their logo.
+KNOWN_WEBSITES = {"AAPL": "apple.com", "MSFT": "microsoft.com", "AMZN": "amazon.com",
+                  "GOOGL": "abc.xyz", "NVDA": "nvidia.com", "MY.1155": "maybank.com"}
 
 _failures: dict[str, float] = {}
 
@@ -98,10 +103,14 @@ def profile(ticker: str) -> dict:
         return {}
     if time.time() - _failures.get(ticker, 0.0) < FAILURE_RETRY_SECONDS:
         return {}
-    try:
-        data = _fetch(ticker)
-    except Exception:                          # Yahoo is best-effort here: any failure means "no profile"
-        data = {}
+    data = {}
+    for _attempt in range(2):                  # Yahoo sometimes refuses one request and accepts the next
+        try:
+            data = _fetch(ticker)
+        except Exception:                      # Yahoo is best-effort here: any failure means "no profile"
+            data = {}
+        if data:
+            break
     if data:
         _write_cache(ticker, data)
     else:
@@ -120,6 +129,7 @@ def website_domain(data: dict) -> str | None:
     return host if ok else None
 
 
-def logo_url(data: dict) -> str | None:
-    domain = website_domain(data)
+def logo_url(data: dict, ticker: str | None = None) -> str | None:
+    """Logo link from the profile's website, or from the built-in address of a home stock."""
+    domain = website_domain(data) or KNOWN_WEBSITES.get(str(ticker or "").upper())
     return LOGO_SERVICE.format(domain=domain) if domain else None
