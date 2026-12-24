@@ -2,7 +2,7 @@
 
 **Question.** Would telling the model which sector a company belongs to make the next-trading-day direction forecast more accurate?
 
-**Status.** Run on 9 December 2026. The plan and decision rule were committed (4546c50) **before** the run. **Result: no reliable improvement.**
+**Status.** Run on 9 December 2026. The plan and decision rule were committed (3d65976) **before** the run. **Result: no reliable improvement.**
 
 ## Why this is separate from the website
 

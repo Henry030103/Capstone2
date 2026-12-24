@@ -20,7 +20,7 @@ A pilot showed that the *size* of future price moves is far more predictable. Th
 | Calibration | Cut-offs from `python -m src.risk_evaluation calibrate`: the terciles 1.786 and 3.410 of 155,089 rows (99 training-group stocks, input dates up to 2024-07-11), rounded to 0.25 |
 | Reliability rule | Good if correlation ≥ 0.60 and level accuracy ≥ 0.55; Moderate if ≥ 0.40 and ≥ 0.45; Low otherwise |
 
-The estimator, cut-offs and rule were committed to Git (commit `22f52d8`) **before** the formal test was run.
+The estimator, cut-offs and rule were committed to Git (commit `7822393`) **before** the formal test was run.
 
 ## Formal evaluation (`python -m src.risk_evaluation evaluate`)
 

@@ -67,7 +67,7 @@ There are two concrete reasons:
 
 ## Bursa test design (fixed before running)
 
-The design is in `config/bursa_evaluation.py`. It was committed to Git (commit `c3299d5`) **before** the test was run. Nothing is retrained or re-tuned for Malaysia.
+The design is in `config/bursa_evaluation.py`. It was committed to Git (commit `6280004`) **before** the test was run. Nothing is retrained or re-tuned for Malaysia.
 
 - **Signals tested unchanged:**
   - the saved Stage 4 direction model;

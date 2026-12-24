@@ -4,7 +4,7 @@ Date: 19 November 2026. The method is described in [Stage 9 Part B — Bursa Mal
 
 ## Bursa test results
 
-The test design was committed (`c3299d5`) before the test was run. Both signals were applied **unchanged**; nothing was retrained or re-tuned for Malaysia. The latest completed session was 18 November 2026.
+The test design was committed (`6280004`) before the test was run. Both signals were applied **unchanged**; nothing was retrained or re-tuned for Malaysia. The latest completed session was 18 November 2026.
 
 ### Direction (next trading day), input dates January–November 2026
 

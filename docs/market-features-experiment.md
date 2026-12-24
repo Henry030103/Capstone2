@@ -2,7 +2,7 @@
 
 **Question.** Would adding market-wide information to the next-trading-day direction model make it more accurate?
 
-**Status.** Run on 9 December 2026. The plan and decision rule were committed (abde35a) **before** the run. **Result: no reliable improvement.**
+**Status.** Run on 9 December 2026. The plan and decision rule were committed (e7a04fc) **before** the run. **Result: no reliable improvement.**
 
 ## Why this is separate from the website
 
